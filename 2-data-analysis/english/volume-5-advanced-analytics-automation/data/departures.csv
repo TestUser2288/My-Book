@@ -1,0 +1,21 @@
+employee_id,departure_date,reason
+4,2025-12-15,dismissal
+5,2022-05-15,resignation
+6,2022-07-15,resignation
+8,2021-05-15,resignation
+9,2024-11-15,resignation
+17,2022-03-15,resignation
+25,2024-12-15,end of contract
+26,2025-10-15,resignation
+27,2021-12-15,resignation
+28,2023-02-15,resignation
+31,2021-10-15,end of contract
+33,2022-03-15,resignation
+35,2024-10-15,retirement
+38,2025-08-15,resignation
+40,2023-03-15,resignation
+41,2025-07-15,retirement
+43,2024-06-15,resignation
+47,2022-06-15,resignation
+58,2021-02-15,resignation
+63,2021-07-15,end of contract

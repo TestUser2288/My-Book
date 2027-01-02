@@ -29,7 +29,7 @@ Deux personnes qui calculent « l'encours douteux » peuvent trouver deux nombre
 | Primes acquises | prime annuelle × exposition de la période | système de gestion des contrats | direction technique | rapprochement avec la comptabilité |
 | Fréquence | nombre de sinistres de l'année de survenance ÷ exposition | gestion des contrats et des sinistres | direction technique | exposition non nulle ; nombre cohérent avec le mois précédent |
 | S/P ultime | coût ultime estimé ÷ primes acquises | triangle et dossiers | actuariat | écart entre méthodes expliqué |
-| Ratio combiné | S/P ultime + frais ÷ primes acquises | comptabilité analytique | direction financière | recalculé par une autre personne |
+| Ratio combiné | S/P ultime + (frais ÷ primes acquises) | comptabilité analytique | direction financière | recalculé par une autre personne |
 | Encours sain | capital restant dû des prêts de moins de 90 jours de retard à la date de l'état | système de crédit | direction du crédit | somme des tranches = total |
 | Créances douteuses | encours des prêts en défaut (90 jours ou plus) | système de crédit | direction des risques | rapprochement avec la comptabilité |
 | Taux de couverture | provisions ÷ créances douteuses | comptabilité | direction des risques | provisions = somme par tranche |
@@ -42,12 +42,12 @@ Voici le « pack » de chiffres que le dictionnaire permet de produire, pour l'a
 ```python
 ka, kb = O.kpi_assureur(d, 2024), O.kpi_banque(d, "2025-06-01")
 print("assureur :", {k: round(float(v), 3) for k, v in ka.items() if k in ("frequence", "sp", "combine")})
-print("banque   :", {"douteux_M€": round(float(kb["douteux"]) / 1e6, 2), "taux": round(float(kb["taux_douteux"]), 3), "couverture": round(float(kb["couverture"]), 3)})
+print("banque   :", {"douteux_M$": round(float(kb["douteux"]) / 1e6, 2), "taux": round(float(kb["taux_douteux"]), 3), "couverture": round(float(kb["couverture"]), 3)})
 ```
 <!--sortie-->
 ```text
 assureur : {'frequence': 0.07, 'sp': 0.724, 'combine': 1.004}
-banque   : {'douteux_M€': 4.35, 'taux': 0.054, 'couverture': 0.674}
+banque   : {'douteux_M$': 4.35, 'taux': 0.054, 'couverture': 0.674}
 ```
 
 ### 4.3.3 Le rapprochement avec la comptabilité
@@ -72,7 +72,7 @@ annee
 2025   10517276.0  10517276.0      0.0       0.00     conforme
 ```
 
-Quatre années sont conformes à l'euro près. En **2024**, le système de gestion donne 8 846 669 € et la comptabilité 8 767 049 €, soit un **écart de 79 620 €** (0,91 %), neuf fois la tolérance : il faut **l'expliquer** avant de publier. Le fichier des régularisations comptables contient six lignes, toutes datées de janvier 2025 (des régularisations de prime, des avenants tardifs, une annulation tardive) : elles ont été enregistrées par la gestion sur l'exercice 2024 mais par la comptabilité sur 2025.
+Quatre années sont conformes au dollar près. En **2024**, le système de gestion donne 8 846 669 \$ et la comptabilité 8 767 049 \$, soit un **écart de 79 620 \$** (0,91 %), neuf fois la tolérance : il faut **l'expliquer** avant de publier. Le fichier des régularisations comptables contient six lignes, toutes datées de janvier 2025 (des régularisations de prime, des avenants tardifs, une annulation tardive) : elles ont été enregistrées par la gestion sur l'exercice 2024 mais par la comptabilité en janvier 2025, sur une ligne à part réservée aux exercices antérieurs (c'est pourquoi le total 2025 ci-dessus, qui ne les contient pas, reste conforme).
 
 ```python
 reg = pd.read_csv(os.path.join(D, "ch04-regularisations.csv"))
@@ -83,20 +83,20 @@ print(reg["montant"].sum(), "=", rap.loc[2024, "ecart"], "->", "écart entièrem
 79620.0 = 79620.0 -> écart entièrement expliqué
 ```
 
-Les six régularisations expliquent **la totalité** de l'écart. Un rapport honnête le dit en une ligne (« écart de 79 620 € entre gestion et comptabilité, expliqué par six régularisations comptabilisées en janvier 2025 ») et conserve la liste. Un écart **inexpliqué**, même petit, doit bloquer la publication : on l'étudie d'abord.
+Les six régularisations expliquent **la totalité** de l'écart. Un rapport honnête le dit en une ligne (« écart de 79 620 \$ entre gestion et comptabilité, expliqué par six régularisations comptabilisées en janvier 2025 ») et conserve la liste. Un écart **inexpliqué**, même petit, doit bloquer la publication : on l'étudie d'abord.
 
 Le rapprochement n'attrape pas que des différences de calendrier : il attrape aussi **vos propres erreurs de calcul**. L'une des plus fréquentes est la **multiplication des lignes** après une jointure. Si l'on joint les primes (une ligne par police et par année) aux sinistres (une ligne par sinistre) pour calculer un ratio, une police qui a eu deux sinistres voit sa prime **comptée deux fois**.
 
 ```python
 x = d["ex"].merge(d["sin"][["id_police", "an"]], left_on=["id_police", "annee"], right_on=["id_police", "an"], how="left")
-print("lignes avant :", len(d["ex"]), "| après :", len(x), "| primes avant :", round(d["ex"]["prime_acquise"].sum() / 1e6, 2), "M€ | après :", round(x["prime_acquise"].sum() / 1e6, 2), "M€")
+print("lignes avant :", len(d["ex"]), "| après :", len(x), "| primes avant :", round(d["ex"]["prime_acquise"].sum() / 1e6, 2), "M$ | après :", round(x["prime_acquise"].sum() / 1e6, 2), "M$")
 ```
 <!--sortie-->
 ```text
-lignes avant : 84875 | après : 85216 | primes avant : 34.24 M€ | après : 34.56 M€
+lignes avant : 84875 | après : 85216 | primes avant : 34.24 M$ | après : 34.56 M$
 ```
 
-Le nombre de lignes passe de 84 875 à 85 216 et le total des primes de 34,24 à 34,56 M€ (+0,9 %, neuf fois la tolérance). Aucun message d'erreur n'est affiché, aucun graphique n'est suspect ; seul le **rapprochement avec la comptabilité** (ou un simple contrôle « nombre de lignes avant = nombre de lignes après ») révèle le problème. La bonne façon de faire est de **résumer d'abord** les sinistres au niveau « police-année » (une ligne par police et par année), puis de joindre.
+Le nombre de lignes passe de 84 875 à 85 216 et le total des primes de 34,24 à 34,56 M\$ (+0,9 %, neuf fois la tolérance). Aucun message d'erreur n'est affiché, aucun graphique n'est suspect ; seul le **rapprochement avec la comptabilité** (ou un simple contrôle « nombre de lignes avant = nombre de lignes après ») révèle le problème. La bonne façon de faire est de **résumer d'abord** les sinistres au niveau « police-année » (une ligne par police et par année), puis de joindre.
 
 > ⚠️ **Piège : une jointure silencieuse.** Une jointure entre une table de clés uniques et une table où la clé se répète **multiplie** les lignes de la première. Les chiffres ont l'air plausibles (un peu trop grands). Les contrôles à toujours faire : **comparer les effectifs et les totaux avant et après** chaque jointure, et **rapprocher** le total final d'une source indépendante.
 

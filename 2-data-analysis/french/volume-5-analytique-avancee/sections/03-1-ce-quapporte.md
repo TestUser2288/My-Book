@@ -1,6 +1,6 @@
 ## 3.1 Ce qu'apporte l'analytique prédictive
 
-Avant de construire quoi que ce soit, il faut savoir **à quoi sert** une prévision. Cette section pose le vocabulaire (quatre sortes de questions), sépare trois verbes que l'on confond sans cesse (prédire, expliquer, décider), montre en euros **ce que vaut** une bonne prévision, puis fixe les règles du jeu : l'horizon, la fraîcheur des données et la **référence naïve** à battre.
+Avant de construire quoi que ce soit, il faut savoir **à quoi sert** une prévision. Cette section pose le vocabulaire (quatre sortes de questions), sépare trois verbes que l'on confond sans cesse (prédire, expliquer, décider), montre en dollars **ce que vaut** une bonne prévision, puis fixe les règles du jeu : l'horizon, la fraîcheur des données et la **référence naïve** à battre.
 
 ```python hide
 import os, sys, warnings
@@ -9,6 +9,11 @@ warnings.filterwarnings("ignore")
 sys.path.insert(0, "build")
 import outils_ch03 as O
 import fig_ch03 as F
+F.fig_quatre_questions()
+```
+<!--sortie-->
+```text
+figure : ch03-quatre-questions.png
 ```
 
 ### 3.1.1 Quatre sortes de questions
@@ -65,8 +70,8 @@ Ce point change la façon de présenter un résultat. Devant la gérante, une pr
 
 Une prévision n'a de valeur que si **quelqu'un fait autre chose** à cause d'elle. La question « combien de commandes en janvier ? » sert à placer des équipes d'emballage : si l'on en place trop peu, des colis partent en retard ; si l'on en place trop, on paie des heures inutiles. Prenons deux coûts, volontairement simples, **fixés par hypothèse** (à remplacer par ceux de la boutique) :
 
-- une commande de capacité **inutilisée** coûte 4 € (des heures payées pour rien) ;
-- une commande **sans capacité** coûte 12 € (traitement en urgence, remboursement de frais, client mécontent).
+- une commande de capacité **inutilisée** coûte 4 \$ (des heures payées pour rien) ;
+- une commande **sans capacité** coûte 12 \$ (traitement en urgence, remboursement de frais, client mécontent).
 
 Le coût d'un mois est alors la somme des deux, et celui d'une année est la somme des douze mois. Calculons, pour **chaque mois de 2025**, ce qu'aurait coûté la capacité fixée d'après quatre prévisions faites **un mois à l'avance** (leur construction est l'objet de la section 3.2).
 
@@ -76,19 +81,19 @@ r = R[R["h"] == 1]
 ```
 
 ```python
-def cout(capacite, reel, inactif=4, manque=12):          # euros par commande inutilisée / manquante
+def cout(capacite, reel, inactif=4, manque=12):          # dollars par commande inutilisée / manquante
     return inactif * np.maximum(capacite - reel, 0) + manque * np.maximum(reel - capacite, 0)
 
 for nom in ["naïf (mois précédent)", "saisonnier × croissance", "régression de Poisson"]:
-    print(f"{nom:26s} {cout(r[nom], r['reel']).sum():8,.0f} €")
-print(f"{'régression + 3 % de marge':26s} {cout(r['régression de Poisson'] * 1.03, r['reel']).sum():8,.0f} €")
+    print(f"{nom:26s} {cout(r[nom], r['reel']).sum():8,.0f} $")
+print(f"{'régression + 3 % de marge':26s} {cout(r['régression de Poisson'] * 1.03, r['reel']).sum():8,.0f} $")
 ```
 <!--sortie-->
 ```text
-naïf (mois précédent)        20,872 €
-saisonnier × croissance       5,732 €
-régression de Poisson         4,004 €
-régression + 3 % de marge     1,650 €
+naïf (mois précédent)        20,872 $
+saisonnier × croissance       5,732 $
+régression de Poisson         4,004 $
+régression + 3 % de marge     1,650 $
 ```
 
 ```python hide
@@ -101,9 +106,9 @@ assert round(errs.quantile(0.75) * 100, 1) == 3.2
 
 Trois enseignements se lisent dans ces quatre lignes.
 
-1. **La qualité de la prévision se paie ou s'économise en euros**, pas en « points de pourcentage » : prévoir comme « le mois d'avant » coûte plus de 20 000 € sur l'année, la régression à peine plus de 4 000 €. La différence, un peu plus de 16 000 €, est la **valeur de la meilleure prévision** pour cette décision-là.
-2. **Les erreurs n'ont pas le même prix.** Parce qu'un manque coûte trois fois plus cher qu'un surplus, la bonne capacité n'est pas la prévision elle-même mais **un peu plus** : avec 3 % de marge, le coût tombe à environ 1 650 €. Le bon niveau de marge est le **quantile** de l'erreur de prévision égal au rapport 12 / (12 + 4) = 75 % ; les erreurs relatives passées donnent 3,2 % pour ce quantile. **Une prévision sert à décider avec sa fourchette**, pas seule.
-3. **Si la décision ne change pas, la prévision ne vaut rien.** Si la boutique ne peut pas ajuster ses équipes d'un mois à l'autre, le meilleur modèle du monde ne lui rapporte pas un euro. Avant de modéliser, demandez toujours : *qui fera quoi différemment selon le chiffre ?*
+1. **La qualité de la prévision se paie ou s'économise en dollars**, pas en « points de pourcentage » : prévoir comme « le mois d'avant » coûte plus de 20 000 \$ sur l'année, la régression à peine plus de 4 000 \$. La différence, près de 17 000 \$, est la **valeur de la meilleure prévision** pour cette décision-là.
+2. **Les erreurs n'ont pas le même prix.** Parce qu'un manque coûte trois fois plus cher qu'un surplus, la bonne capacité n'est pas la prévision elle-même mais **un peu plus** : avec 3 % de marge, le coût tombe à environ 1 650 \$. Le bon niveau de marge est le **quantile** de l'erreur de prévision égal au rapport 12 / (12 + 4) = 75 % ; les erreurs relatives passées donnent 3,2 % pour ce quantile. (Cette marge est lue sur les douze mois mêmes qui servent à la tester : l'économie est donc un peu flattée ; en réalité, on la fixe d'après des erreurs antérieures.) **Une prévision sert à décider avec sa fourchette**, pas seule.
+3. **Si la décision ne change pas, la prévision ne vaut rien.** Si la boutique ne peut pas ajuster ses équipes d'un mois à l'autre, le meilleur modèle du monde ne lui rapporte pas un dollar. Avant de modéliser, demandez toujours : *qui fera quoi différemment selon le chiffre ?*
 
 > 🧭 **En pratique.** Notez la décision et ses deux coûts **avant** de choisir le modèle. Cela fixe l'horizon utile (combien de temps à l'avance faut-il savoir ?), la précision utile (une erreur de 5 % change-t-elle quelque chose ?) et la métrique qui comptera (l'erreur absolue moyenne, ou une erreur qui pénalise plus les manques).
 
@@ -158,7 +163,7 @@ L'erreur moyenne vaut environ 213 commandes pour la référence « mois précéd
 
 On résume la comparaison par un **gain relatif** : 1 − (erreur du modèle ÷ erreur de la référence). Ici la référence saisonnière gagne 48 % sur la référence simple. Un modèle plus élaboré se justifie s'il gagne **nettement** sur la référence saisonnière (la section 3.2 montrera qu'une régression qui connaît le calendrier promotionnel réduit encore l'erreur de plus de moitié par rapport à la référence saisonnière). Si le gain est de 2 %, le modèle ne vaut pas sa complexité, sa maintenance ni son risque.
 
-> ✅ **À retenir.** Une prévision se juge **contre une référence** et **en euros** : le gain relatif sur la référence saisonnière dit si le modèle est utile, et le coût des erreurs dit combien il vaut.
+> ✅ **À retenir.** Une prévision se juge **contre une référence** et **en dollars** : le gain relatif sur la référence saisonnière dit si le modèle est utile, et le coût des erreurs dit combien il vaut.
 
 ### 3.1.6 Cinq questions avant de modéliser
 
@@ -172,6 +177,6 @@ Avant d'ouvrir un notebook, on écrit les réponses à cinq questions. Elles tie
 
 > 🧭 **Une remarque sur les personnes.** Dès qu'un modèle classe des **personnes** (des clients, demain des candidats ou des collaborateurs), les cinq questions s'enrichissent d'une sixième : *a-t-on le droit, et est-il juste de décider ainsi ?* La section 3.3.5 y revient. Pour l'instant, retenez que « prédire qui partira » n'autorise pas à surveiller des individus, ni à utiliser des données pour lesquelles ils n'ont pas donné leur accord (volume III, chapitre 12).
 
-> ✅ **À retenir de la section 3.1.** Il y a quatre sortes de questions : le prédictif en est la troisième. **Prédire**, **expliquer** et **décider** sont trois usages distincts, jugés différemment. La valeur d'une prévision se mesure **en euros** par la décision qu'elle change, et se décide avec sa **fourchette**. Un modèle n'utilise que ce qu'on connaît **à la date où l'on prévoit**, et se juge contre une **référence naïve saisonnière**.
+> ✅ **À retenir de la section 3.1.** Il y a quatre sortes de questions : le prédictif en est la troisième. **Prédire**, **expliquer** et **décider** sont trois usages distincts, jugés différemment. La valeur d'une prévision se mesure **en dollars** par la décision qu'elle change, et se décide avec sa **fourchette**. Un modèle n'utilise que ce qu'on connaît **à la date où l'on prévoit**, et se juge contre une **référence naïve saisonnière**.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.1, exercices 3.1 à 3.3.

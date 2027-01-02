@@ -22,21 +22,24 @@ cmd = d["cmd"]
 coupure = pd.Timestamp("2025-06-30")
 inst_te = O.instantane(d, "2025-06-30")                       # un « instantané » de chaque client à cette date
 non = inst_te.loc[inst_te["y"] == 0, "id_client"]              # n'ont pas commandé dans les 90 jours
-plus_tard = cmd[(cmd["date_commande"] > coupure + pd.Timedelta(days=90)) & (cmd["date_commande"] <= coupure + pd.Timedelta(days=270))]["id_client"].unique()
-print(len(non), "clients sans commande à 90 jours ; parmi eux,", round(np.isin(non, plus_tard).mean() * 100), "% commandent entre 91 et 270 jours")
+plus_tard = cmd[cmd["date_commande"] > coupure + pd.Timedelta(days=90)]["id_client"].unique()     # les données s'arrêtent au 31/12/2025
+jours = (cmd["date_commande"].max() - coupure).days
+print(len(non), "clients sans commande à 90 jours ;")
+print(round(np.isin(non, plus_tard).mean() * 100), "% d'entre eux commandent entre le 91e et le", f"{jours}e jour (31 décembre)")
 ```
 <!--sortie-->
 ```text
-2758 clients sans commande à 90 jours ; parmi eux, 40 % commandent entre 91 et 270 jours
+2758 clients sans commande à 90 jours ;
+40 % d'entre eux commandent entre le 91e et le 184e jour (31 décembre)
 ```
 
 ```python hide
-assert len(non) == 2758 and round(np.isin(non, plus_tard).mean() * 100) == 40
+assert len(non) == 2758 and round(np.isin(non, plus_tard).mean() * 100) == 40 and jours == 184
 ```
 
-**Quatre clients sur dix** qui n'ont pas commandé dans les 90 jours reviennent dans les six mois suivants. « Pas de commande dans les 90 jours » n'est donc pas « client perdu » : c'est un client **en retrait**, que le modèle va classer par probabilité de retour. Le message à la gérante doit dire exactement cela, sans quoi elle écrira à des clients que la saison ramènerait de toute façon, ou abandonnera des clients qui reviendront.
+**Quatre clients sur dix** qui n'ont pas commandé dans les 90 jours reviennent dans les trois mois suivants, avant la fin de nos données. « Pas de commande dans les 90 jours » n'est donc pas « client perdu » : c'est un client **en retrait**, que le modèle va classer par probabilité de retour. Le message à la gérante doit dire exactement cela, sans quoi elle écrira à des clients que la saison ramènerait de toute façon, ou abandonnera des clients qui reviendront.
 
-Il faut aussi choisir **quand** se placer. Un modèle se construit sur une **date de coupure** passée : on calcule les variables avec ce que l'on savait à cette date, et la cible avec ce qui s'est passé ensuite. Pour juger honnêtement, on utilise **deux coupures** : une pour **entraîner** (30 juin 2024), une plus récente pour **tester** (30 juin 2025). Les deux tombent à la même saison, ce qui évite de confondre « le modèle se trompe » avec « l'été n'est pas l'hiver ».
+Il faut aussi choisir **quand** se placer. Un modèle se construit sur une **date de coupure** passée : on calcule les variables (les entrées du modèle) avec ce que l'on savait à cette date, et la cible avec ce qui s'est passé ensuite. Pour juger honnêtement, on utilise **deux coupures** : une pour **entraîner** (30 juin 2024), une plus récente pour **tester** (30 juin 2025). Les deux tombent à la même saison, ce qui évite de confondre « le modèle se trompe » avec « l'été n'est pas l'hiver ».
 
 ![Le calendrier de coupure. Chaque instantané regarde 12 mois en arrière pour les variables et 90 jours en avant pour la cible. À la coupure du test, les 90 jours de l'entraînement sont passés : leurs étiquettes sont connues et utilisables.](figures/ch03-calendrier-coupure.png)
 
@@ -51,7 +54,7 @@ assert (round(inst_tr["y"].mean() * 100, 1), round(inst_te["y"].mean() * 100, 1)
 figure : ch03-calendrier-coupure.png
 ```
 
-L'instantané d'entraînement compte 3 605 clients dont 40,8 % rachètent dans les 90 jours ; celui du test en compte 4 409, dont 37,4 %. Les deux fenêtres de variables se recouvrent presque entièrement et la fenêtre de cible de l'entraînement tombe **dans** la fenêtre de variables du test : ce n'est pas une fuite, car à la date du test, ces 90 jours sont connus.
+L'instantané d'entraînement compte 3 605 clients dont 40,8 % rachètent dans les 90 jours ; celui du test en compte 4 409, dont 37,4 %. Les deux fenêtres de douze mois se suivent sans se recouvrir (quelques variables, comme le panier moyen, regardent tout l'historique du client), et la fenêtre de cible de l'entraînement tombe **dans** la fenêtre de variables du test : ce n'est pas une fuite, car à la date du test, ces 90 jours sont connus.
 
 ### 3.2.7 Construire les variables : uniquement le passé
 
@@ -98,7 +101,7 @@ Le client 351 a cinq commandes dans la base : **quatre avant la coupure** du 30 
 | `fidelite` | possède la carte de fidélité (0 ou 1) | l'engagement déclaré |
 | `rythme` | commandes par mois depuis la première commande | le rythme moyen, indépendant de l'âge du compte |
 
-Le **logarithme** des comptages et des montants (volume III, section 3.1.5) évite que quelques gros clients (jusqu'à 88 commandes) tirent la régression. Notez surtout ce qui **n'y figure pas** : le nombre total de commandes depuis l'inscription et l'ancienneté du compte. Ce choix a une raison.
+Le **logarithme** des comptages et des montants (volume III, section 3.1.5) évite que quelques gros clients (jusqu'à 74 commandes) tirent la régression. Dans le code, les variables en logarithme portent le préfixe `l_`. Notez surtout ce qui **n'y figure pas** : le nombre total de commandes depuis l'inscription et l'ancienneté du compte. Ce choix a une raison.
 
 > ⚠️ **Piège : la variable qui vieillit.** Le nombre total de commandes et l'ancienneté **ne font que croître** avec la date de coupure : un client aura toujours plus de commandes en 2025 qu'en 2024. Le modèle les apprend en 2024 avec une échelle (4,6 commandes en moyenne), puis les retrouve décalées en 2025 (6,6). Voyons ce que cela donne.
 
@@ -117,10 +120,16 @@ avec les 2 qui vieillissent  AUC 0.737 | prévu moyen 0.455 | observé 0.374 | B
 ```python hide
 _ = [roc_auc_score(inst_te['y'], O.modele_log().fit(inst_tr[V], inst_tr['y']).predict_proba(inst_te[V])[:, 1]) for V in (O.VARS, O.VARS + O.VARS_CUMUL)]
 assert [round(v, 3) for v in _] == [0.724, 0.737]
-assert round(inst_tr["nb_total"].mean(), 1) == 4.6 and round(inst_te["nb_total"].mean(), 1) == 6.6
+assert round(inst_tr["nb_total"].mean(), 1) == 4.6 and round(inst_te["nb_total"].mean(), 1) == 6.6 and inst_te["nb_total"].max() == 74
+_a, _b = O.instantane(d, "2023-12-31"), O.instantane(d, "2024-12-31")
+_q = [O.modele_log().fit(_a[V], _a["y"]).predict_proba(_b[V])[:, 1] for V in (O.VARS, V_vieux)]
+assert [round(q.mean() * 100, 1) for q in _q] == [36.2, 42.0] and round(_b["y"].mean() * 100, 1) == 37.9
+assert [round(brier_score_loss(_b["y"], q), 3) for q in _q] == [0.201, 0.199]
 ```
 
-Avec les deux variables supplémentaires, l'AUC **monte** (0,737 contre 0,724), mais le modèle annonce 45,5 % de rachats pour 37,4 % observés ; avec les variables stables, il annonce 39,4 %. Le **score de Brier** (l'écart quadratique moyen entre la probabilité annoncée et ce qui est arrivé) donne raison au modèle **le plus sobre** (0,1986 contre 0,2023). C'est la première leçon pratique du chapitre : **un meilleur classement n'est pas de meilleures probabilités**, et une variable qui dérive avec le temps fait glisser le modèle sans bruit. On garde donc les dix variables stables.
+Avec les deux variables supplémentaires, l'AUC (la qualité du classement, définie à la section 3.2.10) **monte** (0,737 contre 0,724), mais le modèle annonce 45,5 % de rachats pour 37,4 % observés ; avec les variables stables, il annonce 39,4 %. Le **score de Brier** (l'écart quadratique moyen entre la probabilité annoncée et ce qui est arrivé : plus il est bas, mieux c'est) donne raison au modèle **le plus sobre** (0,1986 contre 0,2023). C'est la première leçon pratique du cas : **un meilleur classement n'est pas de meilleures probabilités**, et une variable qui dérive avec le temps fait glisser le modèle sans bruit. On garde donc les dix variables stables.
+
+Une réserve honnête : nous venons de choisir en regardant la coupure de test. Sur une autre paire de coupures (entraînement fin 2023, test fin 2024), le glissement se retrouve (42,0 % annoncés avec les deux variables qui vieillissent et 36,2 % sans elles, pour 37,9 % observés), mais les scores de Brier sont presque égaux (0,199 et 0,201). L'argument en faveur du modèle sobre est la **stabilité de ses probabilités**, pas une victoire nette sur toutes les mesures.
 
 ### 3.2.8 Séparer dans le temps
 
@@ -174,7 +183,7 @@ figure : ch03-arbre.png
 
 ![L'arbre de profondeur 3, appris sur la coupure de 2024. Chaque cadre bleu pose une question ; les feuilles donnent la part des clients concernés et leur taux de rachat. Les clients qui commandent au moins six fois dans l'année et plus de 0,9 fois par mois d'ancienneté rachètent neuf fois sur dix.](figures/ch03-arbre.png)
 
-L'arbre se lit comme une **règle de gestion** : un client qui a commandé six fois ou plus dans l'année et dont le rythme dépasse 0,9 commande par mois d'ancienneté (4 % des clients) rachète dans 90 % des cas ; un client à une commande ou moins sur douze mois, peu varié (30 % des clients), dans 21 % des cas seulement. Presque tout se joue sur **le nombre de commandes de l'année** : c'est le critère de la racine et de trois autres questions sur les sept de l'arbre.
+L'arbre se lit comme une **règle de gestion** : un client qui a commandé six fois ou plus dans l'année et dont le rythme dépasse 0,9 commande par mois d'ancienneté (4 % des clients) rachète dans 90 % des cas ; un client à une commande ou moins sur douze mois, avec des achats dans trois catégories au plus (30 % des clients), dans 21 % des cas seulement. Presque tout se joue sur **le nombre de commandes de l'année** : c'est le critère de la racine et de trois autres questions sur les sept de l'arbre.
 
 La régression, elle, donne l'AUC la plus élevée (0,724 contre 0,710 pour l'arbre). Ses coefficients, sur variables standardisées (un coefficient est l'effet sur le **logarithme de la cote** de rachat d'un écart-type de la variable), sont les suivants.
 
@@ -198,6 +207,7 @@ l_montant_12m   -0.23
 
 ```python hide
 assert coef.index[0] == "l_nb_12m" and round(coef.iloc[0], 2) == 0.78 and coef.index[-1] == "l_montant_12m" and round(coef.iloc[-1], 2) == -0.23
+assert round(coef["l_recence"], 2) == 0.19 and round(O.modele_log().fit(inst_tr[["l_recence"]], inst_tr["y"])[-1].coef_[0][0], 2) == -0.40
 ```
 
 ### 3.2.10 Juger le modèle : AUC, calibration et courbe de gain
@@ -257,7 +267,7 @@ figure : ch03-calibration-gain.png
 
 ![À gauche, la calibration : pour chaque décile de score, la probabilité annoncée et la part observée de rachats, proches de la diagonale. À droite, la courbe de gain : en contactant 20 % des clients, le modèle touche 37 % de ceux qui rachètent, contre 27 % pour le tri par récence.](figures/ch03-calibration-gain.png)
 
-En **contactant 20 % des clients**, on touche **37 % de ceux qui rachètent**, soit presque deux fois mieux que le hasard (lift de 1,86) ; en en contactant la moitié, on en touche 71 %. Le tri par récence seule, plus bas sur le graphique, est nettement moins bon. Le modèle est bien **calibré** : les points suivent la diagonale (légère surestimation dans les déciles du milieu). Le score de Brier, qui mêle classement et calibration, vaut 0,1986 contre 0,2354 pour la règle « tout le monde a 40,8 % de chances de racheter » : le modèle réduit l'erreur quadratique de 16 %.
+En **contactant 20 % des clients**, on touche **37 % de ceux qui rachètent**, soit presque deux fois mieux que le hasard (lift de 1,86) ; en en contactant la moitié, on en touche 71 %. Le tri par récence seule, plus bas sur le graphique, est nettement moins bon. Le modèle est bien **calibré** : les points suivent la diagonale (avec une légère surestimation dans la plupart des déciles). Le score de Brier, qui mêle classement et calibration, vaut 0,1986 contre 0,2354 pour la règle « tout le monde a 40,8 % de chances de racheter » : le modèle réduit l'erreur quadratique de 16 %.
 
 > ✅ **À retenir.** Un modèle de probabilité se juge sous trois angles : l'**AUC** (classe-t-il ?), la **calibration** (dit-il vrai ?), le **gain** (combien rapporte-t-il, à quel effort ?). Le troisième est celui de la gérante ; le deuxième est celui que l'on oublie ; le premier est celui qu'on cite.
 
@@ -304,8 +314,8 @@ Les fuites ont des visages variés : un total calculé sur toute la base, un sta
 
 La gérante ne veut pas une probabilité, elle veut savoir **à qui écrire**. Passer du score à l'action demande trois ingrédients que le modèle ne fournit pas : un **coût** (combien coûte un contact), une **valeur** (que rapporte un rachat) et surtout **l'effet du contact**. Posons-les comme **hypothèses** (à remplacer par les vraies) :
 
-- un contact coûte 1,50 € (envoi et gestion) ;
-- une commande rapporte en moyenne 30,82 € de marge brute hors taxe (valeur calculée sur les données) ;
+- un contact coûte 1,50 \$ (envoi et gestion) ;
+- une commande rapporte en moyenne 30,82 \$ de marge brute hors taxe (valeur calculée sur les données) ;
 - l'effet du message est de **faire monter la probabilité de rachat de 10 %** de sa valeur (de 40 % à 44 %, par exemple).
 
 Avec ces hypothèses, le gain attendu d'un contact est $0{,}10 \times p \times 30{,}82 - 1{,}50$ : il est positif quand $p > 1{,}50 / (0{,}10 \times 30{,}82) = 0{,}49$. On ne contacte donc que les clients dont la probabilité dépasse 49 %.
@@ -315,13 +325,13 @@ marge, cout_contact, effet = cmd["marge"].mean(), 1.5, 0.10
 gain_esp = effet * p_log * marge - cout_contact                 # gain attendu par client contacté
 oui = gain_esp > 0
 consent = inst_te["consentement"].values == 1
-print(f"seuil de probabilité : {cout_contact / (effet * marge):.2f} | clients contactés : {oui.sum()} ({oui.mean() * 100:.0f} %) | marge attendue : {gain_esp[oui].sum():.0f} €")
-print(f"en respectant le consentement ({consent.mean() * 100:.0f} % des clients) : {(oui & consent).sum()} contacts, {gain_esp[oui & consent].sum():.0f} €")
+print(f"seuil de probabilité : {cout_contact / (effet * marge):.2f} | clients contactés : {oui.sum()} ({oui.mean() * 100:.0f} %) | marge attendue : {gain_esp[oui].sum():.0f} $")
+print(f"en respectant le consentement ({consent.mean() * 100:.0f} % des clients) : {(oui & consent).sum()} contacts, {gain_esp[oui & consent].sum():.0f} $")
 ```
 <!--sortie-->
 ```text
-seuil de probabilité : 0.49 | clients contactés : 1322 (30 %) | marge attendue : 592 €
-en respectant le consentement (61 % des clients) : 806 contacts, 355 €
+seuil de probabilité : 0.49 | clients contactés : 1322 (30 %) | marge attendue : 592 $
+en respectant le consentement (61 % des clients) : 806 contacts, 355 $
 ```
 
 ```python hide
@@ -336,9 +346,9 @@ figure : ch03-seuil-cout.png
 
 ![Marge cumulée attendue selon la part de clients contactés, dans l'ordre des scores. Si l'effet du message est de +10 % de la probabilité, le maximum est atteint à 30 % de clients contactés ; si l'effet est un gain fixe de 3 points pour tout le monde, chaque contact perd de l'argent.](figures/ch03-seuil-cout.png)
 
-Les chiffres sont instructifs : **1 322 clients** (30 %) sont à contacter, pour une marge attendue de **592 €**, et seulement **355 €** si l'on **respecte le consentement** des clients (61 % l'ont donné : on n'écrit pas aux autres, quel que soit leur score). C'est modeste, et cela doit l'être : une campagne de 1,50 € par client ne fait pas fortune.
+Les chiffres sont instructifs : **1 322 clients** (30 %) sont à contacter, pour une marge attendue de **592 \$**, et seulement **355 \$** si l'on **respecte le consentement** des clients (61 % l'ont donné : on n'écrit pas aux autres, quel que soit leur score). C'est modeste, et cela doit l'être : une campagne de 1,50 \$ par client ne fait pas fortune.
 
-Surtout, le résultat dépend **entièrement** de l'hypothèse sur l'effet. Si l'effet n'était pas proportionnel à la probabilité mais **le même pour tous**, par exemple +3 points de probabilité, le gain d'un contact serait $0{,}03 \times 30{,}82 - 1{,}50 = -0{,}58$ € : on perdrait de l'argent avec tous les clients, quel que soit leur score. Le modèle est le même, la décision est opposée.
+Surtout, le résultat dépend **entièrement** de l'hypothèse sur l'effet. Si l'effet n'était pas proportionnel à la probabilité mais **le même pour tous**, par exemple +3 points de probabilité, le gain d'un contact serait $0{,}03 \times 30{,}82 - 1{,}50 = -0{,}58$ \$ : on perdrait de l'argent avec tous les clients, quel que soit leur score. Le modèle est le même, la décision est opposée.
 
 > 💡 **Intuition.** Le score dit **qui rachètera** ; il ne dit pas **qui rachètera grâce au message**. Les clients les plus susceptibles de racheter (probabilité de 80 %) rachèteront sans qu'on leur écrive ; ceux dont la probabilité est de 5 % ne changeront pas d'avis. Seul un **essai** (volume III, section 2.2) répond à la question de l'effet : on envoie le message à une moitié tirée au hasard, pas à l'autre, et l'on compare. Le modèle sert alors à **choisir qui inclure** dans l'essai ; l'essai dit si la campagne vaut la peine.
 
@@ -348,9 +358,9 @@ C'est la limite de l'analytique prédictive : elle s'arrête au seuil de l'actio
 
 Les coefficients de la régression donnent envie de raconter une histoire. La gérante demandera : « Qu'est-ce qui fait qu'un client revient ? ». Voici ce que l'on peut dire, et ce que l'on ne peut pas.
 
-- **Ce qu'on peut dire** : les clients qui ont commandé souvent dans l'année écoulée (+0,78 sur l'échelle de la cote, par écart-type du logarithme du nombre de commandes) sont nettement plus susceptibles de racheter dans les 90 jours ; ceux qui ont commandé récemment aussi, mais bien moins. C'est une **association** observée sur 3 605 clients, qui s'est reproduite un an plus tard.
+- **Ce qu'on peut dire** : les clients qui ont commandé souvent dans l'année écoulée (+0,78 sur l'échelle du logarithme de la cote, par écart-type du logarithme du nombre de commandes) sont nettement plus susceptibles de racheter dans les 90 jours. C'est une **association** observée sur 3 605 clients, et le modèle qui s'appuie sur elle classait encore bien les clients un an plus tard.
 - **Ce qu'on ne peut pas dire** : que **faire commander plus souvent** un client le fera revenir. Le modèle n'a pas été conçu pour estimer cela ; le nombre de commandes reflète surtout **qui est le client** (un acheteur régulier), pas **ce qu'on lui a fait**.
-- **Ce qu'il faut regarder de près** : le coefficient **négatif** de `montant_12m` (−0,23). Il semble dire que dépenser plus fait racheter moins. En réalité, `nb_12m` et `montant_12m` sont fortement liés (volume III, section 3.1.7 : colinéarité) : une fois le nombre de commandes connu, un montant plus élevé signifie surtout **moins de commandes pour un même montant**, c'est-à-dire des paniers plus gros et plus espacés. On ne lit pas un coefficient seul ; on lit **le modèle**.
+- **Ce qu'il faut regarder de près** : deux coefficients au signe surprenant. Celui de `l_montant_12m` est **négatif** (−0,23), comme si dépenser plus faisait racheter moins. En réalité, `l_nb_12m` et `l_montant_12m` sont fortement liés (volume III, section 3.1.7 : colinéarité) : une fois le nombre de commandes connu, un montant plus élevé signifie surtout **des paniers plus gros**, pas un client plus actif. Celui de `l_recence` est **positif** (+0,19), comme si attendre plus longtemps faisait racheter plus ; seule, la récence a bien le signe attendu (−0,40) : les clients récents reviennent davantage. Dans le modèle complet, les comptages sur 3 et 12 mois portent déjà cette information. On ne lit pas un coefficient seul ; on lit **le modèle**.
 
 Pour rendre compte à la gérante, l'honnêteté tient en trois phrases : « Le modèle classe les clients par probabilité de rachat à 90 jours, avec une qualité modérée (AUC de 0,72, soit sept points de mieux qu'un tri par récence). Les clients qui ont commandé souvent dans l'année sont les plus susceptibles de revenir. Le modèle ne dit pas ce qui les fait revenir, ni si un message changera quelque chose : pour cela, il faut un essai. »
 

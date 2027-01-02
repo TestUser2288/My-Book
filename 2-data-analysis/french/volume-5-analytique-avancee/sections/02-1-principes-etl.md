@@ -26,7 +26,7 @@ Un dernier mot sur le vocabulaire. On dit **ELT** quand l'ordre des deux derniè
 
 ### 2.1.2 Extraire : lire ce qui arrive, sans le modifier
 
-L'extraction est le geste le plus ingrat et celui qui provoque le plus de pannes. La règle est simple : **lire tout en texte**, ne rien interpréter à ce stade. C'est pandas lui-même qui interprète trop vite : il lit « 03/04/2025 » comme il peut, il transforme un identifiant avec un zéro initial en nombre, il devine une colonne de montants et se trompe sur une virgule. Si on lit en texte, tout est possible ensuite, et rien n'est perdu.
+L'extraction est le geste le plus ingrat et celui qui provoque le plus de pannes. La règle est simple : **lire tout en texte**, ne rien interpréter à ce stade. Les outils interprètent trop vite : si on lui demande des dates, pandas lit « 03/04/2025 » comme il peut (3 avril ou 4 mars ?) ; par défaut, il transforme un identifiant avec un zéro initial en nombre, et il laisse en texte une colonne de montants à cause d'une virgule. Si on lit en texte, tout est possible ensuite, et rien n'est perdu.
 
 Voici la fonction qui lit un fichier du dépôt. Elle essaie l'UTF-8, retombe sur l'ancien encodage `cp1252` quand le fichier n'est pas de l'UTF-8, et refuse un fichier vide.
 
@@ -65,7 +65,7 @@ commandes_2025-09.csv     0       2522         [fichier vide]
 commandes_2025-10.csv  2249       2645                     []
 ```
 
-Trois fichiers sortent du lot : celui de mai, dont la colonne des montants s'appelle autrement ; celui de septembre, **vide** ; celui d'octobre, **tronqué** (le même que dans l'introduction). Quant au fichier d'août, il est lu sans erreur, et il faut pourtant s'en méfier : il est en `cp1252`, et un mauvais décodage ne lève aucune erreur, il produit des caractères étranges.
+Trois fichiers sortent du lot : celui de mai, dont la colonne des montants s'appelle autrement ; celui de septembre, **vide** ; celui d'octobre, **tronqué** (le même que dans l'introduction). Quant au fichier d'août, il est lu sans erreur, et il faut pourtant s'en méfier : il est en `cp1252`, et un mauvais décodage ne lève souvent aucune erreur, il produit des caractères étranges.
 
 ```python
 print(list(lire_brut(os.path.join(DEPOT, "commandes_2025-08.csv"))["canal"].unique()))
@@ -94,9 +94,9 @@ Voici notre contrat, qui tient en un tableau.
 | `canal` | texte | `Boutique`, `Site` ou `Réseaux` |
 | `id_produit` | entier | non vide |
 | `quantite` | entier | non vide |
-| `montant` | nombre | montant TTC de la ligne, **positif** (les avoirs passent par un autre circuit) |
+| `montant` | nombre | montant TTC de la ligne, **jamais négatif** (les avoirs passent par un autre circuit) |
 
-Une livraison qui n'a pas les bonnes colonnes **s'arrête** : il est inutile de deviner. Une livraison qui a les bonnes colonnes mais contient quelques lignes incorrectes **continue**, et les lignes incorrectes sont mises de côté avec leur motif. Voici d'abord la partie « colonnes », qui sait aussi reconnaître l'ancien nom d'une colonne renommée.
+Une livraison qui n'a pas les bonnes colonnes **s'arrête** : il est inutile de deviner. Une livraison qui a les bonnes colonnes mais contient quelques lignes incorrectes **continue**, et les lignes incorrectes sont mises de côté avec leur motif. Voici d'abord la partie « colonnes », qui sait aussi reconnaître l'autre nom d'une colonne renommée.
 
 ```python
 ALIAS = {"total_ligne": "montant"}
@@ -163,7 +163,7 @@ Une fois les lignes valides en main, il faut les écrire dans l'entrepôt. Il y 
 
 Les dimensions de notre entrepôt sont petites (6 000 clients, 120 produits) : on les recharge en entier à chaque exécution. Les faits (près de 30 000 lignes cette année, bien davantage en pratique) se chargent par incréments.
 
-Pour un incrément, il faut un moyen de savoir « ce qui est nouveau ». La méthode la plus répandue est le **filigrane** (*watermark*) : on retient la plus grande date déjà chargée et on ne prend que les lignes plus récentes. C'est simple, c'est tentant, et c'est exactement ce qui aurait gardé le **mauvais montant de mars**. Calculons ce que le filigrane aurait laissé passer quand le fichier corrigé arrive.
+Pour un incrément, il faut un moyen de savoir « ce qui est nouveau ». La méthode la plus répandue est le **filigrane** (*watermark*) : on retient la plus grande date déjà chargée et on ne prend que les lignes plus récentes. C'est simple, c'est tentant, et c'est exactement ce qui aurait gardé les **mauvais montants de mars**. Calculons ce que le filigrane aurait laissé passer quand le fichier corrigé arrive.
 
 ```python hide-code
 entrepot = P.nouvel_entrepot()
@@ -179,7 +179,7 @@ print("filigrane :", filigrane, "| lignes du renvoi retenues par le filigrane :"
 filigrane : 2025-03-31 | lignes du renvoi retenues par le filigrane : 0 sur 2023
 ```
 
-Le fichier corrigé de mars concerne des **dates passées** : aucune de ses lignes n'est plus récente que le filigrane, donc aucune n'est chargée, et le montant erroné reste dans l'entrepôt. Le filigrane de date convient à des données qui **ne changent jamais après coup** (des événements). Dès qu'une source corrige ses livraisons, il faut une autre stratégie : charger par **lot** (le fichier livré) et **fusionner sur la clé naturelle**.
+Le fichier corrigé de mars concerne des **dates passées** : aucune de ses lignes n'est plus récente que le filigrane, donc aucune n'est chargée, et les montants erronés restent dans l'entrepôt. Le filigrane de date convient à des données qui **ne changent jamais après coup** (des événements). Dès qu'une source corrige ses livraisons, il faut une autre stratégie : charger par **lot** (le fichier livré) et **fusionner sur la clé naturelle**.
 
 ### 2.1.5 L'idempotence : relancer sans danger
 
@@ -207,13 +207,13 @@ for nom, f in histoire:
     charger_ajout(entrepot, v, f)
     P.charger(entrepot, v, f)
     resultats.append((nom, *[entrepot.execute(f"SELECT round(sum(montant), 2) FROM {t}").fetchone()[0] for t in ("fait_ajout", "fait_ligne")]))
-tableau = pd.DataFrame(resultats, columns=["étape", "ajout simple (€)", "fusion (€)"])
+tableau = pd.DataFrame(resultats, columns=["étape", "ajout simple ($)", "fusion ($)"])
 tableau.index = tableau.index + 1
 print(tableau.to_string())
 ```
 <!--sortie-->
 ```text
-          étape  ajout simple (€)  fusion (€)
+          étape  ajout simple ($)  fusion ($)
 1       janvier          89178.95    89178.95
 2       février         161821.39   161821.39
 3          mars         256012.48   256012.48
@@ -232,7 +232,7 @@ figure : ch02-idempotence.png
 
 ![Le chiffre d'affaires TTC chargé après chacune des cinq livraisons du premier trimestre, par un ajout simple (orange) et par une fusion sur la clé (bleu). Le trait pointillé est le vrai total du trimestre. La fusion corrige le mauvais montant de mars quand le fichier corrigé arrive ; l'ajout compte les ventes de mars en double, puis en triple exemplaire.](figures/ch02-idempotence.png)
 
-Le résultat est sans appel. Après la relance de mars, l'ajout simple a **doublé** les ventes du mois ; après le fichier corrigé, il en garde **trois exemplaires**, avec un total qui n'a plus rien à voir avec la réalité. La fusion, elle, reste stable à la relance et **se corrige** quand le renvoi arrive : elle retombe sur le vrai total du trimestre, soit 251 609 €.
+Le résultat est sans appel. Après la relance de mars, l'ajout simple a **doublé** les ventes du mois ; après le fichier corrigé, il en garde **trois exemplaires**, avec un total qui n'a plus rien à voir avec la réalité. La fusion, elle, reste stable à la relance et **se corrige** quand le renvoi arrive : elle retombe sur le vrai total du trimestre, soit 251 609 \$.
 
 On peut transformer cette propriété en test, que l'on garde dans la chaîne : une **empreinte** de l'état de la table, calculée avant et après une exécution répétée.
 
@@ -287,11 +287,11 @@ On ne fait pas confiance à un calcul tant qu'un autre outil ne l'a pas confirm�
 lignes = entrepot.execute("SELECT * FROM fait_ligne").df()
 pd_mart = lignes.assign(mois=lignes["date_commande"].dt.strftime("%Y-%m")).groupby(["mois", "canal"]).agg(ca_ttc=("montant", "sum")).round(2)
 sql_mart = entrepot.execute("SELECT mois, canal, ca_ttc FROM mart_ca_mensuel").df().set_index(["mois", "canal"])
-print("écart maximal entre SQL et pandas :", fr((pd_mart["ca_ttc"] - sql_mart["ca_ttc"]).abs().max(), 2), "€ sur", len(sql_mart), "cellules")
+print("écart maximal entre SQL et pandas :", fr((pd_mart["ca_ttc"] - sql_mart["ca_ttc"]).abs().max(), 2), "$ sur", len(sql_mart), "cellules")
 ```
 <!--sortie-->
 ```text
-écart maximal entre SQL et pandas : 0,00 € sur 9 cellules
+écart maximal entre SQL et pandas : 0,00 $ sur 9 cellules
 ```
 
 > 🧭 **En pratique : ETL ou ELT ?** Pour des fichiers de quelques mégaoctets, la distinction est académique. Elle compte quand les volumes dépassent la mémoire d'un poste (on veut alors calculer là où sont les données) et quand plusieurs équipes réutilisent les mêmes tables (la logique SQL vit alors dans l'entrepôt, versionnée, testée, partagée : voir les modèles de la section 2.4).

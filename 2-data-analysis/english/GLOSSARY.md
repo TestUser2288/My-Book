@@ -273,3 +273,72 @@ Data: everything of Volume III under the same names (`analysis_data_a3.py`, `too
 | public, interlocuteur, partie prenante, décideur, non technique | audience, contact, stakeholder, decision maker, nontechnical |
 | recueil des besoins, question métier, fiche de cadrage, objection | requirements gathering, business question, scoping sheet, objection |
 | compétences transversales | cross-cutting skills (soft skills) |
+
+
+# Volume V: Advanced Analytics and Automation
+
+Volume title: **Advanced Analytics and Automation** (From one-off analyses to reproducible systems). Introduction: From One-Off Analyses to Reproducible Systems. The Volume's Map, Data, and Environment. 1 Data Warehouses and Modeling. 2 ETL and Workflow Automation. 3 Introduction to Predictive Analytics. 4 Risk and Insurance Analytics. 5 Using LLMs for Analysis (➕). Key Points. Workbook: How to use this workbook; chapter titles end in "— exercises and applications"; Volume project and self-assessment.
+
+File slugs (sections): 00-a-introduction, 00-b-data-and-environment; NN-0-intro, NN-x-summary (01-6, 02-7, 03-5, 04-7, 05-6); 01-1-warehouse-concepts, 01-2-star-schema, 01-3-facts-dimensions-grain, 01-4-dimensional-modeling, 01-5-cloud-warehouses; 02-1-etl-principles, 02-2-scheduled-scripts, 02-3-errors-logging, 02-4-orchestration-tools, 02-5-rpa, 02-6-api-email; 03-1-what-it-brings, 03-2-predicting-orders (= 03-2-modeles-simples), 03-2-repurchase-90-days, 03-3-handing-over, 03-4-automl; 04-1-claims, 04-2-portfolio, 04-3-reporting, 04-4-frequency-severity, 04-5-early-warnings, 04-6-bank-insurer-reporting; 05-1-what-is-an-llm, 05-2-text-to-sql, 05-3-synthetic-data, 05-4-writing-reports, 05-5-good-practices; 10-1-key-points. Workbook: 00-how-to-use, NN-exercises, 10-project-self-assessment.
+
+Data: everything of Volume III under the same names (`analysis_data_a3.py`), plus the insurer and the bank (`build/risk_data_a5.py`), same rows and numbers as the French:
+
+| French | English |
+|---|---|
+| `polices.csv`: id_police, annee_debut, age_conducteur, classe_age (< 25 ans, 25-39 ans, 40-59 ans, 60 ans et +), zone, puissance, usage (Privé, Professionnel), bonus, canal (Agence, Courtier, Web) | `policies.csv`: policy_id, start_year, driver_age, age_class (< 25, 25-39, 40-59, 60+), zone, power, use (Personal, Professional), bonus_malus, channel (Agency, Broker, Web) |
+| `expositions.csv`: id_police, annee, exposition, prime_annuelle, prime_acquise | `exposures.csv`: policy_id, year, exposure, annual_premium, earned_premium |
+| `sinistres.csv`: id_sinistre (S…), id_police, date_survenance, date_declaration, nature (Corporel, Matériel), statut (Clos, Ouvert), montant_paye, reserve_dossier | `claims.csv`: claim_id (C…), policy_id, accident_date, report_date, type (Bodily injury, Property damage), status (Closed, Open), paid_amount, case_reserve |
+| `paiements.csv`: id_sinistre, date_paiement, montant | `payments.csv`: claim_id, payment_date, amount |
+| `verite_sinistres.csv`: id_sinistre, cout_ultime, declare_au_31_12_2025 | `truth_claims.csv`: claim_id, ultimate_cost, reported_by_2025_12_31 |
+| `prets.csv`: id_pret, date_octroi, montant, duree_mois, taux, segment (Particulier, Professionnel), secteur (Bâtiment, Commerce, Industrie, Restauration, Services), region, score_origine | `loans.csv`: loan_id, origination_date, amount, term_months, rate, segment (Individual, Professional), sector (Building, Commerce, Industry, Restaurants, Services), region, origination_score |
+| `suivi_mensuel.csv`: id_pret, mois, age_mois, encours, jours_retard, incidents_3m, utilisation_decouvert | `monthly_tracking.csv`: loan_id, month, age_months, balance, days_past_due, incidents_3m, overdraft_use |
+| `verite_prets.csv`: id_pret, age_defaut, defaut_brutal | `truth_loans.csv`: loan_id, default_age, sudden_default |
+| `ch01-historique-clients.csv`: id_client, ville, date_debut, date_fin, courant; `ch01-historique-produits.csv`: id_produit, categorie, … | `ch01-customer-history.csv`: customer_id, city, start_date, end_date, current; `ch01-product-history.csv`: product_id, category, … |
+| dépôt de fichiers `ch02-depot/`: commandes_2025-MM(_v2).csv, manifeste.csv (fichier, date_livraison, lignes_annoncees), verite.json | landing folder `ch02-landing/`: orders_2025-MM(_v2).csv, manifest.csv (file, delivery_date, announced_rows), truth.json |
+| id_ligne, id_commande, date_commande, id_client, canal, id_produit, quantite, montant; alias total_ligne | line_id, order_id, order_date, customer_id, channel, product_id, quantity, amount; alias line_total |
+| `ch04-compta-primes.csv`: annee, prime_comptabilisee; `ch04-regularisations.csv`: reference, annee_gestion, date_comptable, motif, montant | `ch04-premium-ledger.csv`: year, booked_premium; `ch04-adjustments.csv`: reference, management_year, accounting_date, reason, amount |
+| `ch05-questions-or.csv`: id, question, ordre, piege, sql_reference; `ch05-propositions.json`; `ch05-sorties-modele.json` | `ch05-gold-questions.csv`: id, question, ordered, trap, reference_sql; `ch05-proposals.json`; `ch05-model-outputs.json` |
+
+Environment variables: `REGENERER_CAPTURES` → `REGENERATE_SCREENSHOTS`; `REGENERER_SORTIES` → `REGENERATE_OUTPUTS`; `API_COLIS_CLE` → `PARCEL_API_KEY`; `SMTP_UTILISATEUR` / `SMTP_MOT_DE_PASSE` → `SMTP_USER` / `SMTP_PASSWORD`. Tools: `tools_chNN.py`, `ch02_api.py`, `figs_chNN.py` (= `fig_chNN.py`). Email addresses: `owner@shop.example`, `reports@shop.example`.
+
+Names shared by several chapters (Chapter 2's tools are reused by the project, Chapter 5's by the project):
+
+| French | English |
+|---|---|
+| schémas `src`, `dwh`; fait_ligne, fait_…, dim_client, dim_produit, dim_date, dim_canal | `src`, `dwh`; fact_line, fact_…, dim_customer, dim_product, dim_date, dim_channel |
+| rejets (fichier, ligne, motif, contenu); executions (id_execution, mois, fichier, debut, fin, statut, lignes_lues, lignes_chargees, lignes_rejetees, message) | rejects (file, row_number, reason, content); runs (run_id, month, file, started_at, ended_at, status, rows_read, rows_loaded, rows_rejected, message) |
+| statuts SUCCES / ECHEC | SUCCESS / FAILED |
+| ContratViole, SourceVide, ControleEchoue | ContractViolated, EmptySource, CheckFailed |
+| extraire, transformer, charger, charger_dimensions, controler, executer, rattraper, nouvel_entrepot, manifeste, verite, journal, Horloge, fr() | extract, transform, load, load_dimensions, check, run, catch_up, new_warehouse, manifest, truth, make_log, Clock, fmt() (1,234.5; minus sign "-") |
+| doublon exact, valeur illisible ou manquante, canal inconnu, montant négatif, client inconnu | exact duplicate, unreadable or missing value, unknown channel, negative amount, unknown customer |
+| faits_mensuels, verifier_nombres, extraire_nombres, valider, questions_or, construire_entrepot, ouvrir_lecture | monthly_facts, check_numbers, extract_numbers, validate, gold_questions, build_warehouse, open_read_only |
+| ca, panier_moyen, ca_vs_mois_precedent_pct, ca_vs_annee_precedente_pct, commandes_vs_annee_precedente_pct, categorie_leader, part_categorie_leader_pct, livraisons_en_retard_pct | revenue, average_order_value, revenue_vs_previous_month_pct, revenue_vs_previous_year_pct, orders_vs_previous_year_pct, top_category, top_category_share_pct, late_deliveries_pct |
+| confirmé / introuvable / unité douteuse | confirmed / not found / doubtful unit |
+
+| French | English |
+|---|---|
+| entrepôt de données, base opérationnelle, couches (brute, nettoyée, présentation), lac de données | data warehouse, operational database, layers (raw, cleaned, presentation), data lake |
+| schéma en étoile, flocon, table de faits, grain / granularité, mesure additive / semi-additive / non additive | star schema, snowflake schema, fact table, grain, additive / semi-additive / non-additive measure |
+| clé de substitution, clé naturelle, membre inconnu, dimension conforme, dimension jouant des rôles, dimension dégénérée | surrogate key, natural key, unknown member, conformed dimension, role-playing dimension, degenerate dimension |
+| dimension à évolution lente (type 1, 2, 3), matrice des processus (bus), data mart | slowly changing dimension (SCD; type 1, 2, 3), bus matrix, data mart |
+| fan-out, rapprochement, entrepôt infonuagique, élagage de partitions | fan-out, reconciliation, cloud data warehouse, partition pruning |
+| frais de port (facturés), hors taxe / toutes taxes | shipping fees (charged), before tax / with tax |
+| ETL, chargement complet / incrémental, idempotence, fusion (upsert), empreinte, filigrane | ETL, full / incremental load, idempotence, merge (upsert), fingerprint (hash), watermark |
+| contrat de données, quarantaine, rejet, orphelin, fichier tronqué, renvoi | data contract, quarantine, reject, orphan row, truncated file, resend |
+| planificateur, rattrapage, verrou, journal / journalisation, reprise (réessai), recul exponentiel | scheduler, catch-up (backfill), lock, log / logging, retry, exponential backoff |
+| échouer bruyamment, garde-fou, jouet pédagogique | fail loudly, guardrail, teaching toy |
+| orchestration, graphe de tâches (DAG), lignage, bas code, automatisation robotisée (RPA) | orchestration, task graph (DAG), lineage, low-code, robotic process automation (RPA) |
+| référence naïve (saisonnière), origine glissante, fourchette, horizon | naive (seasonal) baseline, rolling origin, prediction range (interval), horizon |
+| fuite d'information, calibration, courbe de gain, seuil, dérive, passer la main, dossier de passation | data leakage, calibration, gain curve, threshold, drift, hand over, handover file |
+| risque de modèle, mini-AutoML, piège du classement | model risk, mini-AutoML, the leaderboard trap |
+| sinistre, survenance, déclaration, exposition, fréquence, coût moyen, prime pure, prime acquise | claim, accident (date), reporting, exposure, frequency, average cost (severity), pure premium, earned premium |
+| ratio S/P, ratio combiné, frais, résultat technique | loss ratio, combined ratio, expenses, underwriting result |
+| provision dossier par dossier, tardifs (IBNR), triangle de développement, chain ladder, coût ultime, boni/mali | case reserve, incurred but not reported (IBNR), development triangle, chain ladder, ultimate cost, favorable/adverse development |
+| gros sinistre, plafonner, zone, tarif, sous-tarifé, année de survenance | large claim, cap, zone, rate (tariff), underpriced, accident year |
+| encours, octroi, cohorte (millésime), à âge égal, matrice de transition, créances douteuses, concentration, provisions | outstanding balance, origination, cohort (vintage), at equal age, transition matrix, nonperforming loans, concentration, loan loss provisions |
+| alerte précoce, défaut brutal, comité de crédit, direction des risques | early warning, sudden default, credit committee, risk department |
+| état (de reporting), régularisation, avenant, piste d'audit | report (return), adjustment, endorsement, audit trail |
+| LLM, jeton, température, fenêtre de contexte, amorce, décodage glouton, hallucination | LLM, token, temperature, context window, prompt start, greedy decoding, hallucination |
+| harnais, jeu de questions de référence, réponse illustrative, injection (de prompt) | harness, gold question set, illustrative answer, (prompt) injection |
+| donnée synthétique, réidentification | synthetic data, re-identification |
+| Le modèle propose, le harnais décide, l'analyste signe. | The model proposes, the harness decides, the analyst signs. |

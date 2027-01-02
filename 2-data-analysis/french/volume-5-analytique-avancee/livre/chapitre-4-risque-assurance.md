@@ -7,7 +7,7 @@ Votre travail à la boutique se passe bien. Un matin, la directrice générale d
 
 > « *Nos comptes disent que 2025 a été une bonne année pour l'assurance. Est-ce vrai ? Et à la banque, où se cache le prochain problème, avant qu'il n'apparaisse dans les comptes ?* »
 
-Ce sont des questions de **risque** : on cherche à mesurer ce qui peut coûter de l'argent dans l'avenir, à partir de ce que l'on voit dans le passé. Les deux métiers semblent éloignés, mais ils partagent un point de départ : **on a déjà vendu le produit** (un contrat d'assurance, un prêt) **et l'on ne connaît pas encore son coût final**. Un sinistre déclaré aujourd'hui sera payé dans trois ans ; un prêt octroyé il y a six mois fera peut-être défaut l'an prochain. L'analyse du risque consiste à **estimer ce coût final avant qu'il ne soit connu**, et à **surveiller** que l'estimation ne dérive pas.
+Ce sont des questions de **risque** : on cherche à mesurer ce qui peut coûter de l'argent dans l'avenir, à partir de ce que l'on voit dans le passé. Les deux métiers semblent éloignés, mais ils partagent un point de départ : **on a déjà vendu le produit** (un contrat d'assurance, un prêt) **et l'on ne connaît pas encore son coût final**. Un sinistre déclaré aujourd'hui ne sera peut-être entièrement payé que dans trois ans ; un prêt octroyé il y a six mois fera peut-être défaut l'an prochain. L'analyse du risque consiste à **estimer ce coût final avant qu'il ne soit connu**, et à **surveiller** que l'estimation ne dérive pas.
 
 > 💡 **Intuition.** Vous avez déjà rencontré cette situation sans la nommer. Un **triangle de développement** (section 4.1) est une **analyse de cohortes** (volume III, chapitre 4) : on suit des groupes d'âge différent et l'on compare à âge égal. Un **ratio sinistres/primes** est un **KPI** (volume III, chapitre 6) dont le numérateur est incomplet. Un **suivi de portefeuille** est un **tableau de bord** (volume IV, chapitre 2) dont chaque chiffre doit se rapprocher de la comptabilité. Ce chapitre applique des outils que vous connaissez à un domaine où les erreurs coûtent cher.
 
@@ -45,9 +45,9 @@ Un contrat d'assurance protège pendant une durée. Un contrat qui n'a été en 
 > - **prime pure** = fréquence × coût moyen = coût total ÷ exposition : c'est ce que coûte, en moyenne, une année-police ;
 > - **ratio sinistres/primes (S/P)** = coût total des sinistres ÷ primes acquises.
 
-Un exemple à la main. Un assureur a 1 000 contrats : 800 sont couverts toute l'année et 200 seulement six mois. L'exposition est de 800 + 200 × 0,5 = **900 années-police**. Il enregistre 63 sinistres pour un coût total de 283 500 €. La fréquence est 63 ÷ 900 = **7,0 %** par année-police (et non 63 ÷ 1 000 = 6,3 %, qui ignorerait les contrats couverts six mois). Le coût moyen est 283 500 ÷ 63 = **4 500 €**. La prime pure est 0,07 × 4 500 = **315 €** par année-police, ce que l'on retrouve en divisant directement : 283 500 ÷ 900 = 315 €. Si l'assureur facture en moyenne 450 € par année-police, son S/P est 315 ÷ 450 = **70 %**.
+Un exemple à la main. Un assureur a 1 000 contrats : 800 sont couverts toute l'année et 200 seulement six mois. L'exposition est de 800 + 200 × 0,5 = **900 années-police**. Il enregistre 63 sinistres pour un coût total de 283 500 \$. La fréquence est 63 ÷ 900 = **7,0 %** par année-police (et non 63 ÷ 1 000 = 6,3 %, qui ignorerait les contrats couverts six mois). Le coût moyen est 283 500 ÷ 63 = **4 500 \$**. La prime pure est 0,07 × 4 500 = **315 \$** par année-police, ce que l'on retrouve en divisant directement : 283 500 ÷ 900 = 315 \$. Si l'assureur facture en moyenne 450 \$ par année-police, son S/P est 315 ÷ 450 = **70 %**.
 
-La **prime acquise** est la part de la prime qui correspond à la période de couverture déjà écoulée : une prime annuelle de 600 € encaissée le 1ᵉʳ juillet n'est acquise qu'à moitié au 31 décembre (300 €). Mettre au numérateur des sinistres d'une période et au dénominateur des primes encaissées pour une autre période est une erreur classique : les deux doivent porter sur **la même période de couverture**.
+La **prime acquise** est la part de la prime qui correspond à la période de couverture déjà écoulée : la prime annuelle de 600 \$ d'un contrat qui commence le 1ᵉʳ juillet n'est acquise qu'à moitié au 31 décembre (300 \$). Mettre au numérateur des sinistres d'une période et au dénominateur des primes encaissées pour une autre période est une erreur classique : les deux doivent porter sur **la même période de couverture**.
 
 Voici le tableau annuel de notre assureur. Le fichier `expositions.csv` donne l'exposition et la prime acquise de chaque police et de chaque année ; `sinistres.csv` donne les sinistres, rattachés à leur **année de survenance** (l'année où l'accident a eu lieu, pas celle où il est déclaré ou payé).
 
@@ -67,26 +67,26 @@ annee
 2025      21355.0  10517.0  1571      0.074      5516.0       0.824
 ```
 
-Les primes sont en milliers d'euros. Le **coût d'un sinistre** est ici la **charge dossier par dossier** : ce qui a déjà été payé, plus la **réserve** que le gestionnaire a mise de côté pour ce qu'il reste à payer sur les dossiers ouverts.
+Les primes sont en milliers de dollars ; `sp_declare` est le S/P sur les sinistres déclarés. Le **coût d'un sinistre** est ici la **charge dossier par dossier** : ce qui a déjà été payé, plus la **réserve** que le gestionnaire a mise de côté pour ce qu'il reste à payer sur les dossiers ouverts.
 
-> 🧭 **En pratique.** La première chose à vérifier dans un tableau de ce genre est la **cohérence des périodes** : le nombre de lignes d'exposition croît avec le portefeuille (9 000 police-années en 2021, 23 000 en 2025), et c'est bien l'exposition, pas le nombre de contrats, qui entre au dénominateur.
+> 🧭 **En pratique.** La première chose à vérifier dans un tableau de ce genre est la **cohérence des périodes** : le fichier d'exposition compte environ 9 000 lignes pour 2021 et 23 000 pour 2025 (une par police et par année), mais seulement 5 408 et 21 355 années-police, car beaucoup de contrats ne sont couverts qu'une partie de l'année. C'est bien l'exposition, pas le nombre de contrats, qui entre au dénominateur.
 
 ### 4.1.2 Ratio sinistres/primes et ratio combiné
 
-Le tableau montre une tendance préoccupante : le S/P déclaré passe de **60 %** en 2021 à **82 %** en 2025, alors que la fréquence ne bouge presque pas (6,5 à 7,4 %). C'est donc le **coût moyen** qui monte (de 4 255 € à 5 516 €) sans que les primes suivent.
+Le tableau montre une tendance préoccupante : le S/P déclaré passe de **60 %** en 2021 à **82 %** en 2025, alors que la fréquence ne bouge presque pas (6,5 à 7,4 %). C'est donc le **coût moyen** qui monte (de 4 255 \$ à 5 516 \$) sans que les primes suivent.
 
 Un S/P seul ne dit pas si l'assureur gagne ou perd de l'argent, parce qu'il faut aussi payer le fonctionnement : les salaires, les commissions des intermédiaires, les systèmes, les locaux. On les regroupe dans les **frais**, exprimés en proportion des primes acquises. Dans notre exemple fictif, les frais représentent **28 %** des primes. Le **ratio combiné** additionne les deux :
 
 > 📐 **Ratio combiné** = S/P + ratio de frais = (sinistres + frais) ÷ primes acquises.
 > En dessous de 100 %, l'activité d'assurance seule (avant produits financiers) gagne de l'argent ; au-dessus de 100 %, elle en perd.
 
-Avec 28 % de frais, le seuil d'équilibre technique est un S/P de **72 %**. À 60 % (2021), le ratio combiné est de 88 % : 12 centimes de profit technique pour 1 € de prime. À 82 % (2025), il est de **110 %** : 10 centimes de perte pour 1 € de prime. La réponse à la première moitié de la question de la directrice semble donc être **non, 2025 n'est pas une bonne année**, mais elle est encore provisoire. Les chiffres de 2025, en particulier, comportent deux faiblesses que les sections suivantes lèvent.
+Avec 28 % de frais, le seuil d'équilibre technique est un S/P de **72 %**. À 60 % (2021), le ratio combiné est de 88 % : 12 centimes de profit technique pour 1 \$ de prime. À 82 % (2025), il est de **110 %** : 10 centimes de perte pour 1 \$ de prime. La réponse à la première moitié de la question de la directrice semble donc être **non, 2025 n'est pas une bonne année**, mais elle est encore provisoire. Les chiffres de 2025, en particulier, comportent deux faiblesses que les sections suivantes lèvent.
 
 ### 4.1.3 Le piège de la dernière année
 
 Les sinistres d'une année ne sont jamais tous connus le 31 décembre de cette année-là. Deux phénomènes se superposent.
 
-- **Les déclarations tardives.** Un accident survenu le 28 décembre peut n'être déclaré que mi-janvier. Les sinistres « survenus mais pas encore déclarés » s'appellent, en anglais, *incurred but not reported* (**IBNR**), et l'on parle d'IBNR en français aussi.
+- **Les déclarations tardives.** Un accident survenu le 28 décembre peut n'être déclaré que mi-janvier. Les sinistres « survenus mais pas encore déclarés » s'appellent, en anglais, *incurred but not reported* (**IBNR**), et l'on parle d'IBNR en français aussi (au sens large, le sigle couvre aussi l'évolution future des dossiers déjà déclarés).
 - **Les paiements tardifs et les réserves.** Un dossier déclaré en mars peut être réglé en deux mois (un pare-brise) ou en trois ans (un dommage corporel). Tant que le dossier est ouvert, son coût final est une **estimation** (la réserve), qui peut se tromper dans les deux sens.
 
 Les délais de déclaration de notre assureur se mesurent directement.
@@ -125,7 +125,7 @@ date_survenance
 4    339
 ```
 
-Le quatrième trimestre compte **339** sinistres contre **468** au troisième, soit un recul de 28 %. Faut-il y voir une amélioration ? Non : l'assureur ne connaît pas encore les sinistres de décembre dont la déclaration n'est pas arrivée. Grâce au fichier de vérité, nous savons que **114 sinistres** survenus en 2025 ne sont pas encore déclarés au 31 décembre, pour un coût final de 414 k€, soit environ 5 % du coût de l'année.
+Le quatrième trimestre compte **339** sinistres contre **468** au troisième, soit un recul de 28 %. Faut-il y voir une amélioration ? Non : l'assureur ne connaît pas encore les sinistres de décembre dont la déclaration n'est pas arrivée. Grâce au fichier de vérité, nous savons que **114 sinistres** survenus en 2025 ne sont pas encore déclarés au 31 décembre, pour un coût final de 414 k\$, soit environ 5 % du coût de l'année. Presque tous datent du quatrième trimestre : en les ajoutant, celui-ci compterait environ 450 sinistres, presque autant que le troisième.
 
 
 > ⚠️ **Piège : comparer la dernière année brute aux autres.** Une baisse du nombre de sinistres, du coût payé ou du S/P sur la dernière période est presque toujours **un artefact du retard**. Avant de commenter une variation récente, on demande : « les données de cette période sont-elles aussi complètes que celles des périodes précédentes ? ». Si la réponse est non, on **complète** (par une méthode comme celle de la section suivante) ou l'on **s'abstient**.
@@ -134,7 +134,7 @@ Le quatrième trimestre compte **339** sinistres contre **468** au troisième, s
 
 Pour estimer ce qu'il reste à payer, les actuaires ont inventé un outil simple : le **triangle de développement**. Chaque ligne est une **année de survenance** ; chaque colonne est un **délai** (le nombre d'années écoulées entre l'année de survenance et l'année du paiement). La cellule (2022, délai 1) contient la somme payée en 2023 pour des sinistres survenus en 2022. On y met les paiements **cumulés**. Comme on s'arrête au 31 décembre 2025, la partie inférieure droite du tableau est **vide : c'est l'avenir**, d'où la forme de triangle.
 
-Un exemple à la main, avec trois années. Les cumuls (en milliers d'euros) sont :
+Un exemple à la main, avec trois années. Les cumuls (en milliers de dollars) sont :
 
 | Année de survenance | Délai 0 | Délai 1 | Délai 2 |
 |---|---|---|---|
@@ -144,7 +144,7 @@ Un exemple à la main, avec trois années. Les cumuls (en milliers d'euros) sont
 
 La **méthode chain ladder** (« échelle à chaînes ») repose sur une idée : **le rythme de paiement des années passées se reproduira**. On mesure ce rythme par des **facteurs de développement**, c'est-à-dire le rapport entre deux colonnes consécutives, calculé sur toutes les années où l'on connaît les deux.
 
-- Facteur du délai 0 au délai 1 : (160 + 190) ÷ (100 + 120) = 350 ÷ 220 = **1,59** : les années passées ont payé 59 % de plus pendant la deuxième année qu'elles n'avaient payé dès la première.
+- Facteur du délai 0 au délai 1 : (160 + 190) ÷ (100 + 120) = 350 ÷ 220 = **1,59** : à la fin de la deuxième année, le total payé est supérieur de 59 % à ce qu'il était à la fin de la première.
 - Facteur du délai 1 au délai 2 : 176 ÷ 160 = **1,10** (une seule année l'a observé).
 
 On prolonge ensuite chaque ligne jusqu'à l'**ultime** (le coût final) en multipliant le dernier cumul observé par les facteurs qui restent : B donnera 190 × 1,10 = **209** ; C donnera 140 × 1,59 × 1,10 = **245**. Ce qu'il reste à payer est l'ultime moins le déjà-payé : 0 pour A, 19 pour B, 105 pour C, soit **124** au total.
@@ -170,10 +170,10 @@ an
 ```
 
 
-![Le triangle de développement des paiements (cumulés, en millions d'euros) : chaque ligne est une année de survenance, chaque colonne un délai. La partie basse droite correspond à des paiements futurs, qu'il reste à prévoir.](figures/ch04-triangle.png)
+![Le triangle de développement des paiements (cumulés, en millions de dollars) : chaque ligne est une année de survenance, chaque colonne un délai. La partie basse droite correspond à des paiements futurs, qu'il reste à prévoir.](figures/ch04-triangle.png)
 
 
-Les facteurs se lisent de gauche à droite : les paiements doublent presque au cours de la deuxième année (facteur 2,22), puis augmentent de 20 %, de 10 % et de 7 %. Le produit des quatre facteurs vaut **3,1** : à la fin de l'année de survenance, un peu moins du tiers du coût final (32 %) seulement a été payé. C'est pour cela que le paiement d'une année récente ne dit presque rien de son coût.
+Les facteurs se lisent de gauche à droite : les paiements cumulés font plus que doubler au cours de la deuxième année (facteur 2,22), puis augmentent de 20 %, de 10 % et de 7 %. Le produit des quatre facteurs vaut **3,1** : à la fin de l'année de survenance, un peu moins du tiers du coût final (32 %) seulement a été payé. C'est pour cela que le paiement d'une année récente ne dit presque rien de son coût.
 
 > 💡 **Pourquoi des facteurs et pas des pourcentages ?** On pourrait raisonner en « part payée à chaque délai » (32 %, 71 %, 85 %…). C'est équivalent, mais les facteurs se calculent **directement** sur les données observées, sans hypothèse supplémentaire, et se combinent par simple multiplication.
 
@@ -209,7 +209,7 @@ print((cmp[["ecart_cl", "ecart_dossiers"]] * 100).round(1).to_string())
 
 Trois enseignements.
 
-1. **Les deux méthodes se trompent peu, et dans des directions différentes.** Pour 2024, le chain ladder est à −1,7 % de la vérité et les dossiers à +1,8 %. Pour 2025, le chain ladder **sous-estime de 6,9 %** (8,13 M€ contre 8,73 M€), tandis que l'estimation par dossiers est à −0,7 % : le chain ladder ne voit que les paiements, or il n'y en a eu que 2,6 M€ sur 2025, et une toute petite variation du premier facteur se multiplie par trois.
+1. **Les deux méthodes se trompent peu, et pas toujours dans le même sens.** Pour 2024, le chain ladder est à −1,7 % de la vérité et les dossiers à +1,8 %. Pour 2025, le chain ladder **sous-estime de 6,9 %** (8,13 M\$ contre 8,73 M\$), tandis que l'estimation par dossiers est à −0,7 % : le chain ladder ne voit que les paiements, or il n'y en a eu que 2,6 M\$ sur 2025, et chaque dollar payé en plus ou en moins déplace l'estimation de plus de trois dollars. Le bon résultat des dossiers en 2025 doit d'ailleurs un peu à la chance : il leur manque les 114 sinistres non déclarés (4,7 % du coût), mais leurs réserves sont en moyenne un peu trop hautes, et les deux erreurs se compensent presque.
 2. **Les facteurs de la queue sont fragiles.** Pour 2022, le chain ladder **surestime de 5,1 %** : le dernier facteur (1,07, du délai 3 au délai 4) n'a été observé que sur **une seule année** (2021) : un seul point ne dit rien de la variabilité. Quand un facteur repose sur une seule observation, il faut le dire, ou le remplacer par un jugement.
 3. **Aucune méthode ne dispense de regarder les dossiers ouverts.** Le chain ladder indique un ordre de grandeur global ; les gestionnaires de sinistres connaissent chaque dossier. La pratique est de comparer les deux et d'expliquer l'écart, pas de choisir arbitrairement.
 
@@ -219,10 +219,10 @@ Avec les estimations complétées, on peut reprendre la question de départ. Le 
 
 ### 4.1.6 Les gros sinistres, les segments trompeurs
 
-Le coût d'un sinistre n'est pas réparti comme la taille des habitants d'une ville : il est **très inégal**. Dans notre portefeuille, le sinistre médian coûte 1 962 € mais le plus coûteux dépasse 474 000 € ; **31 sinistres** dépassent 100 000 € ; et les 51 plus gros sinistres (1 % du nombre) représentent **28,6 %** du coût total. On parle de **queue lourde**.
+Le coût d'un sinistre n'est pas réparti comme la taille des habitants d'une ville : il est **très inégal**. Dans notre portefeuille, le sinistre médian coûte 1 962 \$ mais le plus coûteux dépasse 474 000 \$ ; **31 sinistres** dépassent 100 000 \$ ; et les 51 plus gros sinistres (1 % du nombre) représentent **28,6 %** du coût total. On parle de **queue lourde**.
 
 
-Une conséquence directe : comparer des S/P de segments un peu petits est **dangereux**. Comparons le S/P des quatre zones sur 2021-2024.
+Une conséquence directe : comparer des S/P de segments un peu petits est **dangereux**. Comparons le S/P des quatre zones sur 2021-2024 (au numérateur, le coût ultime tiré du fichier de vérité ; dans la vie réelle, on prendrait la charge dossier par dossier).
 
 ```python
 brut = O.sp_par_segment(d, "zone")
@@ -239,15 +239,17 @@ C     63.0      54.0
 D     67.5      56.0
 ```
 
-La zone A est la plus mauvaise (S/P de **85 %**, contre 58 % pour la zone B). Il serait tentant de recommander une hausse de tarif de 30 % dans la zone A. Mais la zone A est aussi celle qui contient le plus gros dossier de la période (311 000 €). Quand on **plafonne** chaque sinistre à 50 000 €, le S/P de la zone A passe à **65 %**, et l'écart avec les autres zones se réduit sans disparaître. Pour savoir si cet écart est une réalité ou du hasard, on calcule un **intervalle de confiance par bootstrap** : on retire au hasard (avec remise) les sinistres de chaque zone, on recalcule le S/P, et l'on répète mille fois.
+La zone A est la plus mauvaise (S/P de **85 %**, contre 58 % pour la zone B). Il serait tentant de recommander une hausse de tarif de 30 % dans la zone A. Mais la zone A est aussi celle qui contient le plus gros dossier de la période (311 000 \$). Quand on **plafonne** chaque sinistre à 50 000 \$, le S/P de la zone A passe à **65 %**, et l'écart avec les autres zones se réduit sans disparaître. Pour savoir si cet écart est une réalité ou du hasard, on calcule un **intervalle de confiance par bootstrap** : on retire au hasard (avec remise) les sinistres de chaque zone, on recalcule le S/P, et l'on répète mille fois.
 
 
-![Ratio sinistres/primes par zone (2021-2024), avant et après plafonnement de chaque sinistre à 50 000 €, avec l'intervalle à 90 % obtenu par bootstrap.](figures/ch04-zone-gros-sinistre.png)
+![Ratio sinistres/primes par zone (2021-2024), avant et après plafonnement de chaque sinistre à 50 000 \$, avec l'intervalle à 90 % obtenu par bootstrap.](figures/ch04-zone-gros-sinistre.png)
 
-Le S/P brut de la zone A est compris, à 90 %, entre 70 % et 102 % ; celui de la zone D, entre 56 % et 80 %. Les deux intervalles **se chevauchent** : avec les données brutes, on ne peut pas affirmer que la zone A est plus mauvaise que la zone D. Après plafonnement, l'intervalle de la zone A (de 58 à 73 %) reste au-dessus de celui de la zone B (de 46 à 55 %), mais chevauche encore ceux de C et D.
+Le S/P brut de la zone A est compris, à 90 %, entre 70 % et 102 % ; celui de la zone D, entre 56 % et 80 %. Les deux intervalles **se chevauchent** : avec les données brutes, on ne peut pas affirmer que la zone A est plus mauvaise que la zone D. (Deux intervalles qui se chevauchent ne suffisent pas à le prouver ; le calcul direct sur la différence le confirme : 17 points, avec un intervalle à 90 % de −3 à +37.) Après plafonnement, l'intervalle de la zone A (de 58 à 73 %) reste au-dessus de celui de la zone B (de 46 à 55 %), mais chevauche encore ceux de C et D.
+
+Que dit la vérité programmée ? Que la zone A **n'a rien de particulier** : le simulateur lui donne le même S/P attendu qu'à la zone B, et les zones C et D sont même un peu plus coûteuses. Tout l'écart observé, y compris celui qui subsiste après plafonnement, vient du hasard. C'est le danger de désigner « la pire » de quatre zones après avoir regardé les chiffres : il y en a toujours une, et un intervalle calculé pour elle seule paraît plus convaincant qu'il ne l'est.
 
 > 🧭 **En pratique : trois façons de traiter les gros sinistres.**
-> 1. **Plafonner** chaque sinistre à un seuil (par exemple 50 000 €) pour comparer les segments sur la sinistralité « courante », puis **ajouter une charge pour les gros sinistres**, calculée sur l'ensemble du portefeuille (où ils sont assez nombreux pour être stables).
+> 1. **Plafonner** chaque sinistre à un seuil (par exemple 50 000 \$) pour comparer les segments sur la sinistralité « courante », puis **ajouter une charge pour les gros sinistres**, calculée sur l'ensemble du portefeuille (où ils sont assez nombreux pour être stables).
 > 2. **Analyser séparément** les gros sinistres : combien, quelle nature, quelle évolution.
 > 3. **Toujours accompagner un S/P de segment d'un intervalle** ou, au minimum, d'un effectif (nombre de sinistres et nombre de sinistres graves).
 
@@ -262,7 +264,7 @@ Un **portefeuille** est l'ensemble des contrats (ou des prêts) qu'une société
 
 ### 4.2.1 À l'assurance : mix et rentabilité par segment
 
-On appelle **mix** la répartition du portefeuille entre ses segments (âge, zone, usage, canal de vente…). Un portefeuille est rentable si **chaque segment** paie, ou si les segments qui perdent sont assez petits pour être compensés. Pour le savoir, on met côte à côte, pour chaque segment, sa **part de l'exposition**, sa **part des primes**, sa **fréquence**, son **S/P** et son **ratio combiné**.
+On appelle **mix** la répartition du portefeuille entre ses segments (âge, zone, usage, canal de vente…). Un portefeuille est rentable si **chaque segment** paie, ou si les segments qui perdent sont assez petits pour être compensés. Pour le savoir, on met côte à côte, pour chaque segment, sa **part de l'exposition**, sa **part des primes**, sa **fréquence**, son **S/P** (sur le coût ultime vrai, comme en 4.1.6) et son **ratio combiné**.
 
 ```python
 t = O.table_sp(d, "classe_age").loc[["< 25 ans", "25-39 ans", "40-59 ans", "60 ans et +"]]
@@ -281,13 +283,13 @@ classe_age
 60 ans et +       18.5         16.7        6.0   60.2     88.2       468.0
 ```
 
-Les moins de 25 ans représentent **7,4 %** de l'exposition et **18 %** des primes : ils paient cher, mais pas assez. Leur fréquence est de **22,5 %** par année-police, contre 5,1 % pour les 40-59 ans, soit **4,4 fois plus** ; leur S/P atteint **102 %** et leur ratio combiné **130 %**. Ce segment perd à lui seul environ **1,3 million d'euros** sur quatre ans, que gagnent les autres segments. Le tarif corrige le risque dans le bon sens, mais **pas assez** : nous le mesurerons avec un modèle en section 4.4.
+Les ratios sont en pour cent ; `resultat_k` est le résultat technique en milliers de dollars. Les moins de 25 ans représentent **7,4 %** de l'exposition et **18 %** des primes : ils paient cher, mais pas assez. Leur fréquence est de **22,5 %** par année-police, contre 5,1 % pour les 40-59 ans, soit **4,4 fois plus** ; leur S/P atteint **102 %** et leur ratio combiné **130 %**. Ce segment perd à lui seul environ **1,3 million de dollars** sur quatre ans, que gagnent les autres segments. Le tarif corrige le risque dans le bon sens, mais **pas assez** : nous le mesurerons avec un modèle en section 4.4.
 
 > ⚠️ **Piège : lire un ratio par segment sans regarder le volume.** Un segment qui a un très mauvais ratio mais 3 % de l'exposition ne se traite pas comme un segment qui pèse 30 %. Et, on l'a vu en 4.1.6, un ratio de petit segment peut n'être que du hasard : un tableau de portefeuille sérieux donne, pour chaque ligne, **l'effectif et un intervalle**.
 
 ### 4.2.2 Au crédit : encours, tranches de retard et créances douteuses
 
-La banque finance des particuliers (crédits à la consommation) et des professionnels (commerces, entreprises de services, du bâtiment, de la restauration, de l'industrie). Au total, **12 000 prêts** ont été octroyés de janvier 2022 à juin 2025, pour **180,7 M€** (9 062 prêts à des particuliers, 2 938 à des professionnels ; le prêt médian est de 9 900 €). Chaque mois, pour chaque prêt encore actif, on connaît l'**encours** (le capital restant dû) et le **nombre de jours de retard** sur la dernière échéance.
+La banque finance des particuliers (crédits à la consommation) et des professionnels (commerces, entreprises de services, du bâtiment, de la restauration, de l'industrie). Au total, **12 000 prêts** ont été octroyés de janvier 2022 à juin 2025, pour **180,7 M\$** (9 062 prêts à des particuliers, 2 938 à des professionnels ; le prêt médian est de 9 900 \$). Chaque mois, pour chaque prêt encore actif, on connaît l'**encours** (le capital restant dû) et le **nombre de jours de retard** sur la dernière échéance.
 
 On range les prêts dans cinq **tranches de retard** : **0** (à jour), **1 à 29 jours**, **30 à 59 jours**, **60 à 89 jours**, et **90 jours ou plus**. La dernière est conventionnelle : on parle de **défaut** à partir de 90 jours de retard, et de **créances douteuses** pour les encours des prêts en défaut. Cette convention est un choix de gestion ; les cadres réglementaires internationaux en proposent des définitions plus détaillées, qui ne sont pas reproduites ici.
 
@@ -315,7 +317,7 @@ print(sel.round(3).to_string())
 2025-12-01     56.7      4.5         0.073       0.625
 ```
 
-Le taux de créances douteuses passe de **3,9 %** (décembre 2024) à **5,4 %** (juin 2025), puis à **7,3 %** (décembre 2025), et le taux de couverture baisse de 75 % à 62 %. Faut-il s'alarmer ? Il faut d'abord regarder le **dénominateur** : l'encours sain **baisse** de 76,2 à 56,7 M€ entre juin et décembre 2025. La raison est un fait propre à notre jeu de données : **aucun prêt n'a été octroyé après juin 2025**, le portefeuille s'éteint donc par amortissement, alors que les créances douteuses (entrées en défaut sur les douze derniers mois) ne diminuent presque pas. Une partie de la hausse du taux est donc **mécanique**.
+Les montants sont en millions de dollars. Le taux de créances douteuses passe de **3,9 %** (décembre 2024) à **5,4 %** (juin 2025), puis à **7,3 %** (décembre 2025), et le taux de couverture baisse de 75 % à 62 %. Faut-il s'alarmer ? Il faut d'abord regarder le **dénominateur** : l'encours sain **baisse** de 76,2 à 56,7 M\$ entre juin et décembre 2025. La raison est un fait propre à notre jeu de données : **aucun prêt n'a été octroyé après juin 2025**, le portefeuille s'éteint donc par amortissement, alors que les créances douteuses (entrées en défaut sur les douze derniers mois) ne diminuent pas : elles augmentent même un peu, de 4,3 à 4,5 M\$. Une partie de la hausse du taux est donc **mécanique**.
 
 > 💡 **Intuition.** Un ratio peut monter parce que son numérateur augmente **ou** parce que son dénominateur diminue. Sur un portefeuille qui s'éteint, ou sur un portefeuille jeune qui grossit vite, le taux de créances douteuses est un mauvais thermomètre. C'est une raison de plus pour suivre les **cohortes d'octroi** à âge égal, qui ne dépendent pas de la taille du portefeuille à la date de mesure.
 
@@ -325,7 +327,7 @@ Une **cohorte d'octroi** (ou **millésime**) regroupe les prêts accordés penda
 
 > Le millésime « 2023 S1 » compte 1 000 prêts suivis depuis 24 mois : 90 sont en défaut, soit **9,0 %**. Le millésime « 2025 S1 » compte 1 000 prêts suivis depuis 6 mois : 18 sont en défaut, soit **1,8 %**. Le second est-il cinq fois meilleur ? Non : il a eu **quatre fois moins de temps** pour se dégrader. À six mois, le premier millésime en avait 20 sur 1 000, soit 2,0 % : presque identique.
 
-Il faut donc comparer **à âge égal** : pour chaque millésime et chaque âge (en mois depuis l'octroi), on calcule le **risque de défaut du mois** (défauts du mois ÷ prêts encore suivis à cet âge), puis on **cumule** : la probabilité d'avoir fait défaut à l'âge *a* est 1 − Π(1 − risque du mois). La courbe s'arrête quand moins de 300 prêts restent suivis : c'est la **troncature à droite** (volume III, chapitre 4).
+Il faut donc comparer **à âge égal** : pour chaque millésime et chaque âge (en mois depuis l'octroi), on calcule le **risque de défaut du mois** (défauts du mois ÷ prêts encore suivis à cet âge), puis on **cumule** : la probabilité d'avoir fait défaut à l'âge *a* est 1 − Π(1 − risque du mois). La courbe s'arrête quand moins de 300 prêts restent suivis : c'est la **censure à droite** (volume III, chapitre 4).
 
 ```python
 cc = O.courbes_cohortes(d)
@@ -348,7 +350,7 @@ millesime
 
 ![À gauche, la part brute de prêts en défaut par millésime (trompeuse : les récents ont eu moins de temps). À droite, le défaut cumulé à âge égal : le millésime 2024 S1 se détache.](figures/ch04-cohortes.png)
 
-Le taux brut classe les millésimes de façon absurde : 2025 S1 paraît le meilleur (2,9 %), 2024 S2 aussi (6,2 %). À âge égal, l'image est différente : à 12 mois, le millésime **2024 S1** est à **6,7 %** de défaut contre 4,1 à 5,3 % pour les quatre premiers millésimes ; à 18 mois, il est à **11,4 %** contre 7,6 à 8,3 %. C'est un millésime **plus risqué**, ce qui correspond à une explication plausible (des critères d'octroi relâchés au premier semestre 2024 : nous le savons parce que le simulateur l'a programmé, mais un analyste le *découvrirait* par cette analyse et irait vérifier auprès de la direction du crédit). Le millésime suivant (2024 S2) retrouve une courbe proche des autres.
+Le taux brut classe les millésimes de façon absurde : 2025 S1 paraît le meilleur (2,9 %), 2024 S2 aussi (6,2 %). À âge égal, l'image est différente : à 12 mois, le millésime **2024 S1** est à **6,7 %** de défaut contre 4,1 à 5,3 % pour les quatre premiers millésimes ; à 18 mois, il est à **11,4 %** contre 7,6 à 8,3 %. C'est un millésime **plus risqué**, ce qui correspond à une explication plausible (des critères d'octroi relâchés au premier semestre 2024 : nous le savons parce que le simulateur l'a programmé, mais un analyste le *découvrirait* par cette analyse et irait vérifier auprès de la direction du crédit). Le millésime suivant (2024 S2) retrouve une courbe plus proche des autres (5,7 % à 12 mois).
 
 > ⚠️ **Piège : une cohorte récente ne se juge pas sur son taux brut.** Un millésime qui n'a que trois mois ne dit rien de ses défauts à dix-huit mois. Les courbes à âge égal sont le seul outil honnête, **avec leurs effectifs** (on ne garde que les âges où il reste assez de prêts observés).
 
@@ -395,13 +397,13 @@ print(O.proba_defaut_horizon(n).mul(100).round(1).to_string())
 60-89  100.0  100.0  100.0  100.0
 ```
 
-Un prêt à jour fait défaut dans les 6 mois avec une probabilité de **1,6 %** ; un prêt en retard de moins de 30 jours, de **4,5 %** ; un prêt en retard de 30 à 59 jours, de **41,6 %**. On tient là un **outil de provisionnement** (les taux de provision par tranche doivent croître comme ces probabilités) et un **outil d'alerte** (la tranche 30-59 jours est un signal fort). La section 4.5 va plus loin en cherchant des signaux **avant** les premiers retards.
+Un prêt à jour fait défaut dans les 6 mois avec une probabilité de **1,6 %** ; un prêt en retard de moins de 30 jours, de **4,5 %** ; un prêt en retard de 30 à 59 jours, de **41,6 %**. On tient là un **outil de provisionnement** (les taux de provision par tranche doivent croître comme ces probabilités, multipliées par la part de l'encours que l'on perd en cas de défaut) et un **outil d'alerte** (la tranche 30-59 jours est un signal fort). La section 4.5 va plus loin en cherchant des signaux **avant** les premiers retards.
 
 ### 4.2.5 La concentration du portefeuille
 
 Même si chaque prêt est sain, un portefeuille peut être **fragile** parce qu'il dépend trop d'un secteur, d'une région, d'un client. La **concentration** mesure cette dépendance. La mesure la plus simple est la **part** de chaque catégorie dans l'encours ; un indicateur de synthèse est l'**indice de Herfindahl-Hirschman** (HHI), la **somme des carrés des parts**.
 
-> 📐 **HHI.** Pour *n* catégories de parts *s*₁, …, *s*ₙ (somme égale à 1) : HHI = Σ *s*ᵢ². Il vaut 1/*n* quand toutes les parts sont égales (diversification maximale) et 1 quand tout est dans une seule catégorie.
+> 📐 **HHI.** Pour *n* catégories de parts *s*₁, …, *s*ₙ (somme égale à 1) : HHI = Σ *s*ᵢ². Il vaut 1/*n* quand toutes les parts sont égales (diversification maximale) et 1 quand tout est dans une seule catégorie. (On le trouve aussi sur une échelle de 0 à 10 000, quand les parts sont écrites en pourcentage.)
 
 Par exemple, avec quatre catégories à 40 %, 30 %, 20 % et 10 % : 0,16 + 0,09 + 0,04 + 0,01 = **0,30**, à comparer à 1/4 = 0,25 pour une répartition égale.
 
@@ -448,10 +450,10 @@ Particuliers  285.0  214.0   4.7   4.5
 
 ![À gauche, taux de défaut annuel pour 100 prêts par secteur en 2024 et en 2025, avec intervalle à 95 %. À droite, la part de chaque secteur dans l'encours sain et l'indice de concentration.](figures/ch04-secteurs.png)
 
-Le taux de défaut du **Commerce** passe de **6,0** à **8,8** défauts par an pour 100 prêts, celui de la **Restauration** de **4,3** à **7,7**. Pris séparément, chaque secteur a un intervalle large (dix défauts seulement pour la Restauration en 2024). En les regroupant, la comparaison devient plus nette : 37 défauts en 2024 et 75 défauts en 2025 pour les deux secteurs ensemble, soit **5,5 puis 8,5** défauts par an pour 100 prêts (un facteur 1,5). Un test sur la répartition des défauts entre les deux périodes (test binomial, en tenant compte des prêts-mois de chaque période) donne une **p-valeur de 0,03** : la hausse n'est probablement pas due au hasard. D'autres secteurs montrent aussi des variations (l'industrie passe de 4 à 10 défauts) mais avec **trop peu de défauts** pour conclure.
+Dans le tableau, « avant » désigne 2024 et « apres » 2025. Le taux de défaut du **Commerce** passe de **6,0** à **8,8** défauts par an pour 100 prêts, celui de la **Restauration** de **4,3** à **7,7**. Pris séparément, chaque secteur a un intervalle large (dix défauts seulement pour la Restauration en 2024). En les regroupant, la comparaison devient plus nette : 37 défauts en 2024 et 75 défauts en 2025 pour les deux secteurs ensemble, soit **5,5 puis 8,5** défauts par an pour 100 prêts (un facteur 1,5). Un test sur la répartition des défauts entre les deux périodes (test binomial, en tenant compte des prêts-mois de chaque période) donne une **p-valeur de 0,03** : la hausse n'est probablement pas due au hasard seul. Deux précautions. Nous avons choisi ces deux secteurs **après** avoir vu le tableau, ce qui rend la p-valeur trop optimiste (volume III, chapitre 2, comparaisons multiples) : c'est un signal à suivre, pas une preuve. Et les prêts de 2025 n'ont pas le même âge que ceux de 2024 ; mais les particuliers, qui ont vieilli de façon comparable, ne bougent presque pas (de 4,5 à 4,7), ce qui rend cette explication peu probable. D'autres secteurs montrent aussi des variations (l'industrie passe de 4 à 10 défauts) mais avec **trop peu de défauts** pour conclure.
 
 
-La dérive de ces deux secteurs rencontre une **concentration** : ils représentent 23 % de l'encours sain. C'est exactement le genre de situation qu'un tableau de suivi doit signaler à la directrice : « *deux secteurs qui pèsent près du quart du portefeuille voient leur taux de défaut augmenter de moitié ; nous recommandons d'examiner les nouveaux octrois dans ces secteurs et de revoir les provisions.* » Cette phrase **n'affirme pas la cause** : le simulateur nous la dit (un choc programmé sur 2025), mais dans la réalité l'analyste signalerait le fait, proposerait des hypothèses (conjoncture, saisonnalité, un lot de dossiers particulier) et demanderait à la direction du crédit de les vérifier.
+La dérive de ces deux secteurs rencontre une **concentration** : ils représentent 23 % de l'encours sain. C'est exactement le genre de situation qu'un tableau de suivi doit signaler à la directrice : « *deux secteurs qui pèsent près du quart du portefeuille voient leur taux de défaut augmenter de moitié ; nous recommandons d'examiner les nouveaux octrois dans ces secteurs et de revoir les provisions.* » Cette phrase **n'affirme pas la cause** : le simulateur nous la dit (un choc programmé en 2025 : risque multiplié par 1,6 pour le Commerce et par 1,4 pour la Restauration), mais dans la réalité l'analyste signalerait le fait, proposerait des hypothèses (conjoncture, saisonnalité, un lot de dossiers particulier) et demanderait à la direction du crédit de les vérifier.
 
 > ✅ **À retenir.** (1) À l'assurance, le **mix** et le **ratio par segment** (avec effectifs et intervalles) montrent où le portefeuille perd de l'argent ; (2) au crédit, on range les prêts en **tranches de retard** et l'on suit les **créances douteuses**, le **taux de couverture** et leurs **dénominateurs** ; (3) les **cohortes d'octroi** se comparent **à âge égal**, jamais sur le taux brut ; (4) la **matrice de transition** donne des probabilités de défaut par tranche et à différents horizons ; (5) la **concentration** (parts, HHI) mesure une fragilité qui devient un risque quand un choc la touche.
 
@@ -489,7 +491,7 @@ Deux personnes qui calculent « l'encours douteux » peuvent trouver deux nombre
 | Primes acquises | prime annuelle × exposition de la période | système de gestion des contrats | direction technique | rapprochement avec la comptabilité |
 | Fréquence | nombre de sinistres de l'année de survenance ÷ exposition | gestion des contrats et des sinistres | direction technique | exposition non nulle ; nombre cohérent avec le mois précédent |
 | S/P ultime | coût ultime estimé ÷ primes acquises | triangle et dossiers | actuariat | écart entre méthodes expliqué |
-| Ratio combiné | S/P ultime + frais ÷ primes acquises | comptabilité analytique | direction financière | recalculé par une autre personne |
+| Ratio combiné | S/P ultime + (frais ÷ primes acquises) | comptabilité analytique | direction financière | recalculé par une autre personne |
 | Encours sain | capital restant dû des prêts de moins de 90 jours de retard à la date de l'état | système de crédit | direction du crédit | somme des tranches = total |
 | Créances douteuses | encours des prêts en défaut (90 jours ou plus) | système de crédit | direction des risques | rapprochement avec la comptabilité |
 | Taux de couverture | provisions ÷ créances douteuses | comptabilité | direction des risques | provisions = somme par tranche |
@@ -502,12 +504,12 @@ Voici le « pack » de chiffres que le dictionnaire permet de produire, pour l'a
 ```python
 ka, kb = O.kpi_assureur(d, 2024), O.kpi_banque(d, "2025-06-01")
 print("assureur :", {k: round(float(v), 3) for k, v in ka.items() if k in ("frequence", "sp", "combine")})
-print("banque   :", {"douteux_M€": round(float(kb["douteux"]) / 1e6, 2), "taux": round(float(kb["taux_douteux"]), 3), "couverture": round(float(kb["couverture"]), 3)})
+print("banque   :", {"douteux_M$": round(float(kb["douteux"]) / 1e6, 2), "taux": round(float(kb["taux_douteux"]), 3), "couverture": round(float(kb["couverture"]), 3)})
 ```
 <!--sortie-->
 ```text
 assureur : {'frequence': 0.07, 'sp': 0.724, 'combine': 1.004}
-banque   : {'douteux_M€': 4.35, 'taux': 0.054, 'couverture': 0.674}
+banque   : {'douteux_M$': 4.35, 'taux': 0.054, 'couverture': 0.674}
 ```
 
 ### 4.3.3 Le rapprochement avec la comptabilité
@@ -532,7 +534,7 @@ annee
 2025   10517276.0  10517276.0      0.0       0.00     conforme
 ```
 
-Quatre années sont conformes à l'euro près. En **2024**, le système de gestion donne 8 846 669 € et la comptabilité 8 767 049 €, soit un **écart de 79 620 €** (0,91 %), neuf fois la tolérance : il faut **l'expliquer** avant de publier. Le fichier des régularisations comptables contient six lignes, toutes datées de janvier 2025 (des régularisations de prime, des avenants tardifs, une annulation tardive) : elles ont été enregistrées par la gestion sur l'exercice 2024 mais par la comptabilité sur 2025.
+Quatre années sont conformes au dollar près. En **2024**, le système de gestion donne 8 846 669 \$ et la comptabilité 8 767 049 \$, soit un **écart de 79 620 \$** (0,91 %), neuf fois la tolérance : il faut **l'expliquer** avant de publier. Le fichier des régularisations comptables contient six lignes, toutes datées de janvier 2025 (des régularisations de prime, des avenants tardifs, une annulation tardive) : elles ont été enregistrées par la gestion sur l'exercice 2024 mais par la comptabilité en janvier 2025, sur une ligne à part réservée aux exercices antérieurs (c'est pourquoi le total 2025 ci-dessus, qui ne les contient pas, reste conforme).
 
 ```python
 reg = pd.read_csv(os.path.join(D, "ch04-regularisations.csv"))
@@ -543,20 +545,20 @@ print(reg["montant"].sum(), "=", rap.loc[2024, "ecart"], "->", "écart entièrem
 79620.0 = 79620.0 -> écart entièrement expliqué
 ```
 
-Les six régularisations expliquent **la totalité** de l'écart. Un rapport honnête le dit en une ligne (« écart de 79 620 € entre gestion et comptabilité, expliqué par six régularisations comptabilisées en janvier 2025 ») et conserve la liste. Un écart **inexpliqué**, même petit, doit bloquer la publication : on l'étudie d'abord.
+Les six régularisations expliquent **la totalité** de l'écart. Un rapport honnête le dit en une ligne (« écart de 79 620 \$ entre gestion et comptabilité, expliqué par six régularisations comptabilisées en janvier 2025 ») et conserve la liste. Un écart **inexpliqué**, même petit, doit bloquer la publication : on l'étudie d'abord.
 
 Le rapprochement n'attrape pas que des différences de calendrier : il attrape aussi **vos propres erreurs de calcul**. L'une des plus fréquentes est la **multiplication des lignes** après une jointure. Si l'on joint les primes (une ligne par police et par année) aux sinistres (une ligne par sinistre) pour calculer un ratio, une police qui a eu deux sinistres voit sa prime **comptée deux fois**.
 
 ```python
 x = d["ex"].merge(d["sin"][["id_police", "an"]], left_on=["id_police", "annee"], right_on=["id_police", "an"], how="left")
-print("lignes avant :", len(d["ex"]), "| après :", len(x), "| primes avant :", round(d["ex"]["prime_acquise"].sum() / 1e6, 2), "M€ | après :", round(x["prime_acquise"].sum() / 1e6, 2), "M€")
+print("lignes avant :", len(d["ex"]), "| après :", len(x), "| primes avant :", round(d["ex"]["prime_acquise"].sum() / 1e6, 2), "M$ | après :", round(x["prime_acquise"].sum() / 1e6, 2), "M$")
 ```
 <!--sortie-->
 ```text
-lignes avant : 84875 | après : 85216 | primes avant : 34.24 M€ | après : 34.56 M€
+lignes avant : 84875 | après : 85216 | primes avant : 34.24 M$ | après : 34.56 M$
 ```
 
-Le nombre de lignes passe de 84 875 à 85 216 et le total des primes de 34,24 à 34,56 M€ (+0,9 %, neuf fois la tolérance). Aucun message d'erreur n'est affiché, aucun graphique n'est suspect ; seul le **rapprochement avec la comptabilité** (ou un simple contrôle « nombre de lignes avant = nombre de lignes après ») révèle le problème. La bonne façon de faire est de **résumer d'abord** les sinistres au niveau « police-année » (une ligne par police et par année), puis de joindre.
+Le nombre de lignes passe de 84 875 à 85 216 et le total des primes de 34,24 à 34,56 M\$ (+0,9 %, neuf fois la tolérance). Aucun message d'erreur n'est affiché, aucun graphique n'est suspect ; seul le **rapprochement avec la comptabilité** (ou un simple contrôle « nombre de lignes avant = nombre de lignes après ») révèle le problème. La bonne façon de faire est de **résumer d'abord** les sinistres au niveau « police-année » (une ligne par police et par année), puis de joindre.
 
 > ⚠️ **Piège : une jointure silencieuse.** Une jointure entre une table de clés uniques et une table où la clé se répète **multiplie** les lignes de la première. Les chiffres ont l'air plausibles (un peu trop grands). Les contrôles à toujours faire : **comparer les effectifs et les totaux avant et après** chaque jointure, et **rapprocher** le total final d'une source indépendante.
 
@@ -602,7 +604,7 @@ La section 4.2 a montré que les moins de 25 ans perdent de l'argent. Elle n'a p
 
 ### 4.4.1 Pourquoi séparer fréquence et coût moyen
 
-Le S/P d'un segment est le produit de trois quantités.
+Le S/P d'un segment se déduit de trois quantités.
 
 > 📐 **S/P = fréquence × coût moyen ÷ prime moyenne.**
 > Comparer deux segments revient à comparer trois rapports : celui des fréquences, celui des coûts moyens, celui des primes.
@@ -622,7 +624,7 @@ fréquence x 4.39 | coût moyen x 1.31 | prime x 3.23
 S/P : x 1.78 = 1.78
 ```
 
-Un jeune conducteur a **4,4 fois plus de sinistres** qu'un conducteur de 40-59 ans, chaque sinistre coûte **1,3 fois plus** en moyenne, et sa prime n'est que **3,2 fois** plus élevée : le S/P est donc **1,8 fois** celui de l'autre segment (102 % contre 57,5 %). La fréquence explique l'essentiel de l'écart ; le coût moyen en rajoute un peu ; **la prime ne compense pas** assez.
+Un jeune conducteur a **4,4 fois plus de sinistres** qu'un conducteur de 40-59 ans, chaque sinistre coûte **1,3 fois plus** en moyenne, et sa prime n'est que **3,2 fois** plus élevée : le S/P est donc **1,8 fois** celui de l'autre segment (102 % contre 57,5 %). La fréquence explique l'essentiel de l'écart ; le coût moyen en rajoute un peu (surtout par quelques gros sinistres : la section 4.4.3 ne trouve pas d'effet de l'âge sur les sinistres matériels) ; **la prime ne compense pas** assez.
 
 ### 4.4.2 Le GLM de Poisson avec exposition
 
@@ -659,7 +661,7 @@ A     1.00  1.00  1.00
 
 ![Rapport de fréquence de chaque tranche d'âge à la tranche 40-59 ans (GLM de Poisson, intervalle à 95 %) et écart de prix correspondant dans la grille de tarif.](figures/ch04-glm-age.png)
 
-Les moins de 25 ans ont une fréquence **2,84 fois** celle des 40-59 ans (intervalle de 2,56 à 3,16), à zone, puissance, usage et bonus égaux. Les 25-39 ans sont à 1,20 et les 60 ans et plus à 1,16. Pour les zones, la zone D a 1,80 fois la fréquence de la zone A, la zone C 1,51 fois et la zone B 1,19 fois. L'élasticité du bonus-malus (le coefficient du logarithme) est estimée à 1,36, quand le simulateur en programme 1,5. Le **test de dispersion** (la statistique de Pearson divisée par les degrés de liberté vaut 1,02) montre qu'une loi de Poisson est un bon choix ici : s'il avait été nettement supérieur à 1, le modèle aurait sous-estimé l'incertitude et il aurait fallu une loi plus souple (binomiale négative, par exemple).
+Les moins de 25 ans ont une fréquence **2,84 fois** celle des 40-59 ans (intervalle de 2,56 à 3,16), à zone, puissance, usage et bonus égaux ; le simulateur programme 2,3 ÷ 0,8 = 2,9. Les 25-39 ans sont à 1,20 et les 60 ans et plus à 1,16. Pour les zones, la zone D a 1,80 fois la fréquence de la zone A, la zone C 1,51 fois et la zone B 1,19 fois. L'élasticité du bonus-malus (le coefficient du logarithme) est estimée à 1,36, quand le simulateur en programme 1,5. Le **test de dispersion** (la statistique de Pearson divisée par les degrés de liberté vaut 1,02) montre qu'une loi de Poisson est un bon choix ici : s'il avait été nettement supérieur à 1, le modèle aurait sous-estimé l'incertitude et il aurait fallu une loi plus souple (binomiale négative, par exemple).
 
 > 💡 **Pourquoi « toutes choses égales par ailleurs » compte.** Les jeunes conducteurs ont aussi un coefficient de bonus-malus plus élevé (moins d'expérience de conduite sans accident) : la comparaison brute de la fréquence mélange l'effet de l'âge et celui du bonus. Le GLM sépare les deux, comme la régression multiple du volume III, chapitre 3.
 
@@ -689,7 +691,7 @@ annee_rel      1.024  0.99  1.05
 
 **Aucun effet n'est détectable** : tous les intervalles contiennent 1. La zone D est estimée à +2 % (de −6 % à +12 %), alors que le simulateur programme +5 % pour les zones C et D : l'intervalle contient cette valeur, mais **aussi zéro**. La tendance annuelle est de **+2,4 %** par an (de −1 % à +5 %), ce qui est compatible avec l'inflation programmée de 4 % par an, et avec zéro. Avec environ 3 300 sinistres matériels et une dispersion forte, **les données ne permettent pas de conclure sur la sévérité**, alors que la fréquence se lit très nettement. C'est une leçon générale : le coût d'un sinistre est beaucoup plus difficile à expliquer que sa fréquence, et un modèle qui prétend le contraire avec peu de données est suspect.
 
-> ⚠️ **Piège : conclure à l'absence d'effet.** Un intervalle qui contient 1 ne dit pas « il n'y a pas d'effet » : il dit « les données ne permettent pas de trancher ». Ici, une hausse de 5 % du coût par année est parfaitement compatible avec l'estimation, et c'est justement un écart de ce type qui fait glisser le S/P d'année en année.
+> ⚠️ **Piège : conclure à l'absence d'effet.** Un intervalle qui contient 1 ne dit pas « il n'y a pas d'effet » : il dit « les données ne permettent pas de trancher ». Ici, une hausse de 4 % du coût par année est parfaitement compatible avec l'estimation, et c'est justement un écart de ce type qui fait glisser le S/P d'année en année.
 
 ### 4.4.4 Le tarif est-il suffisant ?
 
@@ -712,11 +714,13 @@ classe_age
 60 ans et +      426.0       256.0           -16.0
 ```
 
-Pour les moins de 25 ans, la prime moyenne (1 159 €) **égale** presque la prime pure (1 183 €) : il ne reste **rien** pour les frais, qui représentent 28 % de la prime. Pour que le ratio combiné atteigne 100 %, il faudrait un S/P de 72 %, donc une hausse de **42 %** de leur prime. Les 25-39 ans, au contraire, paient environ **13 % de trop** par rapport à l'équilibre, comme les 40-59 ans (**20 % de trop**) et les 60 ans et plus (**16 % de trop**) : ils **subventionnent** les moins de 25 ans.
+La dernière colonne est en pour cent. Pour les moins de 25 ans, la prime moyenne (1 159 \$) **égale** presque la prime pure (1 183 \$) : il ne reste **rien** pour les frais, qui représentent 28 % de la prime. Pour que le ratio combiné atteigne 100 %, il faudrait un S/P de 72 %, donc une hausse de **42 %** de leur prime (si les frais restent proportionnels à la prime). À l'inverse, la prime des 25-39 ans pourrait baisser d'environ **13 %** sans passer sous l'équilibre, celle des 40-59 ans de **20 %** et celle des 60 ans et plus de **16 %** : ils **subventionnent** les moins de 25 ans.
 
 > ⚠️ **Piège : en faire une recommandation brute.** Augmenter de 42 % la prime d'un segment fait fuir des clients, et ce sont **souvent les meilleurs risques de ce segment qui partent d'abord** (c'est la **sélection adverse**) : le S/P de ceux qui restent peut même **empirer**. Une recommandation sérieuse présente donc plusieurs scénarios (hausse progressive, hausse partielle accompagnée d'une franchise, action sur le bonus-malus), avec leur effet probable sur le volume, et reconnaît que **l'analyse montre le besoin**, pas la **réaction du marché**.
 
-Quant à la dérive d'ensemble, elle se lit sur le ratio de l'ensemble du portefeuille. Le S/P ultime estimé par le chain ladder passe de 72,4 % (2024) à **77,3 %** (2025) ; pour ramener le ratio combiné à 100 % sur 2025, il faudrait une hausse moyenne des primes de l'ordre de **7 %**, **si** les coûts n'augmentent plus. Or l'inflation des coûts de 4 % par an, contre 2 % de revalorisation du tarif, fait monter le S/P d'environ **2 % par an en valeur relative** (près d'un point et demi de S/P).
+Quant à la dérive d'ensemble, elle se lit sur le ratio de l'ensemble du portefeuille. Le S/P ultime estimé par le chain ladder passe de 72,4 % (2024) à **77,3 %** (2025) ; pour ramener le ratio combiné à 100 % sur 2025, il faudrait une hausse moyenne des primes de l'ordre de **7 %** (**14 %** avec l'estimation par dossiers), **si** les coûts n'augmentent plus. Or l'inflation des coûts de 4 % par an, contre 2 % de revalorisation du tarif, fait monter le S/P d'environ **2 % par an en valeur relative** (près d'un point et demi de S/P).
+
+Cette dérive n'explique pourtant qu'une partie de la hausse : en quatre ans, elle ferait passer le S/P de 60 à 65 %, pas à 82 %. Une bonne part du reste vient des **gros sinistres** : 4 dossiers de plus de 50 000 \$ pour 2021, 24 pour 2025, dans un portefeuille quatre fois plus grand. Quand on plafonne chaque sinistre à 50 000 \$, le S/P déclaré ne monte que de 52 à 62 %. Un autre signal mérite une surveillance : en **zone C**, la fréquence passe de 8,3 % en 2024 à 9,9 % en 2025, alors qu'elle bouge peu ailleurs (le simulateur y programme +25 % en 2025).
 
 
 ### 4.4.5 Le ratio combiné par segment, avec prudence
@@ -767,7 +771,7 @@ avant
 jamais          0.71          0.10                   0.13
 ```
 
-Les prêts qui ne font jamais défaut ont, en moyenne, 0,71 jour de retard, 0,10 incident et 13 % de découvert utilisé. Six mois avant le défaut, les **jours de retard** n'ont pas bougé (0,6), mais les **incidents** sont déjà 6,7 fois plus nombreux (0,67) et le **découvert** utilisé est à 34 % : les signaux avancés se détachent **dès le sixième mois**. À 4 mois, un retard d'environ 9 jours apparaît ; à 2 mois, 30 jours ; à 1 mois, 52 jours. Le retard est donc un **signal tardif**, alors que les incidents et le découvert donnent **plusieurs mois d'avance**.
+Les prêts qui ne font jamais défaut ont, en moyenne, 0,71 jour de retard, 0,10 incident et 13 % de découvert utilisé. Six mois avant le défaut, les **jours de retard** n'ont pas bougé (0,6), mais les **incidents** sont déjà 6,7 fois plus nombreux (0,67) et le **découvert** utilisé est à 34 % : les signaux avancés se détachent **dès le sixième mois**. À 4 mois, un retard d'environ 9 jours apparaît ; à 2 mois, 30 jours ; à 1 mois, 52 jours. Le retard est donc un **signal tardif**, alors que les incidents et le découvert donnent **plusieurs mois d'avance**. (À la ligne 0, incidents et découvert retombent à leur niveau ordinaire : c'est un artefact du simulateur, qui ne fabrique pas ces signaux le mois du défaut.)
 
 ### 4.5.3 Construire l'alerte sans tricher
 
@@ -775,9 +779,11 @@ Il s'agit de **prédire** ; trois règles évitent les erreurs classiques.
 
 1. **Une ligne par prêt et par mois, avec uniquement ce que l'on sait ce mois-là.** Pour un prêt au mois *t*, les variables sont calculées à partir des lignes **jusqu'à *t* inclus** (les retards de *t*, le découvert moyen sur trois mois, la variation de découvert sur trois mois, les incidents sur trois mois). Utiliser le futur (même par inadvertance, par exemple une moyenne de découvert calculée sur tout l'historique du prêt, défaut compris) donnerait un modèle magnifique en test et inutilisable en vie réelle.
 2. **Une cible claire.** Nous fixons un **horizon de six mois** : la cible vaut 1 si le prêt fait défaut dans les six mois qui suivent (et n'est pas déjà en défaut), 0 sinon. On ne garde que les mois dont l'horizon est **entièrement observé** (jusqu'en juin 2025), sinon un défaut survenu en décembre 2025 serait compté comme absent pour un prêt observé en octobre.
-3. **Une séparation dans le temps.** On apprend sur **2023** et l'on teste sur **2024 et le premier semestre 2025**, comme on le ferait vraiment : le modèle n'a pas vu la période sur laquelle on le juge.
+3. **Une séparation dans le temps.** On apprend sur **2023** et l'on teste sur **2024 et le premier semestre 2025**, comme on le ferait vraiment : aucune ligne de la période de test ne sert à l'apprentissage.
 
 Le modèle est une **régression logistique** simple (volume III, chapitre 3), sur des variables centrées et réduites.
+
+> 🧭 **Une fuite discrète, et comment la vérifier.** Pour un prêt observé en décembre 2023, la cible à six mois n'est connue qu'en **juin 2024** : au 1ᵉʳ janvier 2024, une partie de nos étiquettes n'existait pas encore. En toute rigueur, il faut laisser un intervalle égal à l'horizon et arrêter l'apprentissage en juin 2023. Nous avons refait le calcul ainsi : pour 100 dossiers par mois, la précision (88 %) et le rappel (54 %) donnés plus bas ne changent pas. Faites toujours cette vérification : ailleurs, l'écart peut être grand.
 
 ```python
 m, tr, te, coef = O.modele_alerte(d)
@@ -798,7 +804,7 @@ Dans la table d'apprentissage, **2,6 %** des lignes sont des cas positifs : la c
 
 ### 4.5.4 Évaluer au regard de la charge du comité
 
-Un comité de crédit ne peut pas examiner tous les prêts : il examine, par exemple, **les cent dossiers les mieux notés chaque mois**. On évalue donc l'alerte **sous cette contrainte**.
+Un comité de crédit ne peut pas examiner tous les prêts : il examine, par exemple, **les cent dossiers les plus risqués selon le score d'alerte, chaque mois**. On évalue donc l'alerte **sous cette contrainte**.
 
 - La **précision** est la part des dossiers examinés qui font vraiment défaut dans les six mois (combien de temps le comité perd-il ?).
 - Le **rappel** est la part de **tous les défauts à venir** qui figurent parmi les dossiers examinés (combien de défauts rate-t-il ?).
@@ -836,7 +842,7 @@ précision : 60,8 % | rappel : 24,8 %
 
 ![À gauche, précision et rappel de l'alerte selon le nombre de prêts examinés chaque mois, comparés à la règle « déjà 30 jours de retard ». À droite, nombre de mois entre la première alerte et le défaut.](figures/ch04-alertes.png)
 
-Avec un comité qui examine **100 dossiers par mois**, 88 % des dossiers examinés font défaut dans les six mois (la précision) et l'on attrape 54 % des défauts à venir (le rappel). La **règle de référence**, « examiner tout prêt qui a déjà 30 jours de retard ou plus », sélectionne en moyenne 68 prêts par mois, avec une précision de 61 % et un rappel de 25 % : **l'alerte attrape plus de deux fois plus de défauts avec une charge comparable**. Si l'on retire les prêts déjà en retard, la tâche est plus difficile : la précision à 100 dossiers tombe à 58 % et le rappel à 48 %, mais elle reste **utile**, car ces prêts sont ceux que personne ne regarde encore.
+Avec un comité qui examine **100 dossiers par mois**, 88 % des dossiers examinés font défaut dans les six mois (la précision) et l'on attrape 54 % des défauts à venir (le rappel). La **règle de référence**, « examiner tout prêt qui a déjà 30 jours de retard ou plus », sélectionne en moyenne 68 prêts par mois, avec une précision de 61 % et un rappel de 25 % : l'alerte attrape deux fois plus de défauts, avec une charge un peu plus lourde. **Même à charge égale** (68 dossiers), elle l'emporte nettement : 99 % de précision et 42 % de rappel. Si l'on retire les prêts déjà en retard, la tâche est plus difficile : la précision à 100 dossiers tombe à 58 % et le rappel à 48 %, mais elle reste **utile**, car ces prêts sont ceux que personne ne regarde encore.
 
 Deux enseignements de la figure. D'abord, **précision et rappel s'opposent** : plus on examine de dossiers, plus on attrape de défauts (le rappel monte de 16 % à 69 % entre 25 et 400 dossiers) mais plus la proportion de vrais cas baisse (de 100 % à 28 %). Le **choix de k est une décision de gestion**, pas de statistique : il dépend du temps du comité et du coût d'une alerte inutile (un client contacté à tort, une relation abîmée). Ensuite, le rappel plafonne à **69 %**, pas à 100 %.
 
@@ -844,7 +850,7 @@ Deux enseignements de la figure. D'abord, **précision et rappel s'opposent** : 
 
 Pour les prêts qui font défaut et qui ont été signalés par l'alerte (top 100 d'un mois), on mesure le **nombre de mois entre la première alerte et le défaut**. La médiane est de **4 mois** : un comité averti dispose en général de quatre mois pour agir (rencontrer l'emprunteur, renégocier l'échéancier, demander une garantie), ce qui est précieux.
 
-Pourquoi le rappel plafonne-t-il à 69 % ? Parce que **29 % des défauts sont brutaux** : le prêt passe de « à jour » à « défaut » sans signal préalable (fraude, décès, faillite soudaine d'un client). Nous le savons parce que le simulateur le programme ; dans la vie réelle, la part de défauts brutaux se **découvre** après coup, en examinant ce que les prêts défaillants montraient auparavant. Aucune alerte basée sur les comportements ne peut les anticiper : **un plafond de rappel est une propriété du problème**, pas du modèle.
+Pourquoi le rappel plafonne-t-il à 69 % ? Parce que **29 % des défauts sont brutaux** : le prêt passe de « à jour » à « défaut » sans signal préalable (fraude, décès, faillite soudaine d'un client). Nous le savons parce que le simulateur le programme (22 % des défauts chez les particuliers, 42 % chez les professionnels) ; dans la vie réelle, la part de défauts brutaux se **découvre** après coup, en examinant ce que les prêts défaillants montraient auparavant. Aucune alerte basée sur les comportements ne peut les anticiper : **un plafond de rappel est une propriété du problème**, pas du modèle.
 
 
 > ⚠️ **Piège : promettre mieux que le plafond.** Si l'on présente à la direction un rappel de 95 %, il faut se demander si l'on n'a pas utilisé l'information du futur. Un résultat **trop beau** est un résultat à vérifier avant d'être célébré.
@@ -898,24 +904,24 @@ print(O.afficher_etat(eb).to_string())
 ```text
                                libelle    valeur
 case                                            
-A01                    Primes acquises  8 847 k€
-A02   Coût ultime estimé des sinistres  6 409 k€
-A03                              Frais  2 477 k€
-A04                 Résultat technique    −40 k€
+A01                    Primes acquises  8 847 k$
+A02   Coût ultime estimé des sinistres  6 409 k$
+A03                              Frais  2 477 k$
+A04                 Résultat technique    −40 k$
 A05                          Ratio S/P    72,4 %
 A06                      Ratio combiné   100,4 %
                             libelle     valeur
 case                                          
-B01                    Encours sain  76 171 k€
-B02              Créances douteuses   4 347 k€
+B01                    Encours sain  76 171 k$
+B02              Créances douteuses   4 347 k$
 B03      Taux de créances douteuses      5,4 %
-B04       Provisions (taux fictifs)   2 928 k€
+B04       Provisions (taux fictifs)   2 928 k$
 B05              Taux de couverture     67,4 %
 B06   Indice de concentration (HHI)      0,298
 B07           Nombre de prêts sains      8 315
 ```
 
-L'assureur affiche **8 847 k€** de primes acquises, **6 409 k€** de sinistres estimés et **2 477 k€** de frais, soit un résultat technique de **−40 k€** : un ratio combiné de **100,4 %**, tout juste au-dessus de l'équilibre. La banque affiche **76,2 M€** d'encours sain, **4,3 M€** de créances douteuses (**5,4 %**), un taux de couverture de **67 %** (avec nos taux de provisionnement fictifs) et un indice de concentration de **0,30**. Chaque case se retrouve dans les sections 4.1, 4.2 et 4.3.
+L'assureur affiche **8 847 k\$** de primes acquises, **6 409 k\$** de sinistres estimés et **2 477 k\$** de frais, soit un résultat technique de **−40 k\$** : un ratio combiné de **100,4 %**, tout juste au-dessus de l'équilibre. La banque affiche **76,2 M\$** d'encours sain, **4,3 M\$** de créances douteuses (**5,4 %**), un taux de couverture de **67 %** (avec nos taux de provisionnement fictifs) et un indice de concentration de **0,30**. Chaque case se retrouve dans les sections 4.1, 4.2 et 4.3.
 
 ### 4.6.3 Les contrôles de cohérence
 
@@ -975,7 +981,7 @@ Le S/P ultime passe de 65,3 % (2023) à 72,4 % (2024), soit **+7,2 points** : au
 
 Un contrôle de variation ou de rapprochement qui échoue appelle une **justification écrite**. Elle suit toujours le même plan en quatre éléments : **le fait** (ce qui a varié, de combien), **la cause établie** (ce qu'on a vérifié), **la cause probable** (ce qu'on suppose, dite comme telle), **la suite** (ce qui est décidé). Pour la variation de S/P ci-dessus :
 
-> **A05, ratio S/P 2024 : +7,2 points (65,3 % → 72,4 %).** *Fait* : le coût moyen d'un sinistre estimé passe de 4 305 € à 4 976 € (+15,6 %) pendant que la fréquence reste stable (7,2 % → 7,0 %) et que la prime moyenne n'augmente que de 2 %. *Cause établie* : la hausse vient du coût moyen, pas de la fréquence (le tableau annuel de la section 4.1.1 le montre). *Cause probable* : une inflation des coûts supérieure à la revalorisation du tarif ; à confirmer avec la direction des sinistres, car nous n'avons pas décomposé l'écart par nature de sinistre. *Suite* : décomposition par nature et par segment, puis revue du tarif au prochain comité.
+> **A05, ratio S/P 2024 : +7,2 points (65,3 % → 72,4 %).** *Fait* : le coût moyen d'un sinistre estimé passe de 4 305 \$ à 4 976 \$ (+15,6 %) pendant que la fréquence reste stable (7,2 % → 7,0 %) et que la prime moyenne n'augmente que de 2 %. *Cause établie* : la hausse vient du coût moyen, pas de la fréquence (le tableau annuel de la section 4.1.1 le montre). *Cause probable* : surtout les gros sinistres (22 dossiers de plus de 50 000 \$, contre 12 en 2023 ; plafonné à 50 000 \$, le coût moyen n'augmente que de 3 %), et une inflation des coûts supérieure à la revalorisation du tarif ; à confirmer avec la direction des sinistres, car nous n'avons pas décomposé l'écart par nature de sinistre. *Suite* : décomposition par nature et par segment, puis revue du tarif au prochain comité.
 
 La phrase **ne prétend pas connaître la cause** quand elle ne la connaît pas : elle sépare ce qui est vérifié de ce qui est supposé (c'est la règle de la section 4.2.6 : une dérive se **signale**, ses causes se **proposent**). Le seuil de matérialité (« à partir de quel écart justifie-t-on ? ») est fixé à l'avance.
 
@@ -1006,9 +1012,9 @@ Vous savez maintenant :
 - **se méfier des gros sinistres** : 1 % des sinistres pèse 28,6 % du coût, et un S/P de segment sans intervalle peut désigner à tort « la pire zone » (85 % brut, 65 % plafonné) ;
 - **lire le mix et la rentabilité par segment** (les moins de 25 ans : fréquence ×4,4, S/P de 102 %, ratio combiné de 130 %) et **suivre un portefeuille de crédit** par tranches de retard, créances douteuses, taux de couverture, en regardant **le dénominateur** ;
 - **comparer des cohortes d'octroi à âge égal** (le millésime 2024 S1 à 11,4 % de défaut à 18 mois contre 7,6 à 8,3 %), **construire une matrice de transition** et en tirer des probabilités de défaut à horizon, **mesurer la concentration** (HHI) et **repérer une dérive sectorielle** (Commerce et Restauration, de 5,5 à 8,5 défauts par an pour 100 prêts) ;
-- **produire un état fiable** : un indicateur, une définition, un propriétaire ; un **rapprochement** avec la comptabilité (écart de 79 620 € expliqué par six régularisations) ; des contrôles **testés par injection d'erreur** ; une validation à quatre yeux, un journal et une empreinte ;
+- **produire un état fiable** : un indicateur, une définition, un propriétaire ; un **rapprochement** avec la comptabilité (écart de 79 620 \$ expliqué par six régularisations) ; des contrôles **testés par injection d'erreur** ; une validation à quatre yeux, un journal et une empreinte ;
 - ➕ **expliquer** la fréquence par un **GLM de Poisson avec exposition** (2,84 fois plus de sinistres pour les moins de 25 ans, à caractéristiques égales), reconnaître qu'on n'explique **pas** la sévérité avec ces données, et **chiffrer un tarif insuffisant** (+42 % pour les moins de 25 ans) ;
-- ➕ **construire une alerte précoce sans le futur** (apprentissage 2023, test 2024-2025), l'évaluer **au regard de la charge du comité** (88 % de précision et 54 % de rappel pour cent dossiers par mois, contre 61 % et 25 % pour la règle « 30 jours de retard »), mesurer son **délai d'anticipation** (4 mois) et son **plafond** (29 % de défauts brutaux) ;
+- ➕ **construire une alerte précoce sans le futur** (apprentissage 2023, test 2024-2025), l'évaluer **au regard de la charge du comité** (88 % de précision et 54 % de rappel pour cent dossiers par mois, contre 61 % et 25 % pour la règle « 30 jours de retard »), mesurer son **délai d'anticipation** (4 mois) et son **plafond** (29 % de défauts brutaux, donc un rappel d'environ 70 % au mieux) ;
 - ➕ **justifier un écart** en séparant le fait, la cause établie, la cause probable et la suite.
 
 Le tableau suivant résume ce que nous avons mesuré dans ce chapitre.
@@ -1019,15 +1025,15 @@ Le tableau suivant résume ce que nous avons mesuré dans ce chapitre.
 | Facteurs de développement des paiements | 2,22 ; 1,20 ; 1,10 ; 1,07 (32 % du coût final est payé la première année) |
 | Écart du chain ladder à la vérité | +5,1 % (2022), +0,2 % (2023), −1,7 % (2024), −6,9 % (2025) |
 | Part des 1 % de sinistres les plus coûteux | 28,6 % du coût total |
-| S/P de la zone A, brut puis plafonné à 50 000 € | 85 % puis 65 % (intervalle brut de 70 à 102 %) |
+| S/P de la zone A, brut puis plafonné à 50 000 \$ | 85 % puis 65 % (intervalle brut de 70 à 102 %) |
 | Moins de 25 ans : fréquence, S/P, ratio combiné | ×4,4 ; 102 % ; 130 % (hausse de tarif requise : 42 %) |
 | GLM de Poisson : moins de 25 ans contre 40-59 ans | 2,84 (de 2,56 à 3,16) |
 | Taux de créances douteuses | 3,9 % (déc. 2024), 5,4 % (juin 2025) |
 | Défaut cumulé à 18 mois, millésime 2024 S1 contre les autres | 11,4 % contre 7,6 à 8,3 % |
 | Probabilité de défaut dans les 6 mois, selon la tranche | 1,6 % (à jour), 4,5 % (1-29 jours), 41,6 % (30-59 jours) |
 | Commerce et Restauration, défauts par an pour 100 prêts | 5,5 puis 8,5 (p = 0,03) |
-| Alerte précoce, 100 dossiers par mois | précision 88 %, rappel 54 %, délai médian 4 mois, plafond 69 % |
-| Rapprochement des primes 2024 | écart de 79 620 € (0,91 %), expliqué |
+| Alerte précoce, 100 dossiers par mois | précision 88 %, rappel 54 %, délai médian 4 mois (rappel de 69 % avec 400 dossiers) |
+| Rapprochement des primes 2024 | écart de 79 620 \$ (0,91 %), expliqué |
 
 Le fil conducteur du chapitre tient en une phrase : **on ne connaît pas encore le coût de ce que l'on a déjà vendu, et le travail de l'analyste est de l'estimer honnêtement, de le surveiller, et de dire ce que l'on ne sait pas**. Trois habitudes à retenir :
 

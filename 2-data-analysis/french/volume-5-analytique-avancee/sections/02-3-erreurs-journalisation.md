@@ -32,7 +32,7 @@ statut  exécutions
 SUCCES          13
 ```
 
-Sur les quinze livraisons, **deux ont échoué** : le fichier vide de septembre et le fichier tronqué d'octobre. Dans les deux cas, **rien n'a été écrit** dans l'entrepôt, et les renvois du 9 octobre et du 6 novembre ont ensuite été chargés normalement. C'est ce que le collègue en congé de l'introduction aurait voulu : un échec **visible et sans conséquence** plutôt qu'un chiffre faux.
+Sur les quinze livraisons, **deux ont échoué** : le fichier vide de septembre et le fichier tronqué d'octobre. Dans les deux cas, **rien n'a été écrit** dans l'entrepôt, et les renvois du 9 octobre et du 6 novembre ont ensuite été chargés normalement. C'est ce qui a manqué au collègue qui vous remplaçait dans l'introduction : un échec **visible et sans conséquence** plutôt qu'un chiffre faux.
 
 ### 2.3.2 Le journal : raconter ce qu'on fait
 
@@ -88,7 +88,7 @@ print("\n".join(flux.getvalue().splitlines()[-2:]))
 {"niveau": "ERROR", "mois": "2025-09", "message": "commandes_2025-09.csv est vide"}
 ```
 
-Pour que les sorties de ce livre soient **identiques à chaque exécution**, les journaux de notre pipeline utilisent une **horloge factice** qui avance de trois secondes à chaque lecture (et saute à la date de livraison de chaque fichier). Dans la réalité, ce serait l'heure du système. Voici ce que le journal de l'année a écrit autour de l'échec d'octobre.
+Pour que les sorties de ce livre soient **identiques à chaque exécution**, les journaux de notre pipeline utilisent une **horloge factice** qui avance de trois secondes à chaque lecture (et saute à la date de livraison de chaque fichier). Dans la réalité, ce serait l'heure du système. Voici ce que le journal de l'année a écrit autour des deux échecs, en septembre et en octobre.
 
 ```python
 extrait = [l for l in tampon.getvalue().splitlines() if "2025-10-03" <= l[:10] <= "2025-11-06"]
@@ -112,7 +112,7 @@ if os.environ.get("REGENERER_CAPTURES") == "1":
     capturer(P.page_journal(extrait, "pipeline.log (extrait)"), "figures/ch02-journal.png", largeur=980, hauteur=215, html=True)
 ```
 
-![Le journal du pipeline autour de l'échec du fichier d'octobre : le premier fichier est refusé car il contient 2 249 lignes pour 2 645 annoncées, puis le renvoi du 6 novembre est chargé normalement. Capture réelle d'un journal généré localement, rendu en HTML (le niveau est écrit en toutes lettres et en couleur).](figures/ch02-journal.png)
+![Le journal du pipeline autour des deux échecs : le fichier vide de septembre, puis le premier fichier d'octobre, refusé car il contient 2 249 lignes pour 2 645 annoncées ; les renvois du 9 octobre et du 6 novembre sont chargés normalement. Capture réelle d'un journal généré localement, rendu en HTML (le niveau est écrit en toutes lettres et en couleur).](figures/ch02-journal.png)
 
 Un bon message de journal répond à quatre questions : **quoi** (quelle étape, quel fichier), **combien** (nombres de lignes lues, chargées, rejetées), **avec quel résultat** et, en cas d'erreur, **pourquoi**. Il ne contient **jamais** de secret (mot de passe, clé d'accès) ni de donnée personnelle (adresse e-mail, nom d'un client) : un journal circule bien plus que la base.
 
@@ -236,17 +236,17 @@ dix lignes perdues : {'lignes conservées': False, 'montants conservés': False}
 
 Le second contrôle est le plus précieux : il **ne dépend d'aucune règle de gestion**. Il dit seulement « tout ce qui est entré est ressorti, quelque part », et il attrape une catégorie entière d'erreurs (jointures qui perdent ou multiplient des lignes, filtres trop gourmands) que les règles ligne à ligne ne voient pas.
 
-Reste le dernier contrôle du tableau, qui ne regarde plus le fichier mais **une autre source** : le total de l'entrepôt doit retrouver celui de la base des commandes du volume III, qui est un système indépendant du dépôt (volume II, section 3.3 sur la réconciliation).
+Reste le dernier contrôle du tableau, qui ne regarde plus le fichier mais **une autre source** : le total de l'entrepôt doit retrouver celui de la base des commandes du volume III, qui joue ici le rôle d'un système indépendant du dépôt (volume II, section 3.3 sur la réconciliation).
 
 ```python
 c25 = pd.read_csv(os.path.join(os.environ["DONNEES"], "commandes.csv")).query("date_commande >= '2025-01-01'")
 base_ca = pd.read_csv(os.path.join(os.environ["DONNEES"], "lignes_commande.csv")).merge(c25[["id_commande"]])["montant"].sum()
 entrepot_ca = ent3.execute("SELECT sum(montant) FROM fait_ligne").fetchone()[0]
-print("base :", fr(base_ca, 2), "€ | entrepôt :", fr(entrepot_ca, 2), "€ | écart :", fr(entrepot_ca - base_ca, 2), "€ | état identique à celui du rattrapage :", P.empreinte(ent3) == P.empreinte(ent2))
+print("base :", fr(base_ca, 2), "$ | entrepôt :", fr(entrepot_ca, 2), "$ | écart :", fr(entrepot_ca - base_ca, 2), "$ | état identique à celui du rattrapage :", P.empreinte(ent3) == P.empreinte(ent2))
 ```
 <!--sortie-->
 ```text
-base : 1 324 763,72 € | entrepôt : 1 324 763,72 € | écart : 0,00 € | état identique à celui du rattrapage : True
+base : 1 324 763,72 $ | entrepôt : 1 324 763,72 $ | écart : 0,00 $ | état identique à celui du rattrapage : True
 ```
 
 L'écart est nul : l'entrepôt retrouve le chiffre d'affaires de la base, **au centime**, malgré un fichier tronqué, un fichier vide, des doublons et des erreurs de saisie. Et l'état obtenu en rejouant l'histoire dans l'ordre d'arrivée est **identique**, empreinte comprise, à celui du rattrapage de la section 2.2.5, qui n'avait chargé que la dernière version de chaque mois : c'est l'idempotence qui l'assure.
@@ -367,6 +367,8 @@ print([m for _, m in P.evaluer_alertes(ent3, "2026-02-20") if m.startswith("aucu
 ```text
 ['aucun chargement réussi depuis plus de 35 jours']
 ```
+
+Cette règle doit tourner **ailleurs que dans le planificateur qu'elle surveille** (une autre machine, un service de surveillance) : un planificateur arrêté ne la lancerait pas non plus.
 
 > 🧭 **En pratique : quelques règles pour des alertes qui servent.**
 > - **Un propriétaire** par alerte (une personne ou un groupe), et un message qui dit **ce qui s'est passé, depuis quand, et quoi faire** en premier.

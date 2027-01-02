@@ -6,9 +6,9 @@ Usage : python build/donnees_a3.py → écrit donnees/ (≈ 40 s).
 
 VÉRITÉ PROGRAMMÉE
 =================
-Copies du volume I : clients, produits, commandes, lignes_commande, retours, jours_exploitation (vérité du volume I : promotion +18 % de commandes, publicité +1,5 % par 1 000 € hebdomadaires,
+Copies du volume I : clients, produits, commandes, lignes_commande, retours, jours_exploitation (vérité du volume I : promotion +18 % de commandes, publicité +1,5 % par 1 000 $ hebdomadaires,
     pluie −8 % Boutique / +5 % Site, saison, tendance +6 %/an, jour de semaine ; voir `donnees_a1.py`).
-jours_incidents.csv : version de `jours_exploitation` avec des INCIDENTS injectés, listés dans `verite_incidents.csv` : panne du site (3 jours, commandes Site à zéro), grosse commande « B2B » (+4 200 €),
+jours_incidents.csv : version de `jours_exploitation` avec des INCIDENTS injectés, listés dans `verite_incidents.csv` : panne du site (3 jours, commandes Site à zéro), grosse commande « B2B » (+4 200 $),
     erreur de saisie (chiffre d'affaires ×10 un jour), fermeture exceptionnelle de la boutique (2 jours), doublon de journée.
 ab_email.csv (12 000 contacts d'une liste de diffusion — la moitié sont des clients —, répartition aléatoire 50/50) : test d'objet d'e-mail ; taux d'ouverture A 22 % / B 25,5 % ; taux d'achat à 7 jours A 3,0 % / B 3,4 % (effet réel +0,4 point : NON significatif
     avec cette taille) ; panier ~ lognormal ; effet de nouveauté (l'écart d'ouverture décroît au fil des heures d'envoi).
@@ -48,7 +48,7 @@ def jours_incidents(jours, seed=8001):
     for s in ("2025-03-12", "2025-03-13", "2025-03-14"):
         i = idx(s); old = j.loc[i, "nb_commandes"]; j.loc[i, "nb_commandes"] = int(old * 0.45); j.loc[i, "chiffre_affaires"] = round(j.loc[i, "chiffre_affaires"] * 0.45, 2)
         ver.append((s, "panne_site", "commandes du Site à zéro : CA et commandes réduits à 45 % du niveau attendu"))
-    i = idx("2025-06-18"); j.loc[i, "chiffre_affaires"] = round(j.loc[i, "chiffre_affaires"] + 4200, 2); ver.append(("2025-06-18", "commande_b2b", "+4 200 € (grosse commande d'un professionnel)"))
+    i = idx("2025-06-18"); j.loc[i, "chiffre_affaires"] = round(j.loc[i, "chiffre_affaires"] + 4200, 2); ver.append(("2025-06-18", "commande_b2b", "+4 200 $ (grosse commande d'un professionnel)"))
     i = idx("2025-09-09"); j.loc[i, "chiffre_affaires"] = round(j.loc[i, "chiffre_affaires"] * 10, 2); ver.append(("2025-09-09", "erreur_saisie", "chiffre d'affaires ×10"))
     for s in ("2025-04-28", "2025-04-29"):
         i = idx(s); j.loc[i, ["nb_commandes", "chiffre_affaires"]] = [int(j.loc[i, "nb_commandes"] * 0.55), round(j.loc[i, "chiffre_affaires"] * 0.55, 2)]
@@ -82,7 +82,7 @@ def ab_site(seed=8003):
     jour = pd.Timestamp("2025-06-02") + pd.to_timedelta(rng.integers(0, 21, n), unit="D")
     grp = rng.integers(0, 2, n)
     app = rng.choice(["mobile", "ordinateur", "tablette"], n, p=[0.58, 0.36, 0.06])
-    # le filtre de robots n'est appliqué qu'à B : B perd 8 % de ses sessions « ordinateur »
+    # le filtre de robots n'est appliqué qu'à B : B perd 20 % de ses sessions « ordinateur »
     perdu = (grp == 1) & (app == "ordinateur") & (rng.random(n) < 0.20)
     nouveau = rng.random(n) < 0.55
     p = 0.032 + (grp == 1) * np.where(app == "mobile", 0.0075, 0.0) + 0.006 * (~nouveau)
@@ -172,9 +172,9 @@ def budget_reel(cmd, lig, prod, seed=8006):
 
 
 def benchmark():
-    lignes = [("Taux de marge brute (HT)", "%", 38.0, 33.0, 42.0), ("Taux de retour (lignes)", "%", 5.5, 3.5, 8.5), ("Panier moyen", "€", 92.0, 70.0, 118.0), ("Taux de conversion du site", "%", 2.6, 1.8, 3.8),
+    lignes = [("Taux de marge brute (HT)", "%", 38.0, 33.0, 42.0), ("Taux de retour (lignes)", "%", 5.5, 3.5, 8.5), ("Panier moyen", "$", 92.0, 70.0, 118.0), ("Taux de conversion du site", "%", 2.6, 1.8, 3.8),
               ("Part du site dans le CA", "%", 35.0, 20.0, 50.0), ("Rotation du stock (par an)", "fois", 4.2, 3.0, 5.8), ("Taux de rupture de stock", "%", 4.0, 2.0, 7.0),
-              ("Livraisons à l'heure", "%", 92.0, 86.0, 96.0), ("Coût d'acquisition d'un client", "€", 18.0, 11.0, 27.0), ("Clients actifs à 12 mois", "%", 42.0, 30.0, 55.0),
+              ("Livraisons à l'heure", "%", 92.0, 86.0, 96.0), ("Coût d'acquisition d'un client", "$", 18.0, 11.0, 27.0), ("Clients actifs à 12 mois", "%", 42.0, 30.0, 55.0),
               ("Part des frais de personnel dans le CA", "%", 24.0, 19.0, 29.0), ("Taux de désabonnement e-mail annuel", "%", 18.0, 12.0, 25.0)]
     return pd.DataFrame(lignes, columns=["indicateur", "unite", "mediane_secteur", "quartile_1", "quartile_3"])
 

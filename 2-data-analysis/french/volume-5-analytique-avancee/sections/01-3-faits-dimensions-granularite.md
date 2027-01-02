@@ -91,7 +91,7 @@ FROM c;
                    35.11              36.23
 ```
 
-Le premier chiffre donne le même poids à une catégorie de petits articles (la papeterie, 10 € l'article) et à une catégorie de gros articles (le jardin, 54 €) ; le second est le **vrai** prix moyen (le total d'argent divisé par le total d'articles). C'est pour cela que `fait_ventes` conserve `quantite` et `montant_ttc` : à partir de ces **composantes**, on reconstruit n'importe quel rapport correctement. (`prix_unitaire` et `remise_pct` restent pour l'étude des remises ; on ne les additionne jamais.)
+Le premier chiffre donne le même poids à une catégorie de petits articles (la papeterie, 10 \$ l'article) et à une catégorie de gros articles (le jardin, 54 \$) ; le second est le **vrai** prix moyen (le total d'argent divisé par le total d'articles). C'est pour cela que `fait_ventes` conserve `quantite` et `montant_ttc` : à partir de ces **composantes**, on reconstruit n'importe quel rapport correctement. (`prix_unitaire` et `remise_pct` restent pour l'étude des remises ; on ne les additionne jamais.)
 
 | Mesure | Exemple dans la boutique | Additive ? | Comment l'agréger |
 |---|---|---|---|
@@ -99,7 +99,7 @@ Le premier chiffre donne le même poids à une catégorie de petits articles (la
 | montant de la ligne | `montant_ttc`, `montant_ht` | oui | somme |
 | coût d'achat de la ligne | `cout_achat` | oui | somme (marge = différence de deux sommes) |
 | prix unitaire | `prix_unitaire` | **non** | somme(montant) / somme(quantité) |
-| pourcentage de remise | `remise_pct` | **non** | 1 − somme(montant) / somme(prix catalogue × quantité) |
+| pourcentage de remise | `remise_pct` | **non** | 1 − somme(montant) / somme(prix unitaire × quantité) |
 | stock en fin de jour | `stock_fin_jour` | **semi** | somme entre produits ; moyenne ou dernière valeur dans le temps |
 | indicateur de retard (0/1) | `retard` | oui, **mais** | le taux est somme(retards) / nombre de livraisons |
 | nombre de commandes | `COUNT(DISTINCT id_commande)` | **non** | à recompter à chaque regroupement (voir 1.3.5) |
@@ -137,7 +137,7 @@ SELECT (SELECT ROUND(SUM(frais_port), 1) FROM dwh.fait_commandes) AS frais_port_
          46084.6            75458.3
 ```
 
-La version « répétée » est **64 % trop haute** (75 458 € au lieu de 46 085 €), et rien dans la requête ne le signale.
+La version « répétée » est **64 % trop haute** (75 458 \$ au lieu de 46 085 \$), et rien dans la requête ne le signale.
 
 Que faire si l'on a **vraiment besoin** des frais de port au niveau de la ligne (par exemple pour calculer une marge par produit nette des frais de livraison) ? On **répartit** : chaque ligne reçoit une part, proportionnelle à son montant, **et la somme des parts doit retrouver le total**.
 
@@ -191,7 +191,7 @@ JOIN dwh.dim_canal ca ON ca.canal = l.canal AND ca.mode_livraison = l.mode_livra
 JOIN dwh.dim_transporteur t ON t.transporteur = l.transporteur;
 ```
 
-Les trois clés de date s'appellent « **dimension jouant plusieurs rôles** » : la **même** dimension de date sert à la commande, à l'expédition et à la livraison. On la joint **trois fois**, sous trois alias, selon la question posée.
+Les trois clés de date s'appellent « **dimension jouant plusieurs rôles** » : la **même** dimension de date sert à la commande, à l'expédition et à la livraison. On la joint **trois fois**, sous trois alias, selon la question posée. Attention à son étendue : la nôtre s'arrête au 31 décembre 2025, alors que 224 livraisons arrivent en janvier 2026 ; une jointure interne sur la date de livraison les perdrait. Dans un vrai entrepôt, on prolonge la dimension de date de quelques années.
 
 La table cumulative sait aussi dire **où en est** chaque processus à une date donnée : un jalon n'est « rempli » à une date que s'il lui est antérieur. Dans nos données, toutes les livraisons sont terminées ; en remontant le temps au 29 décembre 2025, on reconstitue ce que l'on aurait vu ce jour-là :
 
@@ -231,6 +231,7 @@ Le « taux de retard » est ici la **moyenne d'un indicateur 0/1** : on stocke l
 ```python hide
 tt = con.df("SELECT transporteur_key, AVG(retard) AS taux, COUNT(*) AS n FROM dwh.fait_livraisons GROUP BY 1")
 assert round(100 * tt["taux"].mean(), 1) == 31.2 and round(100 * (tt["taux"] * tt["n"]).sum() / tt["n"].sum(), 1) == 26.6
+assert con.df("SELECT COUNT(*) AS n FROM dwh.fait_livraisons WHERE date_livraison_key > 20251231")["n"][0] == 224
 ```
 
 | Type | Une ligne = | Mises à jour | Exemple | Pour répondre à… |
@@ -269,9 +270,9 @@ FROM dwh.fait_ventes v LEFT JOIN dwh.dim_client_incomplet k USING (client_key);
 jointure externe (inconnu = 0)   83905 3653157.0
 ```
 
-Avec la jointure interne, **1 571 lignes et 66 521 € de chiffre d'affaires disparaissent silencieusement** (1,8 %) ; la jointure externe les conserve, rattachées au client « inconnu ». Un contrôle simple, à placer dans chaque chargement : **le total de la table de faits doit être égal à celui de la source** (nous l'avons fait en 1.2.2).
+Avec la jointure interne, **1 571 lignes et 66 521 \$ de chiffre d'affaires disparaissent silencieusement** (1,8 %) ; la jointure externe les conserve, et le chargement les rattache au client « inconnu » en remplaçant la clé vide par 0 (`COALESCE`, exercice 1.8). Un contrôle simple, à placer dans chaque chargement : **le total de la table de faits doit être égal à celui de la source** (nous l'avons fait en 1.2.2).
 
-La valeur inconnue illustre aussi pourquoi un **nombre de commandes** ne s'additionne pas : une commande qui comprend des produits de deux catégories est comptée **dans chaque catégorie**.
+Dernier point, sur les **identifiants** : un **nombre de commandes** ne s'additionne pas. Une commande qui comprend des produits de deux catégories est comptée **dans chaque catégorie**.
 
 ```sql
 SELECT SUM(n) AS somme_des_categories, (SELECT COUNT(DISTINCT id_commande) FROM dwh.fait_ventes
@@ -313,9 +314,9 @@ Décoration  12339746.0
  Papeterie   1818971.0
 ```
 
-Le chiffre d'affaires des jardins passe de 295 k€ à **18 millions d'euros**. Chaque vente a été dupliquée **autant de fois que le produit a de retours** : la jointure fabrique le produit cartésien, produit par produit. La requête a l'air correcte, tourne sans erreur, et donne un résultat absurde ; un résultat **légèrement** faux (un facteur 1,3) ne se verrait pas.
+Le chiffre d'affaires des jardins passe de 295 k\$ à **18 millions de dollars**. Chaque vente a été dupliquée **autant de fois que le produit a de retours** : la jointure fabrique le produit cartésien, produit par produit. La requête a l'air correcte, tourne sans erreur, et donne un résultat absurde ; un résultat **légèrement** faux (un facteur 1,3) ne se verrait pas.
 
-La règle est de **ne jamais joindre deux tables de faits entre elles**. On **agrège chacune** à la maille commune (ici le produit), **puis** on joint les résultats : c'est ce qu'on appelle le **drill-across**.
+La règle est de **ne jamais joindre deux tables de faits entre elles**. On **agrège chacune** à la maille commune (ici le produit), **puis** on joint les résultats : c'est ce qu'on appelle le **drill-across**. (La jointure de `fait_ventes` et `fait_commandes` en 1.3.3 était sans danger : `id_commande` est **unique** dans `fait_commandes`, donc aucune ligne de vente n'est dupliquée, et les frais de port y étaient répartis.)
 
 ```sql
 WITH v AS (SELECT produit_key, SUM(montant_ht) AS ca FROM dwh.fait_ventes

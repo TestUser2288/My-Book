@@ -37,7 +37,7 @@ setup()
 | 6 | Construire les graphiques | un axe qui ne s'est pas mis à jour |
 | 7 | Envoyer le rapport | la mauvaise version, la mauvaise liste de destinataires |
 
-Il suffit d'une hypothèse simple pour mesurer le risque : supposons que chaque étape manuelle ait **2 %** de chances de contenir une erreur.
+Il suffit d'une hypothèse simple pour mesurer le risque : supposons que chaque étape manuelle ait **2 %** de chances de contenir une erreur, indépendamment des autres.
 
 ```python
 p_etape, n_etapes = 0.02, 7
@@ -88,7 +88,7 @@ Passer d'une analyse ponctuelle à un système, ce n'est pas écrire plus de cod
 | **Documenté** | dans la tête de l'auteur | définitions, schémas, responsable, procédure en cas de panne |
 | **Défini une fois** | chaque rapport recalcule à sa façon | un indicateur est calculé **à un seul endroit** et réutilisé |
 
-La dernière ligne est la plus importante, et c'est elle qui justifie le **premier chapitre** de ce volume : tant que chaque tableau de bord, chaque tableur et chaque rapport recalcule le chiffre d'affaires à sa manière, on aura trois chiffres d'affaires. La solution est de **modéliser les données une fois** (l'entrepôt), de les **charger de façon fiable** (l'ETL), puis d'en tirer les rapports.
+La dernière ligne est la plus importante, et c'est elle qui justifie le **premier chapitre** de ce volume : tant que chaque tableau de bord, chaque tableur et chaque rapport recalcule le chiffre d'affaires à sa manière, on aura trois chiffres d'affaires. La solution est de **modéliser les données une fois** (l'entrepôt), de les **charger de façon fiable** (l'ETL : extraire, transformer, charger), puis d'en tirer les rapports.
 
 > 💡 **Intuition.** Un système de reporting est une chaîne de production. On n'inspecte pas chaque pièce à la main : on installe des **contrôles** aux points où les défauts apparaissent, et l'on s'arrête quand un contrôle échoue.
 
@@ -107,8 +107,8 @@ Les trois premiers chapitres forment le tronc ; le chapitre 4 applique la métho
 | **1. Entrepôts de données et modélisation** | « Comment obtenir le même chiffre partout ? » | concevoir un schéma en étoile, déclarer un grain, séparer faits et dimensions ; ➕ dimensions à évolution lente, data marts, entrepôts infonuagiques |
 | **2. ETL et automatisation** | « Comment faire tourner tout cela sans moi ? » | charger de façon incrémentale et idempotente, planifier, journaliser, gérer les erreurs ; ➕ outils d'orchestration, API, e-mail |
 | **3. Analytique prédictive** | « Que va-t-il se passer, et que changer ? » | construire et évaluer un modèle simple, savoir quand passer la main ; ➕ AutoML |
-| **4. Risque et assurance** | « Le portefeuille se dégrade-t-il, et à quelle vitesse ? » | sinistres, portefeuille, alertes, reporting de gestion et réglementaire |
+| **4. Risque et assurance** | « Le portefeuille se dégrade-t-il, et à quelle vitesse ? » | sinistres, portefeuille, reporting de gestion ; ➕ alertes précoces, reporting réglementaire |
 | **➕ 5. LLM pour l'analyse** | « Peut-on déléguer les requêtes et les commentaires ? » | encadrer et vérifier un assistant : text-to-SQL, données synthétiques, rapports |
-| **Projet du volume (cahier)** | « Le rapport du lundi, sans moi » | un pipeline de reporting automatisé qui alimente un tableau de bord |
+| **Projet du volume (cahier)** | « Le rapport mensuel, sans moi » | un pipeline de reporting automatisé qui alimente un tableau de bord |
 
 > ✅ **À retenir.** Le travail d'un analyste ne s'arrête pas au résultat : il s'arrête quand le résultat peut être **reproduit, contrôlé et relancé** par quelqu'un d'autre. Automatiser, ce n'est pas aller plus vite : c'est devenir **fiable**.

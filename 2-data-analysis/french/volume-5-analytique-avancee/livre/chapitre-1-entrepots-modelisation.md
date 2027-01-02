@@ -5,7 +5,7 @@
 
 ## Un chiffre d'affaires, quatre réponses
 
-Un mercredi, la gérante pose devant vous trois documents. Le classeur Excel que lui envoie chaque mois la personne qui prépare la comptabilité dit : **1 324 764 €** de chiffre d'affaires en 2025. Le tableau de bord de la boutique dit : **1 103 970 €**. Le rapport trimestriel, rédigé par un ancien stagiaire, dit : **1 034 230 €**. Elle ne demande pas lequel est faux. Elle demande : « **Je voudrais le même chiffre partout. Pourquoi est-ce si difficile ?** »
+Un mercredi, la gérante pose devant vous trois documents. Le classeur Excel que lui envoie chaque mois la personne qui prépare la comptabilité dit : **1 324 764 \$** de chiffre d'affaires en 2025. Le tableau de bord de la boutique dit : **1 103 970 \$**. Le rapport trimestriel, rédigé par un ancien stagiaire, dit : **1 034 230 \$**. Elle ne demande pas lequel est faux. Elle demande : « **Je voudrais le même chiffre partout. Pourquoi est-ce si difficile ?** »
 
 Vous cherchez, et vous trouvez que **personne ne s'est trompé en calculant**. Les trois documents partent de la même base, mais chacun a, sans le dire, **sa propre définition** du chiffre d'affaires :
 
@@ -13,7 +13,7 @@ Vous cherchez, et vous trouvez que **personne ne s'est trompé en calculant**. L
 - le tableau de bord les divise par 1,2 pour obtenir le chiffre **hors taxe** (la TVA de la boutique fictive est de 20 %) ;
 - le rapport retranche en plus les **remboursements** de l'année, calculés à la date du retour, et non à la date de la vente.
 
-Et ce n'est pas tout. Un collègue du service informatique a écrit une requête qui donne **1 352 838 €**, plus que le classeur. Il a joint les lignes de commande aux commandes pour récupérer les **frais de port**, qui sont enregistrés une seule fois par commande, et il les a donc **additionnés autant de fois que la commande a de lignes**. Ce quatrième chiffre n'est pas une définition différente : c'est une **erreur**, et elle est silencieuse, parce que le résultat a l'air raisonnable.
+Et ce n'est pas tout. Un collègue du service informatique a écrit une requête qui donne **1 352 838 \$**, plus que le classeur. Il a joint les lignes de commande aux commandes pour récupérer les **frais de port**, qui sont enregistrés une seule fois par commande, et il les a donc **additionnés autant de fois que la commande a de lignes**. Ce quatrième chiffre n'est pas une définition différente : c'est une **erreur**, et elle est silencieuse, parce que le résultat a l'air raisonnable.
 
 ![Quatre « chiffres d'affaires 2025 » calculés à partir de la même base : trois définitions (TTC, hors taxe, net des retours) et une erreur de jointure (frais de port comptés plusieurs fois, en orange).](figures/ch01-trois-chiffres.png)
 
@@ -32,14 +32,14 @@ Dans ce volume, vous passez des **analyses ponctuelles** (un chiffre, un jour, u
 Le chapitre suit la question de la gérante, de la source de la confusion à la conception d'un entrepôt.
 
 - **1.1 Concepts d'entrepôt de données.** Deux manières d'utiliser les données (enregistrer ou analyser), les **couches** (arrivée, entrepôt, marts), **ETL ou ELT**, entrepôt ou lac de données, et ce qu'un entrepôt ne fait pas.
-- **1.2 Schéma en étoile.** Une table de **faits** au centre, des **dimensions** autour. Nous construisons l'étoile de la boutique **en SQL**, nous l'interrogeons, et nous **vérifions** qu'elle retrouve à l'euro près le chiffre d'affaires de la comptabilité.
+- **1.2 Schéma en étoile.** Une table de **faits** au centre, des **dimensions** autour. Nous construisons l'étoile de la boutique **en SQL**, nous l'interrogeons, et nous **vérifions** qu'elle retrouve au dollar près le chiffre d'affaires de la comptabilité.
 - **1.3 Faits, dimensions et granularité.** **Déclarer le grain**, distinguer les mesures **additives**, **semi-additives** et **non additives**, traiter les frais de port, choisir entre trois types de tables de faits, et éviter le piège de la jointure entre deux faits.
 - **1.4 ➕ Modélisation dimensionnelle.** Quand les attributs **changent** (un client déménage, un produit change de catégorie) : les dimensions à évolution lente, la **matrice des processus** et les **data marts**.
 - **1.5 ➕ BigQuery, Snowflake, Redshift, Azure Synapse.** Ce que les entrepôts infonuagiques changent et ne changent pas ; le stockage **en colonnes** et le **partitionnement**, démontrés **en local** avec Parquet.
 
 ## Les données du chapitre
 
-> 📦 **Les données.** La base de la boutique des volumes précédents, **simulée** : `clients`, `produits`, `commandes`, `lignes_commande`, `retours`, `livraisons`, `stock_quotidien` et `compte_resultat_mensuel`. Comme le jeu du volume III ne contient pas de **frais de port**, nous en ajoutons une version **calculée par une règle simple** (gratuits en retrait en magasin ou à partir de 80 € de commande, 5,90 € à domicile, 3,90 € en point relais) : c'est ce qui nous permet d'illustrer les mesures d'en-tête. Deux petits fichiers **simulés** (`donnees/ch01-historique-clients.csv` et `ch01-historique-produits.csv`, générés par `build/outils_ch01.py`) donnent l'historique des changements de ville et de catégorie utilisé en 1.4.
+> 📦 **Les données.** La base de la boutique des volumes précédents, **simulée** : `clients`, `produits`, `commandes`, `lignes_commande`, `retours`, `livraisons`, `stock_quotidien` et `compte_resultat_mensuel`. Comme le jeu du volume III ne contient pas de **frais de port**, nous en ajoutons une version **calculée par une règle simple** (gratuits en retrait en magasin ou à partir de 80 \$ de commande, 5,90 \$ à domicile, 3,90 \$ en point relais) : c'est ce qui nous permet d'illustrer les mesures d'en-tête. Deux petits fichiers **simulés** (`donnees/ch01-historique-clients.csv` et `ch01-historique-produits.csv`, générés par `build/outils_ch01.py`) donnent l'historique des changements de ville et de catégorie utilisé en 1.4.
 
 L'« entrepôt » de ce chapitre est une base **DuckDB** en mémoire : un moteur SQL gratuit, installé en une ligne, qui lit directement les fichiers CSV et Parquet. Il joue le même rôle que les entrepôts infonuagiques de la section 1.5 pour ce qui est du **modèle** (les tables, les clés, les jointures), à une échelle que votre ordinateur supporte. **Aucun service infonuagique n'est exécuté ici.**
 
@@ -121,7 +121,7 @@ On pourrait être tenté d'analyser directement dans la base d'exploitation : el
 5. **La qualité.** Les contrôles (« pas de ligne de commande sans produit connu ») se font à l'arrivée, **avant** que les erreurs ne se répandent dans les rapports.
 6. **Les droits d'accès.** On peut ne pas montrer l'e-mail des clients à qui n'analyse que des ventes ; l'entrepôt ne les contient simplement pas.
 
-La troisième raison est la plus visible dans nos données. La boutique a **120 produits mais seulement 60 noms** : deux produits distincts portent le même nom, avec des prix différents.
+La troisième raison bute d'abord sur les **identifiants**, et cela se voit déjà avec une seule source. La boutique a **120 produits mais seulement 60 noms** : deux produits distincts portent le même nom, avec des prix différents.
 
 ```sql
 SELECT nom_produit, COUNT(*) AS nb_id, MIN(prix_vente) AS prix_min, MAX(prix_vente) AS prix_max
@@ -244,7 +244,7 @@ Prenons six lignes de vente, telles qu'on les trouverait dans un classeur à pla
 | 5 | 4 janv. | Cl. 80 | Ville A | Plaid doux | Maison | 45,00 |
 | 6 | 5 janv. | Cl. 52 | Ville A | Plaid doux | Maison | 45,00 |
 
-Trois colonnes (`ville`, `produit`, `catégorie`) **répètent** des descriptions. Si une catégorie est renommée, il faudrait corriger vingt mille lignes. On sépare donc **ce qui est mesuré** de **ce qui décrit** :
+Trois colonnes (`ville`, `produit`, `catégorie`) **répètent** des descriptions. Si une catégorie est renommée, il faudrait corriger des milliers de lignes. On sépare donc **ce qui est mesuré** de **ce qui décrit** :
 
 | **fait_ventes** | date_key | client_key | produit_key | montant |
 |---|---|---|---|---|
@@ -276,7 +276,7 @@ SELECT cle_date(d) AS date_key, CAST(d AS DATE) AS date,
 FROM generate_series(DATE '2023-01-01', DATE '2025-12-31', INTERVAL 1 DAY) AS t(d);
 ```
 
-La clé de la dimension est un **entier lisible** (`20250103` pour le 3 janvier 2025) : la petite fonction SQL `cle_date`, définie juste avant, la calcule à partir de n'importe quelle date, de façon que la **même règle** serve à la dimension et à toutes les tables de faits.
+Le jour de la semaine va de 1 (lundi) à 7 (dimanche) : c'est la numérotation de `isodow`. La clé de la dimension est un **entier lisible** (`20250103` pour le 3 janvier 2025) : la petite fonction SQL `cle_date`, définie juste avant, la calcule à partir de n'importe quelle date, de façon que la **même règle** serve à la dimension et à toutes les tables de faits.
 
 Puis la **dimension des produits**, copiée de la source, avec une **clé de substitution** (`produit_key`) et une ligne **« inconnu »** de clé 0 :
 
@@ -376,7 +376,7 @@ Décoration 16377.0
  Papeterie  3444.0
 ```
 
-Que gagne-t-on, par rapport à la même question posée sur la base d'exploitation ? **Honnêtement, pas moins de jointures** : la requête sur la source en compte aussi trois (lignes, commandes, produits). Le gain est ailleurs :
+Que gagne-t-on, par rapport à la même question posée sur la base d'exploitation ? **Honnêtement, pas moins de jointures** : la requête sur la source relie elle aussi trois tables (lignes, commandes, produits). Le gain est ailleurs :
 
 - les attributs de date (**trimestre, mois, week-end**) sont **déjà là**, écrits **une fois**, au lieu d'être recalculés par chaque requête avec chacune sa petite variante (la semaine commence-t-elle le lundi ou le dimanche ?) ;
 - le **montant hors taxe** est une colonne, pas une division par 1,2 recopiée dans quarante requêtes (et oubliée dans la quarante et unième) ;
@@ -386,10 +386,10 @@ Que gagne-t-on, par rapport à la même question posée sur la base d'exploitati
 On ne se fie pourtant pas à un résultat parce qu'il a l'air plausible. Première vérification croisée : **pandas, depuis les fichiers d'origine**, retrouve-t-il les mêmes 216 chiffres (36 mois × 6 catégories) ?
 
 ```text
-216 cellules mois x catégorie comparées ; écart absolu maximal : 0.00 €
+216 cellules mois x catégorie comparées ; écart absolu maximal : 0.00 $
 ```
 
-L'écart n'est que du bruit de calcul en virgule flottante : les deux outils trouvent **les mêmes 216 chiffres**. Deuxième vérification, plus exigeante : **la comptabilité**. Le compte de résultat mensuel de la boutique donne un chiffre d'affaires hors taxe, arrondi à l'euro. L'étoile le retrouve-t-elle ?
+L'écart n'est que du bruit de calcul en virgule flottante : les deux outils trouvent **les mêmes 216 chiffres**. Deuxième vérification, plus exigeante : **la comptabilité**. Le compte de résultat mensuel de la boutique donne un chiffre d'affaires hors taxe, arrondi au dollar. L'étoile le retrouve-t-elle ?
 
 ```sql
 WITH e AS (SELECT d.annee_mois AS mois, SUM(v.montant_ht) AS ca
@@ -404,14 +404,14 @@ FROM e JOIN src.compte_resultat c ON c.mois = e.mois;
    36       0.49        -0.27
 ```
 
-Sur les **trente-six mois**, l'écart maximal est inférieur à un euro : c'est l'arrondi à l'euro de la comptabilité. C'est ce que l'on appelle un **rapprochement** : l'entrepôt n'est digne de confiance que s'il retrouve un chiffre qu'une autre source, indépendante, établit. Nous reviendrons sur ce contrôle au chapitre 2 (il devient une étape du chargement) et au chapitre 4 (reporting de gestion).
+Sur les **trente-six mois**, l'écart maximal est inférieur à un dollar : c'est l'arrondi au dollar de la comptabilité. C'est ce que l'on appelle un **rapprochement** : l'entrepôt n'est digne de confiance que s'il retrouve un chiffre qu'une autre source, indépendante, établit. Nous reviendrons sur ce contrôle au chapitre 2 (il devient une étape du chargement) et au chapitre 4 (reporting de gestion).
 
 
-> ⚠️ **Piège : arrondir au stockage.** Nous avons gardé `montant_ht` **sans arrondi**. Si l'on avait arrondi chaque ligne à deux décimales, l'écart maximal avec la comptabilité serait monté de **0,49 €** à **2,80 €** sur un mois : les montants TTC de la boutique sont souvent en dixièmes d'euro, leur division par 1,2 tombe sur des décimales du type 0,91666…, et l'arrondi les pousse **presque toujours dans le même sens**. Sur 80 000 lignes, ces petits écarts **ne se compensent pas**. Règle : on **stocke** avec toute la précision (type décimal ou flottant), on **arrondit à l'affichage**.
+> ⚠️ **Piège : arrondir au stockage.** Nous avons gardé `montant_ht` **sans arrondi**. Si l'on avait arrondi chaque ligne à deux décimales, l'écart maximal avec la comptabilité serait monté de **0,49 \$** à **2,80 \$** sur un mois : les montants TTC de la boutique sont souvent en dixièmes de dollar, leur division par 1,2 tombe souvent sur des décimales du type 0,91666…, et l'arrondi vers le haut ajoute en moyenne un peu plus (0,33 centime) que l'arrondi vers le bas ne retire (0,26 centime). Sur 80 000 lignes, ces petits écarts **ne se compensent pas** tout à fait. Règle : on **stocke** avec toute la précision (type décimal ou flottant), on **arrondit à l'affichage**.
 
 Voici le résultat de la requête « chiffre d'affaires par catégorie et par mois » sur trois ans, lu depuis l'étoile :
 
-![Chiffre d'affaires hors taxe mensuel par catégorie, 2023-2025, lu dans l'étoile : la saisonnalité de fin d'année est visible dans toutes les catégories.](figures/ch01-ca-categorie.png)
+![Chiffre d'affaires hors taxe mensuel par catégorie, 2023-2025, lu dans l'étoile : un pic de fin d'année dans toutes les catégories, sauf le jardin, qui culmine en été.](figures/ch01-ca-categorie.png)
 
 
 ### 1.2.4 Le flocon : normaliser une dimension
@@ -555,7 +555,7 @@ FROM c;
                    35.11              36.23
 ```
 
-Le premier chiffre donne le même poids à une catégorie de petits articles (la papeterie, 10 € l'article) et à une catégorie de gros articles (le jardin, 54 €) ; le second est le **vrai** prix moyen (le total d'argent divisé par le total d'articles). C'est pour cela que `fait_ventes` conserve `quantite` et `montant_ttc` : à partir de ces **composantes**, on reconstruit n'importe quel rapport correctement. (`prix_unitaire` et `remise_pct` restent pour l'étude des remises ; on ne les additionne jamais.)
+Le premier chiffre donne le même poids à une catégorie de petits articles (la papeterie, 10 \$ l'article) et à une catégorie de gros articles (le jardin, 54 \$) ; le second est le **vrai** prix moyen (le total d'argent divisé par le total d'articles). C'est pour cela que `fait_ventes` conserve `quantite` et `montant_ttc` : à partir de ces **composantes**, on reconstruit n'importe quel rapport correctement. (`prix_unitaire` et `remise_pct` restent pour l'étude des remises ; on ne les additionne jamais.)
 
 | Mesure | Exemple dans la boutique | Additive ? | Comment l'agréger |
 |---|---|---|---|
@@ -563,7 +563,7 @@ Le premier chiffre donne le même poids à une catégorie de petits articles (la
 | montant de la ligne | `montant_ttc`, `montant_ht` | oui | somme |
 | coût d'achat de la ligne | `cout_achat` | oui | somme (marge = différence de deux sommes) |
 | prix unitaire | `prix_unitaire` | **non** | somme(montant) / somme(quantité) |
-| pourcentage de remise | `remise_pct` | **non** | 1 − somme(montant) / somme(prix catalogue × quantité) |
+| pourcentage de remise | `remise_pct` | **non** | 1 − somme(montant) / somme(prix unitaire × quantité) |
 | stock en fin de jour | `stock_fin_jour` | **semi** | somme entre produits ; moyenne ou dernière valeur dans le temps |
 | indicateur de retard (0/1) | `retard` | oui, **mais** | le taux est somme(retards) / nombre de livraisons |
 | nombre de commandes | `COUNT(DISTINCT id_commande)` | **non** | à recompter à chaque regroupement (voir 1.3.5) |
@@ -601,7 +601,7 @@ SELECT (SELECT ROUND(SUM(frais_port), 1) FROM dwh.fait_commandes) AS frais_port_
          46084.6            75458.3
 ```
 
-La version « répétée » est **64 % trop haute** (75 458 € au lieu de 46 085 €), et rien dans la requête ne le signale.
+La version « répétée » est **64 % trop haute** (75 458 \$ au lieu de 46 085 \$), et rien dans la requête ne le signale.
 
 Que faire si l'on a **vraiment besoin** des frais de port au niveau de la ligne (par exemple pour calculer une marge par produit nette des frais de livraison) ? On **répartit** : chaque ligne reçoit une part, proportionnelle à son montant, **et la somme des parts doit retrouver le total**.
 
@@ -648,7 +648,7 @@ JOIN dwh.dim_canal ca ON ca.canal = l.canal AND ca.mode_livraison = l.mode_livra
 JOIN dwh.dim_transporteur t ON t.transporteur = l.transporteur;
 ```
 
-Les trois clés de date s'appellent « **dimension jouant plusieurs rôles** » : la **même** dimension de date sert à la commande, à l'expédition et à la livraison. On la joint **trois fois**, sous trois alias, selon la question posée.
+Les trois clés de date s'appellent « **dimension jouant plusieurs rôles** » : la **même** dimension de date sert à la commande, à l'expédition et à la livraison. On la joint **trois fois**, sous trois alias, selon la question posée. Attention à son étendue : la nôtre s'arrête au 31 décembre 2025, alors que 224 livraisons arrivent en janvier 2026 ; une jointure interne sur la date de livraison les perdrait. Dans un vrai entrepôt, on prolonge la dimension de date de quelques années.
 
 La table cumulative sait aussi dire **où en est** chaque processus à une date donnée : un jalon n'est « rempli » à une date que s'il lui est antérieur. Dans nos données, toutes les livraisons sont terminées ; en remontant le temps au 29 décembre 2025, on reconstitue ce que l'on aurait vu ce jour-là :
 
@@ -719,9 +719,9 @@ FROM dwh.fait_ventes v LEFT JOIN dwh.dim_client_incomplet k USING (client_key);
 jointure externe (inconnu = 0)   83905 3653157.0
 ```
 
-Avec la jointure interne, **1 571 lignes et 66 521 € de chiffre d'affaires disparaissent silencieusement** (1,8 %) ; la jointure externe les conserve, rattachées au client « inconnu ». Un contrôle simple, à placer dans chaque chargement : **le total de la table de faits doit être égal à celui de la source** (nous l'avons fait en 1.2.2).
+Avec la jointure interne, **1 571 lignes et 66 521 \$ de chiffre d'affaires disparaissent silencieusement** (1,8 %) ; la jointure externe les conserve, et le chargement les rattache au client « inconnu » en remplaçant la clé vide par 0 (`COALESCE`, exercice 1.8). Un contrôle simple, à placer dans chaque chargement : **le total de la table de faits doit être égal à celui de la source** (nous l'avons fait en 1.2.2).
 
-La valeur inconnue illustre aussi pourquoi un **nombre de commandes** ne s'additionne pas : une commande qui comprend des produits de deux catégories est comptée **dans chaque catégorie**.
+Dernier point, sur les **identifiants** : un **nombre de commandes** ne s'additionne pas. Une commande qui comprend des produits de deux catégories est comptée **dans chaque catégorie**.
 
 ```sql
 SELECT SUM(n) AS somme_des_categories, (SELECT COUNT(DISTINCT id_commande) FROM dwh.fait_ventes
@@ -763,9 +763,9 @@ Décoration  12339746.0
  Papeterie   1818971.0
 ```
 
-Le chiffre d'affaires des jardins passe de 295 k€ à **18 millions d'euros**. Chaque vente a été dupliquée **autant de fois que le produit a de retours** : la jointure fabrique le produit cartésien, produit par produit. La requête a l'air correcte, tourne sans erreur, et donne un résultat absurde ; un résultat **légèrement** faux (un facteur 1,3) ne se verrait pas.
+Le chiffre d'affaires des jardins passe de 295 k\$ à **18 millions de dollars**. Chaque vente a été dupliquée **autant de fois que le produit a de retours** : la jointure fabrique le produit cartésien, produit par produit. La requête a l'air correcte, tourne sans erreur, et donne un résultat absurde ; un résultat **légèrement** faux (un facteur 1,3) ne se verrait pas.
 
-La règle est de **ne jamais joindre deux tables de faits entre elles**. On **agrège chacune** à la maille commune (ici le produit), **puis** on joint les résultats : c'est ce qu'on appelle le **drill-across**.
+La règle est de **ne jamais joindre deux tables de faits entre elles**. On **agrège chacune** à la maille commune (ici le produit), **puis** on joint les résultats : c'est ce qu'on appelle le **drill-across**. (La jointure de `fait_ventes` et `fait_commandes` en 1.3.3 était sans danger : `id_commande` est **unique** dans `fait_commandes`, donc aucune ligne de vente n'est dupliquée, et les frais de port y étaient répartis.)
 
 ```sql
 WITH v AS (SELECT produit_key, SUM(montant_ht) AS ca FROM dwh.fait_ventes
@@ -822,17 +822,17 @@ Un client de la boutique, qui a changé de ville en cours de période, tel que l
 
 ```sql
 SELECT id_client, ville, date_debut, date_fin, courant FROM src.hist_clients
-WHERE id_client = (SELECT MIN(id_client) FROM src.hist_clients WHERE courant = 0)
+WHERE id_client = 32
 ORDER BY date_debut;
 ```
 <!--sortie-->
 ```text
  id_client   ville date_debut   date_fin  courant
-         5 Ville G 2018-01-03 2024-05-04        0
-         5 Ville N 2024-05-05 9999-12-31        1
+        32 Ville B 2018-01-17 2024-11-12        0
+        32 Ville I 2024-11-13 9999-12-31        1
 ```
 
-Ce client a acheté dans les deux villes. Si nous ne gardons que la ville **actuelle**, ses achats d'avant le déménagement seront attribués à sa nouvelle ville : le chiffre d'affaires de la Ville A **n'aura pas été fait par des clients de la Ville A** quand il l'a été. Voilà un chiffre faux **sans qu'aucune donnée soit fausse**.
+Ce client a passé trois commandes avant son déménagement et deux après. Si nous ne gardons que la ville **actuelle**, ses achats d'avant le déménagement seront attribués à sa nouvelle ville : le chiffre d'affaires de la Ville I comprendra des achats **faits par un habitant de la Ville B**. Voilà un chiffre faux **sans qu'aucune donnée soit fausse**.
 
 ### 1.4.2 Trois traitements classiques
 
@@ -1002,19 +1002,19 @@ SELECT * FROM dwh.demo_dim ORDER BY id_produit, valide_du;
         121    Maison 2025-07-01 9999-12-31
 ```
 
-Le produit 2 a maintenant deux lignes (l'ancienne fermée au 30 juin, la nouvelle ouverte au 1er juillet), le produit 121 une, et les produits 1 et 3, **inchangés, n'ont pas bougé**. Cet algorithme a une propriété précieuse : on peut le **relancer sans danger**. Si le chargement est interrompu puis rejoué, la seconde passe ne trouve **rien à fermer et rien à ajouter**. On appelle cela l'**idempotence** : c'est la qualité centrale d'un chargement fiable, que le chapitre 2 développe.
+Le produit 2 a maintenant deux lignes (l'ancienne fermée au 30 juin, la nouvelle ouverte au 1er juillet), le produit 121 une, et les produits 1 et 3, **inchangés, n'ont pas bougé**. Cet algorithme a une propriété précieuse : on peut le **relancer sans danger**. Si le chargement est interrompu puis rejoué, la seconde passe ne trouve **rien à fermer et rien à ajouter**. On appelle cela l'**idempotence** : c'est la qualité centrale d'un chargement fiable, que le chapitre 2 développe. (Si l'attribut peut être vide, on écrit `IS DISTINCT FROM` au lieu de `<>` : avec `<>`, une comparaison à `NULL` n'est jamais vraie, et le changement passerait inaperçu.)
 
 
 > ⚠️ **Piège : historiser ce qui change tout le temps.** Un attribut qui change souvent (le « nombre d'achats du client », un score recalculé chaque jour) donnerait, en type 2, **une nouvelle ligne par client et par jour** : pour nos 6 000 clients, plus de deux millions de lignes par an, pour une dimension qui devrait en compter 6 000. Ces valeurs **n'appartiennent pas à une dimension** : on les range dans un **fait** (un instantané périodique) ou dans une **mini-dimension** de quelques tranches (« 0-2 achats », « 3-9 », « 10 et plus »). On ne fait du type 2 que sur des attributs qui changent **rarement** et dont l'historique **sert** à des analyses.
 
 ### 1.4.5 Matrice des processus et data marts
 
-Quand l'entrepôt compte plusieurs tables de faits, il faut un **plan d'ensemble**. La **matrice des processus** (*bus matrix*) croise, en lignes, les **processus** que l'on mesure et, en colonnes, les **dimensions** qu'ils utilisent. Un point noir signifie « ce fait utilise cette dimension ».
+Quand l'entrepôt compte plusieurs tables de faits, il faut un **plan d'ensemble**. La **matrice des processus** (*bus matrix*) croise, en lignes, les **processus** que l'on mesure et, en colonnes, les **dimensions** qu'ils utilisent. Une case bleue marquée d'un point signifie « ce fait utilise cette dimension ».
 
 ![La matrice des processus de la boutique : les lignes sont les tables de faits, les colonnes les dimensions conformes. Une colonne remplie sur plusieurs lignes est une dimension partagée.](figures/ch01-bus.png)
 
 
-Elle sert à trois choses. Elle montre **les dimensions à bâtir en premier** : la date, le produit, le canal sont utilisés par presque tous les faits, donc **leur définition doit être commune** et validée une fois. Elle indique les **comparaisons possibles** : deux processus peuvent se comparer (« taux de retour par catégorie ») s'ils partagent une dimension conforme. Enfin elle sert de **feuille de route** : on construit l'entrepôt processus par processus, en réutilisant les dimensions, plutôt que d'un bloc.
+Elle sert à trois choses. Elle montre **les dimensions à bâtir en premier** : la date, le produit, le canal sont utilisés par la plupart des faits, donc **leur définition doit être commune** et validée une fois. Elle indique les **comparaisons possibles** : deux processus peuvent se comparer (« taux de retour par catégorie ») s'ils partagent une dimension conforme. Enfin elle sert de **feuille de route** : on construit l'entrepôt processus par processus, en réutilisant les dimensions, plutôt que d'un bloc.
 
 Les **data marts** sont la couche que consomment les utilisateurs. Un mart reprend une partie de l'entrepôt, **taillée pour un sujet et un public** :
 
@@ -1083,7 +1083,7 @@ Un entrepôt infonuagique est un entrepôt **loué** : on n'installe rien, on ne
 - **Stockage et calcul séparés.** Les données vivent dans un stockage partagé, bon marché et durable ; la puissance de calcul se **démarre, s'arrête et se dimensionne** indépendamment. Plusieurs équipes peuvent interroger les mêmes données avec des calculs différents, sans se gêner.
 - **Stockage en colonnes.** Les données sont rangées **colonne par colonne** et compressées. Une requête qui ne lit que trois colonnes sur trente ne lit que ces trois-là.
 - **Élasticité.** On peut disposer de beaucoup de puissance pour une heure, puis plus du tout. Ce qui coûtait un serveur acheté coûte une durée d'utilisation.
-- **Facturation à l'usage**, sous des formes qui varient : au volume de données **lues**, au **temps** de calcul, ou à une **capacité** réservée.
+- **Facturation à l'usage**, sous des formes qui varient : au volume de données **lues**, au **temps** de calcul, ou à une **capacité** réservée ; le stockage est en général facturé à part.
 
 ![Stockage et calcul séparés : plusieurs calculs, démarrés et arrêtés indépendamment, lisent le même stockage partagé (schéma générique, sans identité d'un produit).](figures/ch01-stockage-calcul.png)
 
@@ -1113,7 +1113,7 @@ print(f"CSV : {ko('ventes.csv'):.0f} ko ; Parquet : {ko('ventes.parquet'):.0f} k
 CSV : 5959 ko ; Parquet : 818 ko ; rapport : 7.3
 ```
 
-Le même contenu pèse **7,3 fois moins** en Parquet, parce que chaque colonne se compresse bien (les valeurs d'une colonne se ressemblent : un canal parmi sept, une quantité de un à cinq). Le pied du fichier dit de plus **combien d'octets occupe chaque colonne** :
+Le même contenu pèse **7,3 fois moins** en Parquet, parce que chaque colonne se compresse bien (les valeurs d'une colonne se ressemblent : un canal parmi sept, une quantité de un à quatre). Le pied du fichier dit de plus **combien d'octets occupe chaque colonne** :
 
 ```python
 m = con.df(f"""SELECT path_in_schema AS colonne, SUM(total_compressed_size) AS octets
@@ -1187,6 +1187,8 @@ Le tableau suivant situe les quatre services **par les idées qu'ils partagent e
 | **Langage** | SQL, avec des extensions propres | SQL, avec des extensions propres | SQL, très proche de PostgreSQL | SQL (famille T-SQL) |
 | **Ce qu'il faut surveiller** | le volume lu par requête | la durée pendant laquelle les calculs restent allumés | le dimensionnement du cluster, le choix des clés | la capacité réservée, le choix de la distribution |
 
+Un mot sur la dernière colonne : Microsoft propose aussi un entrepôt plus récent, dans son offre **Microsoft Fabric** (même famille de langage T-SQL, stockage et calcul séparés, tables enregistrées en fichiers Parquet), ainsi que des outils pour y migrer depuis Azure Synapse. Pour un nouveau projet, comparez les deux.
+
 ### 1.5.5 Choisir, et choisir à la bonne échelle
 
 Choisir un service ne se fait pas sur une comparaison de fonctions. Les critères réels sont d'autres :
@@ -1217,12 +1219,12 @@ Vous savez maintenant :
 - **expliquer pourquoi on sépare l'analyse de l'exploitation** : charge, historique, intégration des sources, définitions communes, qualité, droits ; et **distinguer** OLTP et OLAP, **ETL** et **ELT**, entrepôt et lac ;
 - **organiser un entrepôt en couches** (arrivée, entrepôt, marts, usages) et **ne jamais corriger à la main** : on corrige la règle et l'on rejoue ;
 - **construire un schéma en étoile en SQL** : une table de **faits** au centre (une ligne par ligne de commande, 83 905 lignes), des **dimensions** autour (date, client, produit, canal, promotion), des **clés de substitution**, une ligne **« inconnu »** ;
-- **vérifier** une construction : mêmes effectifs et mêmes totaux que la source, même résultat par un second outil, même chiffre que la **comptabilité** (écart maximal de 0,49 € sur trente-six mois, à condition de **ne pas arrondir au stockage**) ;
+- **vérifier** une construction : mêmes effectifs et mêmes totaux que la source, même résultat par un second outil, même chiffre que la **comptabilité** (écart maximal de 0,49 \$ sur trente-six mois, à condition de **ne pas arrondir au stockage**) ;
 - **déclarer et tester le grain** de chaque table de faits, et **choisir** parmi les trois types : transaction, instantané périodique, cumulative ;
 - **reconnaître les mesures additives, semi-additives et non additives** (un stock ne s'additionne pas dans le temps ; un taux ne se moyenne pas) et **stocker des composantes**, pas des rapports ;
-- **traiter une mesure d'en-tête** : les frais de port comptés à chaque ligne donnent 75 458 € au lieu de 46 085 € (+ 64 %) ; la solution est une table de faits à son propre grain ;
-- **ne jamais joindre deux tables de faits** (le chiffre d'affaires des jardins passe de 295 k€ à 18 millions) : on agrège d'abord, on joint ensuite (*drill-across*), grâce aux **dimensions conformes** ;
-- **éviter de perdre des lignes** par une jointure interne (1 571 lignes et 66 521 € d'un coup) : clé 0 et jointure externe ;
+- **traiter une mesure d'en-tête** : les frais de port comptés à chaque ligne donnent 75 458 \$ au lieu de 46 085 \$ (+ 64 %) ; la solution est une table de faits à son propre grain ;
+- **ne jamais joindre deux tables de faits** (le chiffre d'affaires des jardins passe de 295 k\$ à 18 millions) : on agrège d'abord, on joint ensuite (*drill-across*), grâce aux **dimensions conformes** ;
+- **éviter de perdre des lignes** par une jointure interne (1 571 lignes et 66 521 \$ d'un coup) : clé 0 et jointure externe ;
 - ➕ **choisir un traitement des attributs qui changent** (type 1, 2 ou 3) et le **charger** de façon idempotente ; mesurer ce que le type 1 fausse (jusqu'à 9,4 % par ville, 32 % pour une catégorie reclassée) ;
 - ➕ **lire une matrice des processus** et **bâtir des data marts** qui stockent des sommes et des comptes ;
 - ➕ **comprendre ce que changent les entrepôts infonuagiques** (stockage et calcul séparés, colonnes, partitions, facturation à l'usage), le démontrer en local avec Parquet, et **choisir à la bonne échelle**.
@@ -1231,11 +1233,11 @@ Le tableau suivant résume les chiffres que nous avons mesurés.
 
 | Question | Résultat |
 |---|---|
-| Quatre « chiffres d'affaires 2025 » | 1 324 764 € (TTC), 1 103 970 € (hors taxe), 1 034 230 € (net des retours), 1 352 838 € (erreur de jointure) |
-| Étoile contre comptabilité | écart maximal de 0,49 € par mois sur 36 mois (2,80 € si l'on arrondit chaque ligne) |
-| Frais de port sur trois ans | 46 085 € contre 75 458 € comptés à la ligne |
+| Quatre « chiffres d'affaires 2025 » | 1 324 764 \$ (TTC), 1 103 970 \$ (hors taxe), 1 034 230 \$ (net des retours), 1 352 838 \$ (erreur de jointure) |
+| Étoile contre comptabilité | écart maximal de 0,49 \$ par mois sur 36 mois (2,80 \$ si l'on arrondit chaque ligne) |
+| Frais de port sur trois ans | 46 085 \$ contre 75 458 \$ comptés à la ligne |
 | Livraisons par transporteur (A, B, C) | 16,0 %, 26,6 % et 51,0 % de retards ; moyenne simple des taux 31,2 %, taux global 26,6 % |
-| Jointure interne avec dimension incomplète | 1 571 lignes et 66 521 € perdus |
+| Jointure interne avec dimension incomplète | 1 571 lignes et 66 521 \$ perdus |
 | Commandes 2025 : somme par catégorie, distinctes | 25 163 contre 12 946 |
 | Chiffre d'affaires 2024, Ville A, type 1 contre type 2 | + 5,8 % |
 | Fichier Parquet contre CSV | 7,3 fois plus petit ; lire `montant_ttc` seul = 13,8 % du fichier ; un fichier sur trois ouvert pour 2025 |

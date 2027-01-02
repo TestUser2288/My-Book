@@ -33,7 +33,6 @@ print("canal :", (100 * cmd["canal"].value_counts(normalize=True)).round(1).to_d
 mois : {1: 7.3, 2: 5.9, 3: 7.4, 4: 7.2, 5: 8.7, 6: 7.7, 7: 7.3, 8: 6.0, 9: 8.2, 10: 8.4, 11: 11.7, 12: 14.1}
 canal : {'Boutique': 46.7, 'Site': 42.5, 'Réseaux': 10.8}
 ```
-<!--sortie-->
 
 On tire alors chaque commande selon ces proportions, ses articles dans le catalogue, et son client dans une loi où quelques clients sont très actifs et beaucoup occasionnels. Chaque ligne **référence** une commande et un produit qui existent : l'**intégrité** est garantie par construction, ce qu'un modèle de langage ne fait pas de façon fiable sur des milliers de lignes.
 
@@ -51,7 +50,6 @@ print(len(s_regles), "lignes,", s_regles["id_commande"].nunique(), "commandes")
            2          8    2024-04-04 Boutique          37         1           36.9     36.9
 13832 lignes, 6000 commandes
 ```
-<!--sortie-->
 
 ### 5.3.3 Faire écrire les lignes par un modèle de langage
 
@@ -70,7 +68,6 @@ client,date_commande,canal,montant
 12,2024-03-02,Site,38.50
 12,2024-03-02,
 ```
-<!--sortie-->
 
 Ce modèle minuscule se contente de répéter la ligne d'exemple : c'est un cas extrême. Mais le problème de fond ne dépend pas de la taille du modèle : on obtient des **lignes**, jamais une **distribution** que l'on contrôle. Un modèle plus capable produit des lignes plus variées et plus vraisemblables, sans que la distribution d'ensemble soit celle que l'on voulait. Pour un jeu de plusieurs milliers de lignes, on observe souvent (et c'est à **vérifier sur vos propres sorties**, avec la batterie de tests ci-dessous) :
 
@@ -85,22 +82,22 @@ Pour illustrer ces défauts sans les attribuer à un modèle, nous avons program
 def lire(df):
     b = O.batterie(df, reel, cat["id_produit"])
     return (b["mesure"] + b["réussi"].map({True: " ✔", False: " ✘"})).to_numpy()
-bat = pd.DataFrame({"règles": lire(s_regles), "naïf": lire(s_naif), "copie bruitée": lire(s_copie)}, index=O.batterie(s_regles, reel, cat["id_produit"])["contrôle"])
+ctrl = O.batterie(s_regles, reel, cat["id_produit"])
+bat = pd.DataFrame({"seuil": ctrl["seuil"].to_numpy(), "règles": lire(s_regles), "naïf": lire(s_naif), "copie bruitée": lire(s_copie)}, index=ctrl["contrôle"])
 print(bat.to_string())
 ```
 <!--sortie-->
 ```text
-                             règles     naïf copie bruitée
-contrôle                                                  
-intégrité référentielle     0,0 % ✔  0,0 % ✔       0,0 % ✔
-montants (écart KS)         0,030 ✔  0,399 ✘       0,019 ✔
-saisonnalité (corrélation)   0,99 ✔  -0,23 ✘        0,99 ✔
-prix distincts (réel : 64)     64 ✔      7 ✘          64 ✔
-fuite vers le réel          0,0 % ✔  0,0 % ✔      95,0 % ✘
+                             seuil   règles     naïf copie bruitée
+contrôle                                                          
+intégrité référentielle        0 %  0,0 % ✔  0,0 % ✔       0,0 % ✔
+montants (écart KS)         < 0,05  0,030 ✔  0,399 ✘       0,019 ✔
+saisonnalité (corrélation)  > 0,80   0,99 ✔  -0,23 ✘        0,99 ✔
+prix distincts (réel : 64)    ≥ 32     64 ✔      7 ✘          64 ✔
+fuite vers le réel           < 1 %  0,0 % ✔  0,0 % ✔      95,0 % ✘
 ```
-<!--sortie-->
 
-Le jeu à règles passe les cinq contrôles ; le jeu naïf échoue à tous ceux qui touchent la forme des données ; la copie bruitée (que nous présentons plus bas) réussit les contrôles de forme avec brio, et échoue au dernier. Les figures montrent la même chose que les chiffres.
+L'**écart KS** (Kolmogorov-Smirnov) est le plus grand écart entre les deux répartitions cumulées : 0 si elles sont identiques, 1 si elles n'ont rien en commun. Le jeu à règles passe les cinq contrôles ; le jeu naïf échoue à tous ceux qui touchent la forme des données ; la copie bruitée (que nous présentons plus bas) réussit les contrôles de forme avec brio, et échoue au dernier. Les figures montrent la même chose que les chiffres.
 
 ```python hide
 F.fig_synth(reel, {"règles": s_regles, "naïf (imitation)": s_naif})
@@ -109,7 +106,6 @@ F.fig_synth(reel, {"règles": s_regles, "naïf (imitation)": s_naif})
 ```text
 figure : ch05-synthetique.png
 ```
-<!--sortie-->
 
 ![Montants, prix unitaires et saisonnalité : le réel (gris), le jeu à règles (bleu) et l'imitation naïve (orange).](figures/ch05-synthetique.png)
 
@@ -127,7 +123,6 @@ print({k: f"{v:.1f} %".replace(".", ",") for k, v in fuite.items()})
 ```text
 {'règles': '0,0 %', 'naïf': '0,0 %', 'copie bruitée': '95,0 %'}
 ```
-<!--sortie-->
 
 Presque toutes les lignes de la « copie bruitée » (95 %) sont donc **retrouvables** dans le réel : qui connaît un client et un achat peut les rattacher. Retenons trois règles.
 

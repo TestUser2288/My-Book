@@ -29,7 +29,7 @@ figure : ch01-trois-chiffres.png
 
 ## Un chiffre d'affaires, quatre réponses
 
-Un mercredi, la gérante pose devant vous trois documents. Le classeur Excel que lui envoie chaque mois la personne qui prépare la comptabilité dit : **1 324 764 €** de chiffre d'affaires en 2025. Le tableau de bord de la boutique dit : **1 103 970 €**. Le rapport trimestriel, rédigé par un ancien stagiaire, dit : **1 034 230 €**. Elle ne demande pas lequel est faux. Elle demande : « **Je voudrais le même chiffre partout. Pourquoi est-ce si difficile ?** »
+Un mercredi, la gérante pose devant vous trois documents. Le classeur Excel que lui envoie chaque mois la personne qui prépare la comptabilité dit : **1 324 764 \$** de chiffre d'affaires en 2025. Le tableau de bord de la boutique dit : **1 103 970 \$**. Le rapport trimestriel, rédigé par un ancien stagiaire, dit : **1 034 230 \$**. Elle ne demande pas lequel est faux. Elle demande : « **Je voudrais le même chiffre partout. Pourquoi est-ce si difficile ?** »
 
 Vous cherchez, et vous trouvez que **personne ne s'est trompé en calculant**. Les trois documents partent de la même base, mais chacun a, sans le dire, **sa propre définition** du chiffre d'affaires :
 
@@ -37,7 +37,7 @@ Vous cherchez, et vous trouvez que **personne ne s'est trompé en calculant**. L
 - le tableau de bord les divise par 1,2 pour obtenir le chiffre **hors taxe** (la TVA de la boutique fictive est de 20 %) ;
 - le rapport retranche en plus les **remboursements** de l'année, calculés à la date du retour, et non à la date de la vente.
 
-Et ce n'est pas tout. Un collègue du service informatique a écrit une requête qui donne **1 352 838 €**, plus que le classeur. Il a joint les lignes de commande aux commandes pour récupérer les **frais de port**, qui sont enregistrés une seule fois par commande, et il les a donc **additionnés autant de fois que la commande a de lignes**. Ce quatrième chiffre n'est pas une définition différente : c'est une **erreur**, et elle est silencieuse, parce que le résultat a l'air raisonnable.
+Et ce n'est pas tout. Un collègue du service informatique a écrit une requête qui donne **1 352 838 \$**, plus que le classeur. Il a joint les lignes de commande aux commandes pour récupérer les **frais de port**, qui sont enregistrés une seule fois par commande, et il les a donc **additionnés autant de fois que la commande a de lignes**. Ce quatrième chiffre n'est pas une définition différente : c'est une **erreur**, et elle est silencieuse, parce que le résultat a l'air raisonnable.
 
 ![Quatre « chiffres d'affaires 2025 » calculés à partir de la même base : trois définitions (TTC, hors taxe, net des retours) et une erreur de jointure (frais de port comptés plusieurs fois, en orange).](figures/ch01-trois-chiffres.png)
 
@@ -56,14 +56,14 @@ Dans ce volume, vous passez des **analyses ponctuelles** (un chiffre, un jour, u
 Le chapitre suit la question de la gérante, de la source de la confusion à la conception d'un entrepôt.
 
 - **1.1 Concepts d'entrepôt de données.** Deux manières d'utiliser les données (enregistrer ou analyser), les **couches** (arrivée, entrepôt, marts), **ETL ou ELT**, entrepôt ou lac de données, et ce qu'un entrepôt ne fait pas.
-- **1.2 Schéma en étoile.** Une table de **faits** au centre, des **dimensions** autour. Nous construisons l'étoile de la boutique **en SQL**, nous l'interrogeons, et nous **vérifions** qu'elle retrouve à l'euro près le chiffre d'affaires de la comptabilité.
+- **1.2 Schéma en étoile.** Une table de **faits** au centre, des **dimensions** autour. Nous construisons l'étoile de la boutique **en SQL**, nous l'interrogeons, et nous **vérifions** qu'elle retrouve au dollar près le chiffre d'affaires de la comptabilité.
 - **1.3 Faits, dimensions et granularité.** **Déclarer le grain**, distinguer les mesures **additives**, **semi-additives** et **non additives**, traiter les frais de port, choisir entre trois types de tables de faits, et éviter le piège de la jointure entre deux faits.
 - **1.4 ➕ Modélisation dimensionnelle.** Quand les attributs **changent** (un client déménage, un produit change de catégorie) : les dimensions à évolution lente, la **matrice des processus** et les **data marts**.
 - **1.5 ➕ BigQuery, Snowflake, Redshift, Azure Synapse.** Ce que les entrepôts infonuagiques changent et ne changent pas ; le stockage **en colonnes** et le **partitionnement**, démontrés **en local** avec Parquet.
 
 ## Les données du chapitre
 
-> 📦 **Les données.** La base de la boutique des volumes précédents, **simulée** : `clients`, `produits`, `commandes`, `lignes_commande`, `retours`, `livraisons`, `stock_quotidien` et `compte_resultat_mensuel`. Comme le jeu du volume III ne contient pas de **frais de port**, nous en ajoutons une version **calculée par une règle simple** (gratuits en retrait en magasin ou à partir de 80 € de commande, 5,90 € à domicile, 3,90 € en point relais) : c'est ce qui nous permet d'illustrer les mesures d'en-tête. Deux petits fichiers **simulés** (`donnees/ch01-historique-clients.csv` et `ch01-historique-produits.csv`, générés par `build/outils_ch01.py`) donnent l'historique des changements de ville et de catégorie utilisé en 1.4.
+> 📦 **Les données.** La base de la boutique des volumes précédents, **simulée** : `clients`, `produits`, `commandes`, `lignes_commande`, `retours`, `livraisons`, `stock_quotidien` et `compte_resultat_mensuel`. Comme le jeu du volume III ne contient pas de **frais de port**, nous en ajoutons une version **calculée par une règle simple** (gratuits en retrait en magasin ou à partir de 80 \$ de commande, 5,90 \$ à domicile, 3,90 \$ en point relais) : c'est ce qui nous permet d'illustrer les mesures d'en-tête. Deux petits fichiers **simulés** (`donnees/ch01-historique-clients.csv` et `ch01-historique-produits.csv`, générés par `build/outils_ch01.py`) donnent l'historique des changements de ville et de catégorie utilisé en 1.4.
 
 L'« entrepôt » de ce chapitre est une base **DuckDB** en mémoire : un moteur SQL gratuit, installé en une ligne, qui lit directement les fichiers CSV et Parquet. Il joue le même rôle que les entrepôts infonuagiques de la section 1.5 pour ce qui est du **modèle** (les tables, les clés, les jointures), à une échelle que votre ordinateur supporte. **Aucun service infonuagique n'est exécuté ici.**
 

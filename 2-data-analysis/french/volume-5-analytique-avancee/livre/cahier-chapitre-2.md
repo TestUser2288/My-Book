@@ -21,11 +21,11 @@ derniers = man.sort_values("date_livraison").groupby("mois").tail(1)          # 
 def chemin(fichier):
     return os.path.join(DEPOT, fichier)
 
-print(len(man), "fichiers,", man["mois"].nunique(), "mois,", len(clients), "clients | total attendu :", fr(VERITE["total_original"], 2), "€")
+print(len(man), "fichiers,", man["mois"].nunique(), "mois,", len(clients), "clients | total attendu :", fr(VERITE["total_original"], 2), "$")
 ```
 <!--sortie-->
 ```text
-15 fichiers, 12 mois, 6000 clients | total attendu : 1 324 763,72 €
+15 fichiers, 12 mois, 6000 clients | total attendu : 1 324 763,72 $
 ```
 
 ## Applications
@@ -67,7 +67,7 @@ UTF-8 impossible : 'utf-8' codec can't decode byte 0xe9 in position 1828: inval
 cp1252 : canaux lus → ['Boutique', 'Réseaux', 'Site']
 ```
 
-**Étape 3 — l'erreur silencieuse.** Décoder en `latin-1` ou en UTF-8 avec remplacement ne lève aucune erreur : on obtient seulement un texte faux. Comptons les caractères de remplacement.
+**Étape 3 — l'erreur silencieuse.** Décoder en UTF-8 **avec remplacement** des octets illisibles ne lève aucune erreur : on obtient seulement un texte faux. Comptons les caractères de remplacement.
 
 ```python
 faux = octets.decode("utf-8", errors="replace")
@@ -181,7 +181,7 @@ print("lignes après le renvoi — fusion :", P.empreinte(A)[0], "| partition :"
 lignes après le renvoi — fusion : 1711 | partition : 1706 | lignes du renvoi : 1706
 ```
 
-*Ce qu'il faut retenir.* La fusion **ne supprime jamais** ; le remplacement de partition aligne l'entrepôt sur la dernière livraison, y compris pour les lignes **retirées**. Le choix dépend de ce que la source promet : un renvoi complet (partition) ou des corrections de lignes (fusion).
+*Ce qu'il faut retenir.* La fusion **ne supprime jamais** ; le remplacement de partition aligne l'entrepôt sur la dernière livraison, y compris pour les lignes **retirées**. Le choix dépend de ce que la source promet : un renvoi complet (partition) ou des corrections de lignes (fusion). En production, la suppression et l'insertion d'un remplacement de partition se font dans **une seule transaction**, pour qu'aucun lecteur ne trouve le mois vide.
 
 ### Application 2.4 — Piloter le pipeline en ligne de commande, et planifier (section 2.2)
 
@@ -242,9 +242,9 @@ print(dates)
 
 ### Application 2.5 — Lire un journal et trouver la panne (section 2.3)
 
-**Objectif.** Diagnostiquer une panne à partir du journal et de la table des exécutions, puis la réparer **par une relance**. Nous rejouons l'année en provoquant une panne que vous ne connaissez pas : au mois de juin, le **référentiel des clients** est passé vide.
+**Objectif.** Diagnostiquer une panne à partir du journal et de la table des exécutions, puis la réparer **par une relance**. Nous rejouons l'année en provoquant une panne : au mois de juin, le **référentiel des clients** est arrivé vide. Faites comme si vous ne le saviez pas, et cherchez-en les signes.
 
-**Étape 1 — l'année, avec une panne cachée.**
+**Étape 1 — l'année, avec sa panne.**
 
 ```python
 ent = P.nouvel_entrepot(); cl = P.charger_dimensions(ent); h = P.Horloge(); log, tampon = P.journal(h)
@@ -259,29 +259,31 @@ print("\n".join(l for l in tampon.getvalue().splitlines() if "ERROR" in l or "WA
 2025-07-03 06:00:09 ERROR   commandes_2025-06.csv : ControleEchoue : 2333 lignes rejetées sur 2333 (seuil 2,00 %)
 ```
 
-**Étape 2 — poser le diagnostic.** À vous de répondre avant de lire le corrigé : **quel mois** a échoué, **quel contrôle** a arrêté le chargement, et **quelle est la cause la plus probable** ? Un indice : dans la table des exécutions, regardez le nombre de lignes rejetées.
+**Étape 2 — poser le diagnostic.** Répondez avant de lire la suite : **quel mois** a échoué, **quel contrôle** a arrêté le chargement, et **qu'est-ce qui, dans ces lignes, désigne la cause** ? Un indice : dans la table des exécutions, regardez le nombre de lignes rejetées.
 
 ```python
 print(ent.execute("SELECT mois, statut, lignes_lues, lignes_rejetees, message FROM executions WHERE statut = 'ECHEC'").df().to_string(index=False))
-print("chiffre d'affaires chargé :", fr(ent.execute("SELECT sum(montant) FROM fait_ligne").fetchone()[0], 0), "€ pour", fr(VERITE["total_original"], 0), "€ attendus")
+print("chiffre d'affaires chargé :", fr(ent.execute("SELECT sum(montant) FROM fait_ligne").fetchone()[0], 0), "$ pour", fr(VERITE["total_original"], 0), "$ attendus")
 ```
 <!--sortie-->
 ```text
    mois statut  lignes_lues  lignes_rejetees                                                       message
 2025-06  ECHEC         2333             2333 ControleEchoue : 2333 lignes rejetées sur 2333 (seuil 2,00 %)
-chiffre d'affaires chargé : 1 217 834 € pour 1 324 764 € attendus
+chiffre d'affaires chargé : 1 217 834 $ pour 1 324 764 $ attendus
 ```
+
+Juin a échoué, arrêté par le seuil de rejets. **Toutes** les lignes ont été rejetées : un fichier n'est jamais faux à ce point par hasard, le suspect est donc ce à quoi on compare toutes les lignes, le référentiel des clients.
 
 **Étape 3 — réparer en relançant.** Le référentiel est rétabli ; on relance juin, puis on contrôle le total.
 
 ```python
 f = derniers[derniers["mois"] == "2025-06"].iloc[0]
 h.aller_a("2025-07-04")
-print(P.executer(ent, chemin(f["fichier"]), int(f["lignes_annoncees"]), cl, h, log), "| total :", fr(ent.execute("SELECT sum(montant) FROM fait_ligne").fetchone()[0], 2), "€")
+print(P.executer(ent, chemin(f["fichier"]), int(f["lignes_annoncees"]), cl, h, log), "| total :", fr(ent.execute("SELECT sum(montant) FROM fait_ligne").fetchone()[0], 2), "$")
 ```
 <!--sortie-->
 ```text
-SUCCES | total : 1 324 763,72 €
+SUCCES | total : 1 324 763,72 $
 ```
 
 *Ce qu'il faut retenir.* Un chargement **tout ou rien** laisse l'entrepôt intact ; l'idempotence permet de relancer sans se demander ce qui a été chargé ; le **seuil de rejets** a transformé une panne silencieuse (tout en quarantaine, chiffre faux) en échec visible.
@@ -319,12 +321,12 @@ v, r = P.transformer(brut, clients)
 produits = pd.read_csv(os.path.join(D, "produits.csv"))
 v_perdu = v.merge(produits.iloc[5:][["id_produit"]], on="id_produit")        # jointure interne : les produits 1 à 5 disparaissent
 print("lignes valides :", len(v), "| après la jointure :", len(v_perdu), "| conservation (lignes) :", len(brut) == len(v_perdu) + len(r))
-print("montant perdu :", fr(v["montant"].sum() - v_perdu["montant"].sum(), 2), "€")
+print("montant perdu :", fr(v["montant"].sum() - v_perdu["montant"].sum(), 2), "$")
 ```
 <!--sortie-->
 ```text
 lignes valides : 2023 | après la jointure : 1867 | conservation (lignes) : False
-montant perdu : 7 656,87 €
+montant perdu : 7 656,87 $
 ```
 
 **Étape 3 — rapprocher l'entrepôt par mois.** On charge l'année et on compare chaque mois à la référence (le chiffre d'affaires d'origine, connu par le générateur).
@@ -335,11 +337,11 @@ P.rejouer(ent, DEPOT, cl, P.Horloge())
 mois_ca = ent.execute("SELECT strftime(date_commande, '%Y-%m') AS mois, round(sum(montant), 2) AS ca FROM fait_ligne GROUP BY 1 ORDER BY 1").df()
 mois_ca["référence"] = mois_ca["mois"].map(lambda m: VERITE["par_mois"][m]["total_original"])
 mois_ca["écart"] = (mois_ca["ca"] - mois_ca["référence"]).round(2)
-print("mois avec un écart :", int((mois_ca["écart"].abs() > 0.005).sum()), "sur", len(mois_ca), "| écart maximal :", fr(mois_ca["écart"].abs().max(), 2), "€")
+print("mois avec un écart :", int((mois_ca["écart"].abs() > 0.005).sum()), "sur", len(mois_ca), "| écart maximal :", fr(mois_ca["écart"].abs().max(), 2), "$")
 ```
 <!--sortie-->
 ```text
-mois avec un écart : 0 sur 12 | écart maximal : 0,00 €
+mois avec un écart : 0 sur 12 | écart maximal : 0,00 $
 ```
 
 *Ce qu'il faut retenir.* Le contrôle « lignes et montants **conservés** » ne dépend d'aucune règle de gestion : il attrape les erreurs de jointure et de filtre. Rapprocher **par mois** et pas seulement au total évite que deux erreurs de signe opposé se compensent.
@@ -480,9 +482,9 @@ ent = P.nouvel_entrepot(); cl = P.charger_dimensions(ent); P.rejouer(ent, DEPOT,
 
 def message_mensuel(con, mois):
     ca = con.execute("SELECT canal, round(sum(montant)) AS ca FROM fait_ligne WHERE strftime(date_commande, '%Y-%m') = ? GROUP BY canal ORDER BY canal", [mois]).df()
-    tab = pd.DataFrame({"Canal": ca["canal"], "CA TTC (€)": ca["ca"].map(lambda x: fr(x, 0))})
+    tab = pd.DataFrame({"Canal": ca["canal"], "CA TTC ($)": ca["ca"].map(lambda x: fr(x, 0))})
     m = EmailMessage()
-    m["From"], m["To"], m["Subject"] = "rapports@boutique.example", "gerante@boutique.example", f"Chiffre d'affaires {mois} : {fr(ca['ca'].sum() / 1000, 0)} k€ TTC"
+    m["From"], m["To"], m["Subject"] = "rapports@boutique.example", "gerante@boutique.example", f"Chiffre d'affaires {mois} : {fr(ca['ca'].sum() / 1000, 0)} k$ TTC"
     m.set_content(tab.to_string(index=False))
     m.add_alternative(P.rapport_html(tab, f"Chiffre d'affaires {mois}", "Lignes contrôlées uniquement."), subtype="html")
     m.add_attachment(ca.to_csv(index=False), subtype="csv", filename=f"ca_{mois}.csv")
@@ -493,7 +495,7 @@ print(msg["Subject"], "|", [p.get_content_type() for p in msg.walk() if not p.is
 ```
 <!--sortie-->
 ```text
-Chiffre d'affaires 2025-06 : 107 k€ TTC | ['text/plain', 'text/html', 'text/csv']
+Chiffre d'affaires 2025-06 : 107 k$ TTC | ['text/plain', 'text/html', 'text/csv']
 ```
 
 **Étape 2 — le garde-fou : on n'envoie que si les contrôles passent.**
@@ -610,6 +612,8 @@ Rédigez la **fiche de diffusion** du rapport mensuel de la boutique (à qui, qu
 
 ### Corrigé 2.1
 
+La question à se poser chaque fois : la transformation tient-elle au fichier, ou à l'analyse ?
+
 | Situation | Avant ou après ? | Pourquoi |
 |---|---|---|
 | (a) fichier `cp1252`, dates `JJ/MM/AAAA` | **avant** (ETL) | l'encodage et le format du fichier sont des défauts **du fichier** ; l'entrepôt ne doit jamais les voir |
@@ -680,7 +684,7 @@ lignes attendues : 4248 | lignes dans l'entrepôt : 4238
 collisions détectées : 10
 ```
 
-Dix lignes de mars ont été **écrasées par des lignes d'avril** sans aucune erreur : la fusion fait confiance à la clé. Le contrôle `collisions` les détecte **avant** le chargement : un identifiant déjà présent avec une **commande ou un montant différent** n'est pas une correction, c'est un conflit. Un identifiant déjà présent avec le **même** contenu est un simple renvoi, légitime. La règle à retenir : la clé naturelle est un contrat qu'on **vérifie** (unicité, stabilité), pas une hypothèse.
+Dix lignes de mars ont été **écrasées par des lignes d'avril** sans aucune erreur : la fusion fait confiance à la clé. Le contrôle `collisions` les détecte **avant** le chargement. Un identifiant déjà présent avec le **même** contenu est un simple renvoi, légitime. Avec une **commande différente**, c'est un conflit : la même clé désigne désormais une autre vente. Avec la même commande mais un **montant différent**, ce peut être une correction (c'est le cas du renvoi de mars), que quelqu'un doit confirmer. La règle à retenir : la clé naturelle est un contrat qu'on **vérifie** (unicité, stabilité), pas une hypothèse.
 
 ### Corrigé 2.5
 
@@ -697,7 +701,7 @@ for nom, expr in (("(a)", "30 7 * * 1"), ("(b)", "0 6 1,15 * *"), ("(c)", "*/10 
 (d) 30 0 * * *           2025-11-06 00:30:00
 ```
 
-Les quatre expressions s'écrivent ainsi : (a) `30 7 * * 1`, (b) `0 6 1,15 * *`, (c) `*/10 8-18 * * 1-5`, (d) `30 0 * * *`. Remarquez que `8-18` pour les heures donne un dernier déclenchement à **18 h 50** (la plage couvre toute l'heure 18). Avec APScheduler, **n'utilisez pas les numéros de jours** de la semaine (`1` y désigne le mardi dans la version vue au chapitre) : écrivez `mon-fri`, ou passez par les paramètres nommés du déclencheur, puis **calculez les prochaines échéances** pour les lire.
+Les quatre expressions s'écrivent ainsi : (a) `30 7 * * 1`, (b) `0 6 1,15 * *`, (c) `*/10 8-18 * * 1-5`, (d) `30 0 * * *`. Remarquez que `8-18` pour les heures donne un dernier déclenchement à **18 h 50** (la plage couvre toute l'heure 18). Pour s'arrêter à 18 h précises, il faut deux lignes : `*/10 8-17 * * 1-5` et `0 18 * * 1-5`. Avec APScheduler, **n'utilisez pas les numéros de jours** de la semaine (`1` y désigne le mardi dans la version vue au chapitre) : écrivez `mon-fri`, ou passez par les paramètres nommés du déclencheur, puis **calculez les prochaines échéances** pour les lire.
 
 ### Corrigé 2.6
 
@@ -746,9 +750,11 @@ flock : verrou obtenu après la mort du processus
 fichier PID : le verrou orphelin bloque toujours
 ```
 
-Le verrou `flock` est lié au **processus** : le système le libère quand le processus disparaît, même tué brutalement. Le « fichier de PID » est lié au **système de fichiers** : il reste après la mort du processus et bloque les exécutions suivantes jusqu'à ce qu'un humain le supprime. Pour le rendre sûr, il faudrait, à chaque démarrage, **lire le PID** qu'il contient, vérifier que ce processus **existe encore** (et que c'est bien notre programme), et sinon **reprendre le verrou**, avec la course que cela suppose entre deux démarrages simultanés : c'est précisément ce que `flock` fait gratuitement, sous Linux et macOS.
+Le verrou `flock` est lié au **processus** : le système le libère quand le processus disparaît, même tué brutalement. Le « fichier de PID » est lié au **système de fichiers** : il reste après la mort du processus et bloque les exécutions suivantes jusqu'à ce qu'un humain le supprime. Pour le rendre sûr, il faudrait, à chaque démarrage, **lire le PID** qu'il contient (le programme doit donc l'y écrire), vérifier que ce processus **existe encore** (et que c'est bien notre programme), et sinon **reprendre le verrou**, avec la course que cela suppose entre deux démarrages simultanés : c'est précisément ce que `flock` fait gratuitement, sous Linux et macOS.
 
 ### Corrigé 2.8
+
+Deux questions à poser à chaque événement : l'exécution peut-elle continuer, et quelqu'un doit-il agir ?
 
 | Événement | Niveau | Pourquoi |
 |---|---|---|
@@ -761,7 +767,7 @@ Le verrou `flock` est lié au **processus** : le système le libère quand le pr
 | (g) fin du chargement | `INFO` | marche normale, avec les nombres |
 | (h) colonne renommée détectée | `WARNING` | toléré par le contrat, mais **à signaler** : la source a changé sans prévenir |
 
-Les cas (c), (f) et (h) sont les plus discutés : ce sont des **avertissements**, ni l'ordinaire (`INFO`) ni l'échec (`ERROR`). Ils méritent une ligne de journal, mais **pas une alerte** envoyée à quelqu'un, sauf s'ils se répètent.
+Les cas (c), (f) et (h) sont les plus discutés : ce sont des **avertissements**, ni l'ordinaire (`INFO`) ni l'échec (`ERROR`). Ils méritent une ligne de journal, mais **pas une alerte** envoyée à quelqu'un, sauf s'ils se répètent ou dépassent un seuil fixé d'avance.
 
 ### Corrigé 2.9
 

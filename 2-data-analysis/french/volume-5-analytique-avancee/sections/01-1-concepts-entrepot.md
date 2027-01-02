@@ -83,7 +83,7 @@ On pourrait être tenté d'analyser directement dans la base d'exploitation : el
 5. **La qualité.** Les contrôles (« pas de ligne de commande sans produit connu ») se font à l'arrivée, **avant** que les erreurs ne se répandent dans les rapports.
 6. **Les droits d'accès.** On peut ne pas montrer l'e-mail des clients à qui n'analyse que des ventes ; l'entrepôt ne les contient simplement pas.
 
-La troisième raison est la plus visible dans nos données. La boutique a **120 produits mais seulement 60 noms** : deux produits distincts portent le même nom, avec des prix différents.
+La troisième raison bute d'abord sur les **identifiants**, et cela se voit déjà avec une seule source. La boutique a **120 produits mais seulement 60 noms** : deux produits distincts portent le même nom, avec des prix différents.
 
 ```sql
 SELECT nom_produit, COUNT(*) AS nb_id, MIN(prix_vente) AS prix_min, MAX(prix_vente) AS prix_max

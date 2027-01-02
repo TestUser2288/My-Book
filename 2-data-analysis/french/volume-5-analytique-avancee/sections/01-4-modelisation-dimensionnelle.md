@@ -22,17 +22,17 @@ Un client de la boutique, qui a changé de ville en cours de période, tel que l
 
 ```sql
 SELECT id_client, ville, date_debut, date_fin, courant FROM src.hist_clients
-WHERE id_client = (SELECT MIN(id_client) FROM src.hist_clients WHERE courant = 0)
+WHERE id_client = 32
 ORDER BY date_debut;
 ```
 <!--sortie-->
 ```text
  id_client   ville date_debut   date_fin  courant
-         5 Ville G 2018-01-03 2024-05-04        0
-         5 Ville N 2024-05-05 9999-12-31        1
+        32 Ville B 2018-01-17 2024-11-12        0
+        32 Ville I 2024-11-13 9999-12-31        1
 ```
 
-Ce client a acheté dans les deux villes. Si nous ne gardons que la ville **actuelle**, ses achats d'avant le déménagement seront attribués à sa nouvelle ville : le chiffre d'affaires de la Ville A **n'aura pas été fait par des clients de la Ville A** quand il l'a été. Voilà un chiffre faux **sans qu'aucune donnée soit fausse**.
+Ce client a passé trois commandes avant son déménagement et deux après. Si nous ne gardons que la ville **actuelle**, ses achats d'avant le déménagement seront attribués à sa nouvelle ville : le chiffre d'affaires de la Ville I comprendra des achats **faits par un habitant de la Ville B**. Voilà un chiffre faux **sans qu'aucune donnée soit fausse**.
 
 ### 1.4.2 Trois traitements classiques
 
@@ -229,7 +229,7 @@ SELECT * FROM dwh.demo_dim ORDER BY id_produit, valide_du;
         121    Maison 2025-07-01 9999-12-31
 ```
 
-Le produit 2 a maintenant deux lignes (l'ancienne fermée au 30 juin, la nouvelle ouverte au 1er juillet), le produit 121 une, et les produits 1 et 3, **inchangés, n'ont pas bougé**. Cet algorithme a une propriété précieuse : on peut le **relancer sans danger**. Si le chargement est interrompu puis rejoué, la seconde passe ne trouve **rien à fermer et rien à ajouter**. On appelle cela l'**idempotence** : c'est la qualité centrale d'un chargement fiable, que le chapitre 2 développe.
+Le produit 2 a maintenant deux lignes (l'ancienne fermée au 30 juin, la nouvelle ouverte au 1er juillet), le produit 121 une, et les produits 1 et 3, **inchangés, n'ont pas bougé**. Cet algorithme a une propriété précieuse : on peut le **relancer sans danger**. Si le chargement est interrompu puis rejoué, la seconde passe ne trouve **rien à fermer et rien à ajouter**. On appelle cela l'**idempotence** : c'est la qualité centrale d'un chargement fiable, que le chapitre 2 développe. (Si l'attribut peut être vide, on écrit `IS DISTINCT FROM` au lieu de `<>` : avec `<>`, une comparaison à `NULL` n'est jamais vraie, et le changement passerait inaperçu.)
 
 ```python hide
 n1 = con.df("SELECT COUNT(*) AS n FROM dwh.demo_dim")["n"][0]
@@ -242,7 +242,7 @@ assert n1 == 5 and con.df("SELECT COUNT(*) AS n FROM dwh.demo_dim")["n"][0] == 5
 
 ### 1.4.5 Matrice des processus et data marts
 
-Quand l'entrepôt compte plusieurs tables de faits, il faut un **plan d'ensemble**. La **matrice des processus** (*bus matrix*) croise, en lignes, les **processus** que l'on mesure et, en colonnes, les **dimensions** qu'ils utilisent. Un point noir signifie « ce fait utilise cette dimension ».
+Quand l'entrepôt compte plusieurs tables de faits, il faut un **plan d'ensemble**. La **matrice des processus** (*bus matrix*) croise, en lignes, les **processus** que l'on mesure et, en colonnes, les **dimensions** qu'ils utilisent. Une case bleue marquée d'un point signifie « ce fait utilise cette dimension ».
 
 ![La matrice des processus de la boutique : les lignes sont les tables de faits, les colonnes les dimensions conformes. Une colonne remplie sur plusieurs lignes est une dimension partagée.](figures/ch01-bus.png)
 
@@ -254,7 +254,7 @@ O.fig_bus()
 figure : ch01-bus.png
 ```
 
-Elle sert à trois choses. Elle montre **les dimensions à bâtir en premier** : la date, le produit, le canal sont utilisés par presque tous les faits, donc **leur définition doit être commune** et validée une fois. Elle indique les **comparaisons possibles** : deux processus peuvent se comparer (« taux de retour par catégorie ») s'ils partagent une dimension conforme. Enfin elle sert de **feuille de route** : on construit l'entrepôt processus par processus, en réutilisant les dimensions, plutôt que d'un bloc.
+Elle sert à trois choses. Elle montre **les dimensions à bâtir en premier** : la date, le produit, le canal sont utilisés par la plupart des faits, donc **leur définition doit être commune** et validée une fois. Elle indique les **comparaisons possibles** : deux processus peuvent se comparer (« taux de retour par catégorie ») s'ils partagent une dimension conforme. Enfin elle sert de **feuille de route** : on construit l'entrepôt processus par processus, en réutilisant les dimensions, plutôt que d'un bloc.
 
 Les **data marts** sont la couche que consomment les utilisateurs. Un mart reprend une partie de l'entrepôt, **taillée pour un sujet et un public** :
 

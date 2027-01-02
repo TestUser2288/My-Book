@@ -73,7 +73,7 @@ Les quatre méthodes précédentes ne connaissent qu'un **chiffre par mois**. Or
 
 Le nombre de commandes d'un jour est un **comptage** : un entier, positif, dont les effets sont **multiplicatifs** (les soldes ajoutent un pourcentage, pas un nombre fixe ; volume III, section 3.1.5). La régression de **Poisson** avec lien logarithmique est faite pour cela :
 
-$$\log E[\text{commandes du jour}] = \text{effet du mois} + \text{effet du jour de la semaine} + b \times \text{promotion} + c \times \text{tendance}.$$
+$$\log E[\text{commandes du jour}] = \text{effet du mois} + \text{effet du jour de semaine} + b \times \text{promotion} + c \times \text{tendance}.$$
 
 Le coefficient $b$ se lit comme un pourcentage (section 3.1.2) ; la prévision d'un mois est la **somme** des espérances des jours qui le composent. Ne figurent que des variables **connues à l'avance** : le mois, le jour de la semaine, le calendrier des soldes (décidé chaque année pour les mêmes dates) et la tendance. Ni la pluie ni la publicité n'y figurent : la première n'est pas connue à l'avance, la seconde dépend d'un budget qui n'est pas fixé pour janvier.
 
@@ -163,7 +163,7 @@ Plusieurs choses se lisent dans ces tableaux.
 
 - **Chaque raffinement apporte quelque chose, de moins en moins.** Passer du naïf (MAE 211) au saisonnier (81) divise l'erreur par plus de deux ; ajouter la croissance (47) la réduit encore d'environ 40 % ; la régression de Poisson (35) gagne encore un quart. La régression a une erreur moyenne de 3,4 %, contre 19,9 % pour le naïf et 7,3 % pour le saisonnier.
 - **L'horizon pénalise les méthodes qui prolongent la dernière valeur et épargne celles qui connaissent le calendrier.** À trois mois, le naïf passe à 27 % d'erreur et Holt-Winters de 4,1 % à 5,3 % ; la régression reste à 3,4 %, car son information (le calendrier) ne vieillit pas.
-- **Le biais est négatif partout** (de −14 à −76 commandes par mois) : toutes les méthodes sous-estiment, parce que la boutique **croît** et qu'une méthode qui regarde en arrière le fait un peu trop peu. Celui de la régression est faible (−14 commandes par mois, un peu plus de 1 %).
+- **Le biais est négatif partout** (de −14 à −76 commandes par mois à un mois d'horizon) : toutes les méthodes sous-estiment, parce que la boutique **croît** et qu'une méthode qui regarde en arrière le fait un peu trop peu. Celui de la régression est faible (−14 commandes par mois, un peu plus de 1 %).
 
 Mais prudence : douze origines, c'est peu. Comptons les mois où la régression l'emporte sur Holt-Winters :
 

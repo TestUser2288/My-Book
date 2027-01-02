@@ -23,7 +23,7 @@ Prenons six lignes de vente, telles qu'on les trouverait dans un classeur à pla
 | 5 | 4 janv. | Cl. 80 | Ville A | Plaid doux | Maison | 45,00 |
 | 6 | 5 janv. | Cl. 52 | Ville A | Plaid doux | Maison | 45,00 |
 
-Trois colonnes (`ville`, `produit`, `catégorie`) **répètent** des descriptions. Si une catégorie est renommée, il faudrait corriger vingt mille lignes. On sépare donc **ce qui est mesuré** de **ce qui décrit** :
+Trois colonnes (`ville`, `produit`, `catégorie`) **répètent** des descriptions. Si une catégorie est renommée, il faudrait corriger des milliers de lignes. On sépare donc **ce qui est mesuré** de **ce qui décrit** :
 
 | **fait_ventes** | date_key | client_key | produit_key | montant |
 |---|---|---|---|---|
@@ -55,7 +55,7 @@ SELECT cle_date(d) AS date_key, CAST(d AS DATE) AS date,
 FROM generate_series(DATE '2023-01-01', DATE '2025-12-31', INTERVAL 1 DAY) AS t(d);
 ```
 
-La clé de la dimension est un **entier lisible** (`20250103` pour le 3 janvier 2025) : la petite fonction SQL `cle_date`, définie juste avant, la calcule à partir de n'importe quelle date, de façon que la **même règle** serve à la dimension et à toutes les tables de faits.
+Le jour de la semaine va de 1 (lundi) à 7 (dimanche) : c'est la numérotation de `isodow`. La clé de la dimension est un **entier lisible** (`20250103` pour le 3 janvier 2025) : la petite fonction SQL `cle_date`, définie juste avant, la calcule à partir de n'importe quelle date, de façon que la **même règle** serve à la dimension et à toutes les tables de faits.
 
 Puis la **dimension des produits**, copiée de la source, avec une **clé de substitution** (`produit_key`) et une ligne **« inconnu »** de clé 0 :
 
@@ -186,7 +186,7 @@ Décoration 16377.0
  Papeterie  3444.0
 ```
 
-Que gagne-t-on, par rapport à la même question posée sur la base d'exploitation ? **Honnêtement, pas moins de jointures** : la requête sur la source en compte aussi trois (lignes, commandes, produits). Le gain est ailleurs :
+Que gagne-t-on, par rapport à la même question posée sur la base d'exploitation ? **Honnêtement, pas moins de jointures** : la requête sur la source relie elle aussi trois tables (lignes, commandes, produits). Le gain est ailleurs :
 
 - les attributs de date (**trimestre, mois, week-end**) sont **déjà là**, écrits **une fois**, au lieu d'être recalculés par chaque requête avec chacune sa petite variante (la semaine commence-t-elle le lundi ou le dimanche ?) ;
 - le **montant hors taxe** est une colonne, pas une division par 1,2 recopiée dans quarante requêtes (et oubliée dans la quarante et unième) ;
@@ -206,15 +206,15 @@ et_ht = con.df("""SELECT d.annee_mois AS mois, p.categorie, SUM(v.montant_ht) AS
                   JOIN dwh.dim_date d USING (date_key) JOIN dwh.dim_produit p USING (produit_key) GROUP BY 1, 2""").set_index(["mois", "categorie"])["etoile"]
 cmp = pd.concat([pd_ht, et_ht], axis=1)
 ecart = (cmp["pandas"] - cmp["etoile"]).abs().max()
-print(f"{len(cmp)} cellules mois x catégorie comparées ; écart absolu maximal : {ecart:.2f} €")
+print(f"{len(cmp)} cellules mois x catégorie comparées ; écart absolu maximal : {ecart:.2f} $")
 assert len(cmp) == 216 and ecart < 1e-6
 ```
 <!--sortie-->
 ```text
-216 cellules mois x catégorie comparées ; écart absolu maximal : 0.00 €
+216 cellules mois x catégorie comparées ; écart absolu maximal : 0.00 $
 ```
 
-L'écart n'est que du bruit de calcul en virgule flottante : les deux outils trouvent **les mêmes 216 chiffres**. Deuxième vérification, plus exigeante : **la comptabilité**. Le compte de résultat mensuel de la boutique donne un chiffre d'affaires hors taxe, arrondi à l'euro. L'étoile le retrouve-t-elle ?
+L'écart n'est que du bruit de calcul en virgule flottante : les deux outils trouvent **les mêmes 216 chiffres**. Deuxième vérification, plus exigeante : **la comptabilité**. Le compte de résultat mensuel de la boutique donne un chiffre d'affaires hors taxe, arrondi au dollar. L'étoile le retrouve-t-elle ?
 
 ```sql
 WITH e AS (SELECT d.annee_mois AS mois, SUM(v.montant_ht) AS ca
@@ -229,7 +229,7 @@ FROM e JOIN src.compte_resultat c ON c.mois = e.mois;
    36       0.49        -0.27
 ```
 
-Sur les **trente-six mois**, l'écart maximal est inférieur à un euro : c'est l'arrondi à l'euro de la comptabilité. C'est ce que l'on appelle un **rapprochement** : l'entrepôt n'est digne de confiance que s'il retrouve un chiffre qu'une autre source, indépendante, établit. Nous reviendrons sur ce contrôle au chapitre 2 (il devient une étape du chargement) et au chapitre 4 (reporting de gestion).
+Sur les **trente-six mois**, l'écart maximal est inférieur à un dollar : c'est l'arrondi au dollar de la comptabilité. C'est ce que l'on appelle un **rapprochement** : l'entrepôt n'est digne de confiance que s'il retrouve un chiffre qu'une autre source, indépendante, établit. Nous reviendrons sur ce contrôle au chapitre 2 (il devient une étape du chargement) et au chapitre 4 (reporting de gestion).
 
 ```python hide
 arr = con.df("""WITH e AS (SELECT d.annee_mois AS mois, SUM(ROUND(v.montant_ttc / 1.2, 2)) AS ca FROM dwh.fait_ventes v JOIN dwh.dim_date d USING (date_key) GROUP BY 1)
@@ -239,11 +239,11 @@ ex = con.df("""WITH e AS (SELECT d.annee_mois AS mois, SUM(v.montant_ht) AS ca F
 assert round(arr, 2) == 2.80 and round(ex, 2) == 0.49
 ```
 
-> ⚠️ **Piège : arrondir au stockage.** Nous avons gardé `montant_ht` **sans arrondi**. Si l'on avait arrondi chaque ligne à deux décimales, l'écart maximal avec la comptabilité serait monté de **0,49 €** à **2,80 €** sur un mois : les montants TTC de la boutique sont souvent en dixièmes d'euro, leur division par 1,2 tombe sur des décimales du type 0,91666…, et l'arrondi les pousse **presque toujours dans le même sens**. Sur 80 000 lignes, ces petits écarts **ne se compensent pas**. Règle : on **stocke** avec toute la précision (type décimal ou flottant), on **arrondit à l'affichage**.
+> ⚠️ **Piège : arrondir au stockage.** Nous avons gardé `montant_ht` **sans arrondi**. Si l'on avait arrondi chaque ligne à deux décimales, l'écart maximal avec la comptabilité serait monté de **0,49 \$** à **2,80 \$** sur un mois : les montants TTC de la boutique sont souvent en dixièmes de dollar, leur division par 1,2 tombe souvent sur des décimales du type 0,91666…, et l'arrondi vers le haut ajoute en moyenne un peu plus (0,33 centime) que l'arrondi vers le bas ne retire (0,26 centime). Sur 80 000 lignes, ces petits écarts **ne se compensent pas** tout à fait. Règle : on **stocke** avec toute la précision (type décimal ou flottant), on **arrondit à l'affichage**.
 
 Voici le résultat de la requête « chiffre d'affaires par catégorie et par mois » sur trois ans, lu depuis l'étoile :
 
-![Chiffre d'affaires hors taxe mensuel par catégorie, 2023-2025, lu dans l'étoile : la saisonnalité de fin d'année est visible dans toutes les catégories.](figures/ch01-ca-categorie.png)
+![Chiffre d'affaires hors taxe mensuel par catégorie, 2023-2025, lu dans l'étoile : un pic de fin d'année dans toutes les catégories, sauf le jardin, qui culmine en été.](figures/ch01-ca-categorie.png)
 
 ```python hide
 pv = con.df("""SELECT d.annee_mois, p.categorie, SUM(v.montant_ht) AS ca FROM dwh.fait_ventes v

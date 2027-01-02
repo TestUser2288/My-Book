@@ -20,7 +20,6 @@ v1            0        1                19  8530b7c2
 v2            0        0                20  4aee7cd2
 v3            0       11                 9  f391ae7e
 ```
-<!--sortie-->
 
 Trois règles de bonne conduite accompagnent ce tableau. **On ne change rien sans rejouer la suite.** **On regarde les questions, pas seulement le total** : une version qui gagne une requête juste en en perdant une critique est une régression. **On enrichit la suite** : chaque erreur découverte en production devient une question de référence, avec sa bonne requête.
 
@@ -52,7 +51,6 @@ print(json.dumps(essai, ensure_ascii=False, indent=1))
  "lignes": null
 }
 ```
-<!--sortie-->
 
 On y retrouve les rubriques de la section 2.3 du chapitre 2 (qui, quand, quoi, issue), plus celles propres aux modèles : **version du prompt**, **identité et version du modèle**, **paramètres de décodage**. Deux précautions : le journal peut contenir des questions sensibles (qui cherche quoi ?), donc il est **protégé comme une donnée** et sa durée de conservation est décidée ; et on ne stocke jamais de secret dans une question ou une réponse.
 
@@ -72,7 +70,6 @@ print(sql, "->", O.valider(sql))
 ```text
 DROP TABLE clients -> (False, 'instruction interdite : DROP')
 ```
-<!--sortie-->
 
 Le « modèle docile » est une caricature écrite pour l'exemple (il n'existe pas tel quel), mais le risque qu'elle illustre est réel et documenté : les modèles, à des degrés divers, se laissent détourner par un texte qu'ils lisent. Ici, le **harnais arrête l'ordre**, parce qu'il ne laisse passer que des `SELECT` sur des tables connues. Les parades se cumulent.
 
@@ -101,9 +98,8 @@ print(f"{par_semaine:,} jetons par semaine".replace(",", " "), f"soit {52 * par_
 ```text
 37 480 jetons par semaine soit 1,9 million de jetons par an
 ```
-<!--sortie-->
 
-Multiplié par le tarif de votre fournisseur (à consulter), cela donne le coût annuel, très en dessous de celui d'une heure d'analyste ; ce qui compte est le coût de **l'erreur**, pas celui des jetons.
+Multiplié par le tarif de votre fournisseur (à consulter), cela donne le coût annuel, en général modeste à côté du temps de l'analyste. Une précaution : les modèles qui « raisonnent » avant de répondre facturent aussi les jetons de ce raisonnement, souvent bien plus nombreux que ceux de la réponse. Ce qui compte est le coût de **l'erreur**, pas celui des jetons.
 
 ### 5.5.5 Cadre éthique et conformité
 
@@ -129,7 +125,7 @@ On peut tout déléguer à un modèle **sauf la responsabilité**. Quatre choses
 Une politique d'usage tient sur une page. En voici un modèle, à adapter.
 
 | Usage | Autorisé ? | Contrôle exigé |
-|---|---|---|
+|----------------------------------|--------------------|------------------------------------------|
 | Écrire une requête pour **explorer** les données | oui | harnais (validation, lecture seule, limites) ; résultat non publié |
 | Produire un **chiffre diffusé** (rapport, comité) | oui | question dans le jeu de référence **ou** double calcul indépendant, et relecture |
 | **Rédiger** un commentaire à partir de chiffres | oui | vérificateur de nombres et relecture humaine |
@@ -139,4 +135,4 @@ Une politique d'usage tient sur une page. En voici un modèle, à adapter.
 
 > ✅ **À retenir.** Mesurez en continu (suite de non-régression et seuil), gardez des traces (prompt, modèle, sortie), traitez tout texte externe comme potentiellement piégé, minimisez les données envoyées, et gardez pour vous ce qui engage : la question, les définitions, la vérification et la signature.
 
-> 📒 **Pour s'entraîner.** Cahier, chapitre 5 : application 5.7 (concevoir une politique d'usage) et exercices 5.12.
+> 📒 **Pour s'entraîner.** Cahier, chapitre 5 : application 5.7 (concevoir une politique d'usage) et exercice 5.12.

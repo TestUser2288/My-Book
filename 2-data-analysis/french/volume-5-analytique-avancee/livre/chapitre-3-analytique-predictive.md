@@ -9,7 +9,7 @@ Un lundi de décembre, la gérante passe la tête dans votre bureau. Elle a deux
 
 Ces deux questions se ressemblent par la grammaire (« aurons-nous », « reviendront ») et par rien d'autre. La première demande **un nombre** : combien de commandes, avec quelle marge d'erreur. La seconde demande **une probabilité par personne** : pour chaque client, quelle chance de revenir. Dans les deux cas, on ne décrit pas le passé et on n'explique pas non plus pourquoi il s'est passé : on **annonce** ce qui n'est pas encore arrivé. C'est le sujet de ce chapitre.
 
-Les volumes précédents vous ont appris à décrire (volume II), à expliquer et à estimer un effet (volume III). Vous savez déjà tout ce qu'il faut pour **construire** un modèle prédictif : une régression, une série temporelle, une régression logistique. Ce qui change, c'est la **façon de le juger** et **l'usage qu'on en fait**. Un modèle qui explique bien le passé peut prédire mal l'avenir ; un modèle qui prédit bien peut ne servir à aucune décision ; et il est très facile de se tromper soi-même sans le savoir, en laissant le modèle voir un peu de l'avenir qu'il prétend prédire.
+Les volumes précédents vous ont appris à décrire (volumes I et II), puis à expliquer et à estimer un effet (volume III). Vous savez déjà tout ce qu'il faut pour **construire** un modèle prédictif : une régression, une série temporelle, une régression logistique. Ce qui change, c'est la **façon de le juger** et **l'usage qu'on en fait**. Un modèle qui explique bien le passé peut prédire mal l'avenir ; un modèle qui prédit bien peut ne servir à aucune décision ; et il est très facile de se tromper soi-même sans le savoir, en laissant le modèle voir un peu de l'avenir qu'il prétend prédire.
 
 > 💡 **Intuition.** Une prévision n'est pas un oracle, c'est une **promesse chiffrée** que l'on peut vérifier. On la fait **avant**, on la compare à la réalité **après**, et l'on garde le modèle seulement s'il fait mieux qu'une règle de bon sens (la « référence naïve »). Tout ce chapitre en découle.
 
@@ -19,7 +19,7 @@ Vous écrivez ici en **analyste**, pas en spécialiste de l'apprentissage automa
 
 Le chapitre suit les deux questions de la gérante, puis la question « que faire d'un modèle ? ».
 
-- **3.1 Ce qu'apporte l'analytique prédictive.** Quatre sortes de questions (décrire, diagnostiquer, prédire, prescrire), la différence entre **prédire, expliquer et décider**, la **valeur d'une prévision** (c'est la décision qu'elle change, calculée en euros), l'horizon, la granularité, la fraîcheur, et la **référence naïve** que tout modèle doit battre.
+- **3.1 Ce qu'apporte l'analytique prédictive.** Quatre sortes de questions (décrire, diagnostiquer, prédire, prescrire), la différence entre **prédire, expliquer et décider**, la **valeur d'une prévision** (c'est la décision qu'elle change, calculée en dollars), l'horizon, la granularité, la fraîcheur, et la **référence naïve** que tout modèle doit battre.
 - **3.2 Modèles prédictifs simples.** Deux cas complets sur la boutique. **Cas A**, combien de commandes en janvier : références saisonnières, régression de comptage, jugement par **origine glissante**, prévision avec fourchette. **Cas B**, quels clients rachètent dans les 90 jours : construire la cible, ne regarder que le passé, séparer **dans le temps**, régression logistique et arbre, AUC, calibration, courbe de gain, **fuite d'information**, et choix de qui contacter **selon les coûts**.
 - **3.3 Quand passer la main à la data science.** Les signes qu'un modèle simple ne suffit plus, un **test honnête** (modèle simple contre boosting), le **dossier de passation**, la vie d'un modèle après sa mise en service (**dérive**, recalibrage), le risque de modèle et l'éthique.
 - **3.4 ➕ AutoML et outils sans code.** Ce que ces outils automatisent, un **mini-AutoML** écrit en quelques lignes, et le **piège du classement** : le gagnant d'une compétition interne est souvent flatté.
@@ -33,7 +33,7 @@ Un mot sur ce que le chapitre ne fait pas : il n'exécute **aucun produit commer
 
 ## 3.1 Ce qu'apporte l'analytique prédictive
 
-Avant de construire quoi que ce soit, il faut savoir **à quoi sert** une prévision. Cette section pose le vocabulaire (quatre sortes de questions), sépare trois verbes que l'on confond sans cesse (prédire, expliquer, décider), montre en euros **ce que vaut** une bonne prévision, puis fixe les règles du jeu : l'horizon, la fraîcheur des données et la **référence naïve** à battre.
+Avant de construire quoi que ce soit, il faut savoir **à quoi sert** une prévision. Cette section pose le vocabulaire (quatre sortes de questions), sépare trois verbes que l'on confond sans cesse (prédire, expliquer, décider), montre en dollars **ce que vaut** une bonne prévision, puis fixe les règles du jeu : l'horizon, la fraîcheur des données et la **référence naïve** à battre.
 
 
 ### 3.1.1 Quatre sortes de questions
@@ -87,34 +87,34 @@ Ce point change la façon de présenter un résultat. Devant la gérante, une pr
 
 Une prévision n'a de valeur que si **quelqu'un fait autre chose** à cause d'elle. La question « combien de commandes en janvier ? » sert à placer des équipes d'emballage : si l'on en place trop peu, des colis partent en retard ; si l'on en place trop, on paie des heures inutiles. Prenons deux coûts, volontairement simples, **fixés par hypothèse** (à remplacer par ceux de la boutique) :
 
-- une commande de capacité **inutilisée** coûte 4 € (des heures payées pour rien) ;
-- une commande **sans capacité** coûte 12 € (traitement en urgence, remboursement de frais, client mécontent).
+- une commande de capacité **inutilisée** coûte 4 \$ (des heures payées pour rien) ;
+- une commande **sans capacité** coûte 12 \$ (traitement en urgence, remboursement de frais, client mécontent).
 
 Le coût d'un mois est alors la somme des deux, et celui d'une année est la somme des douze mois. Calculons, pour **chaque mois de 2025**, ce qu'aurait coûté la capacité fixée d'après quatre prévisions faites **un mois à l'avance** (leur construction est l'objet de la section 3.2).
 
 
 ```python
-def cout(capacite, reel, inactif=4, manque=12):          # euros par commande inutilisée / manquante
+def cout(capacite, reel, inactif=4, manque=12):          # dollars par commande inutilisée / manquante
     return inactif * np.maximum(capacite - reel, 0) + manque * np.maximum(reel - capacite, 0)
 
 for nom in ["naïf (mois précédent)", "saisonnier × croissance", "régression de Poisson"]:
-    print(f"{nom:26s} {cout(r[nom], r['reel']).sum():8,.0f} €")
-print(f"{'régression + 3 % de marge':26s} {cout(r['régression de Poisson'] * 1.03, r['reel']).sum():8,.0f} €")
+    print(f"{nom:26s} {cout(r[nom], r['reel']).sum():8,.0f} $")
+print(f"{'régression + 3 % de marge':26s} {cout(r['régression de Poisson'] * 1.03, r['reel']).sum():8,.0f} $")
 ```
 <!--sortie-->
 ```text
-naïf (mois précédent)        20,872 €
-saisonnier × croissance       5,732 €
-régression de Poisson         4,004 €
-régression + 3 % de marge     1,650 €
+naïf (mois précédent)        20,872 $
+saisonnier × croissance       5,732 $
+régression de Poisson         4,004 $
+régression + 3 % de marge     1,650 $
 ```
 
 
 Trois enseignements se lisent dans ces quatre lignes.
 
-1. **La qualité de la prévision se paie ou s'économise en euros**, pas en « points de pourcentage » : prévoir comme « le mois d'avant » coûte plus de 20 000 € sur l'année, la régression à peine plus de 4 000 €. La différence, un peu plus de 16 000 €, est la **valeur de la meilleure prévision** pour cette décision-là.
-2. **Les erreurs n'ont pas le même prix.** Parce qu'un manque coûte trois fois plus cher qu'un surplus, la bonne capacité n'est pas la prévision elle-même mais **un peu plus** : avec 3 % de marge, le coût tombe à environ 1 650 €. Le bon niveau de marge est le **quantile** de l'erreur de prévision égal au rapport 12 / (12 + 4) = 75 % ; les erreurs relatives passées donnent 3,2 % pour ce quantile. **Une prévision sert à décider avec sa fourchette**, pas seule.
-3. **Si la décision ne change pas, la prévision ne vaut rien.** Si la boutique ne peut pas ajuster ses équipes d'un mois à l'autre, le meilleur modèle du monde ne lui rapporte pas un euro. Avant de modéliser, demandez toujours : *qui fera quoi différemment selon le chiffre ?*
+1. **La qualité de la prévision se paie ou s'économise en dollars**, pas en « points de pourcentage » : prévoir comme « le mois d'avant » coûte plus de 20 000 \$ sur l'année, la régression à peine plus de 4 000 \$. La différence, près de 17 000 \$, est la **valeur de la meilleure prévision** pour cette décision-là.
+2. **Les erreurs n'ont pas le même prix.** Parce qu'un manque coûte trois fois plus cher qu'un surplus, la bonne capacité n'est pas la prévision elle-même mais **un peu plus** : avec 3 % de marge, le coût tombe à environ 1 650 \$. Le bon niveau de marge est le **quantile** de l'erreur de prévision égal au rapport 12 / (12 + 4) = 75 % ; les erreurs relatives passées donnent 3,2 % pour ce quantile. (Cette marge est lue sur les douze mois mêmes qui servent à la tester : l'économie est donc un peu flattée ; en réalité, on la fixe d'après des erreurs antérieures.) **Une prévision sert à décider avec sa fourchette**, pas seule.
+3. **Si la décision ne change pas, la prévision ne vaut rien.** Si la boutique ne peut pas ajuster ses équipes d'un mois à l'autre, le meilleur modèle du monde ne lui rapporte pas un dollar. Avant de modéliser, demandez toujours : *qui fera quoi différemment selon le chiffre ?*
 
 > 🧭 **En pratique.** Notez la décision et ses deux coûts **avant** de choisir le modèle. Cela fixe l'horizon utile (combien de temps à l'avance faut-il savoir ?), la précision utile (une erreur de 5 % change-t-elle quelque chose ?) et la métrique qui comptera (l'erreur absolue moyenne, ou une erreur qui pénalise plus les manques).
 
@@ -164,7 +164,7 @@ L'erreur moyenne vaut environ 213 commandes pour la référence « mois précéd
 
 On résume la comparaison par un **gain relatif** : 1 − (erreur du modèle ÷ erreur de la référence). Ici la référence saisonnière gagne 48 % sur la référence simple. Un modèle plus élaboré se justifie s'il gagne **nettement** sur la référence saisonnière (la section 3.2 montrera qu'une régression qui connaît le calendrier promotionnel réduit encore l'erreur de plus de moitié par rapport à la référence saisonnière). Si le gain est de 2 %, le modèle ne vaut pas sa complexité, sa maintenance ni son risque.
 
-> ✅ **À retenir.** Une prévision se juge **contre une référence** et **en euros** : le gain relatif sur la référence saisonnière dit si le modèle est utile, et le coût des erreurs dit combien il vaut.
+> ✅ **À retenir.** Une prévision se juge **contre une référence** et **en dollars** : le gain relatif sur la référence saisonnière dit si le modèle est utile, et le coût des erreurs dit combien il vaut.
 
 ### 3.1.6 Cinq questions avant de modéliser
 
@@ -178,7 +178,7 @@ Avant d'ouvrir un notebook, on écrit les réponses à cinq questions. Elles tie
 
 > 🧭 **Une remarque sur les personnes.** Dès qu'un modèle classe des **personnes** (des clients, demain des candidats ou des collaborateurs), les cinq questions s'enrichissent d'une sixième : *a-t-on le droit, et est-il juste de décider ainsi ?* La section 3.3.5 y revient. Pour l'instant, retenez que « prédire qui partira » n'autorise pas à surveiller des individus, ni à utiliser des données pour lesquelles ils n'ont pas donné leur accord (volume III, chapitre 12).
 
-> ✅ **À retenir de la section 3.1.** Il y a quatre sortes de questions : le prédictif en est la troisième. **Prédire**, **expliquer** et **décider** sont trois usages distincts, jugés différemment. La valeur d'une prévision se mesure **en euros** par la décision qu'elle change, et se décide avec sa **fourchette**. Un modèle n'utilise que ce qu'on connaît **à la date où l'on prévoit**, et se juge contre une **référence naïve saisonnière**.
+> ✅ **À retenir de la section 3.1.** Il y a quatre sortes de questions : le prédictif en est la troisième. **Prédire**, **expliquer** et **décider** sont trois usages distincts, jugés différemment. La valeur d'une prévision se mesure **en dollars** par la décision qu'elle change, et se décide avec sa **fourchette**. Un modèle n'utilise que ce qu'on connaît **à la date où l'on prévoit**, et se juge contre une **référence naïve saisonnière**.
 
 > 📒 **Pour s'entraîner.** Cahier, chapitre 3 : application 3.1, exercices 3.1 à 3.3.
 
@@ -242,7 +242,7 @@ Les quatre méthodes précédentes ne connaissent qu'un **chiffre par mois**. Or
 
 Le nombre de commandes d'un jour est un **comptage** : un entier, positif, dont les effets sont **multiplicatifs** (les soldes ajoutent un pourcentage, pas un nombre fixe ; volume III, section 3.1.5). La régression de **Poisson** avec lien logarithmique est faite pour cela :
 
-$$\log E[\text{commandes du jour}] = \text{effet du mois} + \text{effet du jour de la semaine} + b \times \text{promotion} + c \times \text{tendance}.$$
+$$\log E[\text{commandes du jour}] = \text{effet du mois} + \text{effet du jour de semaine} + b \times \text{promotion} + c \times \text{tendance}.$$
 
 Le coefficient $b$ se lit comme un pourcentage (section 3.1.2) ; la prévision d'un mois est la **somme** des espérances des jours qui le composent. Ne figurent que des variables **connues à l'avance** : le mois, le jour de la semaine, le calendrier des soldes (décidé chaque année pour les mêmes dates) et la tendance. Ni la pluie ni la publicité n'y figurent : la première n'est pas connue à l'avance, la seconde dépend d'un budget qui n'est pas fixé pour janvier.
 
@@ -315,7 +315,7 @@ Plusieurs choses se lisent dans ces tableaux.
 
 - **Chaque raffinement apporte quelque chose, de moins en moins.** Passer du naïf (MAE 211) au saisonnier (81) divise l'erreur par plus de deux ; ajouter la croissance (47) la réduit encore d'environ 40 % ; la régression de Poisson (35) gagne encore un quart. La régression a une erreur moyenne de 3,4 %, contre 19,9 % pour le naïf et 7,3 % pour le saisonnier.
 - **L'horizon pénalise les méthodes qui prolongent la dernière valeur et épargne celles qui connaissent le calendrier.** À trois mois, le naïf passe à 27 % d'erreur et Holt-Winters de 4,1 % à 5,3 % ; la régression reste à 3,4 %, car son information (le calendrier) ne vieillit pas.
-- **Le biais est négatif partout** (de −14 à −76 commandes par mois) : toutes les méthodes sous-estiment, parce que la boutique **croît** et qu'une méthode qui regarde en arrière le fait un peu trop peu. Celui de la régression est faible (−14 commandes par mois, un peu plus de 1 %).
+- **Le biais est négatif partout** (de −14 à −76 commandes par mois à un mois d'horizon) : toutes les méthodes sous-estiment, parce que la boutique **croît** et qu'une méthode qui regarde en arrière le fait un peu trop peu. Celui de la régression est faible (−14 commandes par mois, un peu plus de 1 %).
 
 Mais prudence : douze origines, c'est peu. Comptons les mois où la régression l'emporte sur Holt-Winters :
 
@@ -379,23 +379,26 @@ cmd = d["cmd"]
 coupure = pd.Timestamp("2025-06-30")
 inst_te = O.instantane(d, "2025-06-30")                       # un « instantané » de chaque client à cette date
 non = inst_te.loc[inst_te["y"] == 0, "id_client"]              # n'ont pas commandé dans les 90 jours
-plus_tard = cmd[(cmd["date_commande"] > coupure + pd.Timedelta(days=90)) & (cmd["date_commande"] <= coupure + pd.Timedelta(days=270))]["id_client"].unique()
-print(len(non), "clients sans commande à 90 jours ; parmi eux,", round(np.isin(non, plus_tard).mean() * 100), "% commandent entre 91 et 270 jours")
+plus_tard = cmd[cmd["date_commande"] > coupure + pd.Timedelta(days=90)]["id_client"].unique()     # les données s'arrêtent au 31/12/2025
+jours = (cmd["date_commande"].max() - coupure).days
+print(len(non), "clients sans commande à 90 jours ;")
+print(round(np.isin(non, plus_tard).mean() * 100), "% d'entre eux commandent entre le 91e et le", f"{jours}e jour (31 décembre)")
 ```
 <!--sortie-->
 ```text
-2758 clients sans commande à 90 jours ; parmi eux, 40 % commandent entre 91 et 270 jours
+2758 clients sans commande à 90 jours ;
+40 % d'entre eux commandent entre le 91e et le 184e jour (31 décembre)
 ```
 
 
-**Quatre clients sur dix** qui n'ont pas commandé dans les 90 jours reviennent dans les six mois suivants. « Pas de commande dans les 90 jours » n'est donc pas « client perdu » : c'est un client **en retrait**, que le modèle va classer par probabilité de retour. Le message à la gérante doit dire exactement cela, sans quoi elle écrira à des clients que la saison ramènerait de toute façon, ou abandonnera des clients qui reviendront.
+**Quatre clients sur dix** qui n'ont pas commandé dans les 90 jours reviennent dans les trois mois suivants, avant la fin de nos données. « Pas de commande dans les 90 jours » n'est donc pas « client perdu » : c'est un client **en retrait**, que le modèle va classer par probabilité de retour. Le message à la gérante doit dire exactement cela, sans quoi elle écrira à des clients que la saison ramènerait de toute façon, ou abandonnera des clients qui reviendront.
 
-Il faut aussi choisir **quand** se placer. Un modèle se construit sur une **date de coupure** passée : on calcule les variables avec ce que l'on savait à cette date, et la cible avec ce qui s'est passé ensuite. Pour juger honnêtement, on utilise **deux coupures** : une pour **entraîner** (30 juin 2024), une plus récente pour **tester** (30 juin 2025). Les deux tombent à la même saison, ce qui évite de confondre « le modèle se trompe » avec « l'été n'est pas l'hiver ».
+Il faut aussi choisir **quand** se placer. Un modèle se construit sur une **date de coupure** passée : on calcule les variables (les entrées du modèle) avec ce que l'on savait à cette date, et la cible avec ce qui s'est passé ensuite. Pour juger honnêtement, on utilise **deux coupures** : une pour **entraîner** (30 juin 2024), une plus récente pour **tester** (30 juin 2025). Les deux tombent à la même saison, ce qui évite de confondre « le modèle se trompe » avec « l'été n'est pas l'hiver ».
 
 ![Le calendrier de coupure. Chaque instantané regarde 12 mois en arrière pour les variables et 90 jours en avant pour la cible. À la coupure du test, les 90 jours de l'entraînement sont passés : leurs étiquettes sont connues et utilisables.](figures/ch03-calendrier-coupure.png)
 
 
-L'instantané d'entraînement compte 3 605 clients dont 40,8 % rachètent dans les 90 jours ; celui du test en compte 4 409, dont 37,4 %. Les deux fenêtres de variables se recouvrent presque entièrement et la fenêtre de cible de l'entraînement tombe **dans** la fenêtre de variables du test : ce n'est pas une fuite, car à la date du test, ces 90 jours sont connus.
+L'instantané d'entraînement compte 3 605 clients dont 40,8 % rachètent dans les 90 jours ; celui du test en compte 4 409, dont 37,4 %. Les deux fenêtres de douze mois se suivent sans se recouvrir (quelques variables, comme le panier moyen, regardent tout l'historique du client), et la fenêtre de cible de l'entraînement tombe **dans** la fenêtre de variables du test : ce n'est pas une fuite, car à la date du test, ces 90 jours sont connus.
 
 ### 3.2.7 Construire les variables : uniquement le passé
 
@@ -439,7 +442,7 @@ Le client 351 a cinq commandes dans la base : **quatre avant la coupure** du 30 
 | `fidelite` | possède la carte de fidélité (0 ou 1) | l'engagement déclaré |
 | `rythme` | commandes par mois depuis la première commande | le rythme moyen, indépendant de l'âge du compte |
 
-Le **logarithme** des comptages et des montants (volume III, section 3.1.5) évite que quelques gros clients (jusqu'à 88 commandes) tirent la régression. Notez surtout ce qui **n'y figure pas** : le nombre total de commandes depuis l'inscription et l'ancienneté du compte. Ce choix a une raison.
+Le **logarithme** des comptages et des montants (volume III, section 3.1.5) évite que quelques gros clients (jusqu'à 74 commandes) tirent la régression. Dans le code, les variables en logarithme portent le préfixe `l_`. Notez surtout ce qui **n'y figure pas** : le nombre total de commandes depuis l'inscription et l'ancienneté du compte. Ce choix a une raison.
 
 > ⚠️ **Piège : la variable qui vieillit.** Le nombre total de commandes et l'ancienneté **ne font que croître** avec la date de coupure : un client aura toujours plus de commandes en 2025 qu'en 2024. Le modèle les apprend en 2024 avec une échelle (4,6 commandes en moyenne), puis les retrouve décalées en 2025 (6,6). Voyons ce que cela donne.
 
@@ -456,7 +459,9 @@ avec les 2 qui vieillissent  AUC 0.737 | prévu moyen 0.455 | observé 0.374 | B
 ```
 
 
-Avec les deux variables supplémentaires, l'AUC **monte** (0,737 contre 0,724), mais le modèle annonce 45,5 % de rachats pour 37,4 % observés ; avec les variables stables, il annonce 39,4 %. Le **score de Brier** (l'écart quadratique moyen entre la probabilité annoncée et ce qui est arrivé) donne raison au modèle **le plus sobre** (0,1986 contre 0,2023). C'est la première leçon pratique du chapitre : **un meilleur classement n'est pas de meilleures probabilités**, et une variable qui dérive avec le temps fait glisser le modèle sans bruit. On garde donc les dix variables stables.
+Avec les deux variables supplémentaires, l'AUC (la qualité du classement, définie à la section 3.2.10) **monte** (0,737 contre 0,724), mais le modèle annonce 45,5 % de rachats pour 37,4 % observés ; avec les variables stables, il annonce 39,4 %. Le **score de Brier** (l'écart quadratique moyen entre la probabilité annoncée et ce qui est arrivé : plus il est bas, mieux c'est) donne raison au modèle **le plus sobre** (0,1986 contre 0,2023). C'est la première leçon pratique du cas : **un meilleur classement n'est pas de meilleures probabilités**, et une variable qui dérive avec le temps fait glisser le modèle sans bruit. On garde donc les dix variables stables.
+
+Une réserve honnête : nous venons de choisir en regardant la coupure de test. Sur une autre paire de coupures (entraînement fin 2023, test fin 2024), le glissement se retrouve (42,0 % annoncés avec les deux variables qui vieillissent et 36,2 % sans elles, pour 37,9 % observés), mais les scores de Brier sont presque égaux (0,199 et 0,201). L'argument en faveur du modèle sobre est la **stabilité de ses probabilités**, pas une victoire nette sur toutes les mesures.
 
 ### 3.2.8 Séparer dans le temps
 
@@ -499,7 +504,7 @@ AUC sur la coupure de test | logistique : 0.724 | arbre : 0.71
 
 ![L'arbre de profondeur 3, appris sur la coupure de 2024. Chaque cadre bleu pose une question ; les feuilles donnent la part des clients concernés et leur taux de rachat. Les clients qui commandent au moins six fois dans l'année et plus de 0,9 fois par mois d'ancienneté rachètent neuf fois sur dix.](figures/ch03-arbre.png)
 
-L'arbre se lit comme une **règle de gestion** : un client qui a commandé six fois ou plus dans l'année et dont le rythme dépasse 0,9 commande par mois d'ancienneté (4 % des clients) rachète dans 90 % des cas ; un client à une commande ou moins sur douze mois, peu varié (30 % des clients), dans 21 % des cas seulement. Presque tout se joue sur **le nombre de commandes de l'année** : c'est le critère de la racine et de trois autres questions sur les sept de l'arbre.
+L'arbre se lit comme une **règle de gestion** : un client qui a commandé six fois ou plus dans l'année et dont le rythme dépasse 0,9 commande par mois d'ancienneté (4 % des clients) rachète dans 90 % des cas ; un client à une commande ou moins sur douze mois, avec des achats dans trois catégories au plus (30 % des clients), dans 21 % des cas seulement. Presque tout se joue sur **le nombre de commandes de l'année** : c'est le critère de la racine et de trois autres questions sur les sept de l'arbre.
 
 La régression, elle, donne l'AUC la plus élevée (0,724 contre 0,710 pour l'arbre). Ses coefficients, sur variables standardisées (un coefficient est l'effet sur le **logarithme de la cote** de rachat d'un écart-type de la variable), sont les suivants.
 
@@ -560,7 +565,7 @@ Brier : 0.1986 | Brier de la règle « tous 40,8 % » : 0.2354
 
 ![À gauche, la calibration : pour chaque décile de score, la probabilité annoncée et la part observée de rachats, proches de la diagonale. À droite, la courbe de gain : en contactant 20 % des clients, le modèle touche 37 % de ceux qui rachètent, contre 27 % pour le tri par récence.](figures/ch03-calibration-gain.png)
 
-En **contactant 20 % des clients**, on touche **37 % de ceux qui rachètent**, soit presque deux fois mieux que le hasard (lift de 1,86) ; en en contactant la moitié, on en touche 71 %. Le tri par récence seule, plus bas sur le graphique, est nettement moins bon. Le modèle est bien **calibré** : les points suivent la diagonale (légère surestimation dans les déciles du milieu). Le score de Brier, qui mêle classement et calibration, vaut 0,1986 contre 0,2354 pour la règle « tout le monde a 40,8 % de chances de racheter » : le modèle réduit l'erreur quadratique de 16 %.
+En **contactant 20 % des clients**, on touche **37 % de ceux qui rachètent**, soit presque deux fois mieux que le hasard (lift de 1,86) ; en en contactant la moitié, on en touche 71 %. Le tri par récence seule, plus bas sur le graphique, est nettement moins bon. Le modèle est bien **calibré** : les points suivent la diagonale (avec une légère surestimation dans la plupart des déciles). Le score de Brier, qui mêle classement et calibration, vaut 0,1986 contre 0,2354 pour la règle « tout le monde a 40,8 % de chances de racheter » : le modèle réduit l'erreur quadratique de 16 %.
 
 > ✅ **À retenir.** Un modèle de probabilité se juge sous trois angles : l'**AUC** (classe-t-il ?), la **calibration** (dit-il vrai ?), le **gain** (combien rapporte-t-il, à quel effort ?). Le troisième est celui de la gérante ; le deuxième est celui que l'on oublie ; le premier est celui qu'on cite.
 
@@ -599,8 +604,8 @@ Les fuites ont des visages variés : un total calculé sur toute la base, un sta
 
 La gérante ne veut pas une probabilité, elle veut savoir **à qui écrire**. Passer du score à l'action demande trois ingrédients que le modèle ne fournit pas : un **coût** (combien coûte un contact), une **valeur** (que rapporte un rachat) et surtout **l'effet du contact**. Posons-les comme **hypothèses** (à remplacer par les vraies) :
 
-- un contact coûte 1,50 € (envoi et gestion) ;
-- une commande rapporte en moyenne 30,82 € de marge brute hors taxe (valeur calculée sur les données) ;
+- un contact coûte 1,50 \$ (envoi et gestion) ;
+- une commande rapporte en moyenne 30,82 \$ de marge brute hors taxe (valeur calculée sur les données) ;
 - l'effet du message est de **faire monter la probabilité de rachat de 10 %** de sa valeur (de 40 % à 44 %, par exemple).
 
 Avec ces hypothèses, le gain attendu d'un contact est $0{,}10 \times p \times 30{,}82 - 1{,}50$ : il est positif quand $p > 1{,}50 / (0{,}10 \times 30{,}82) = 0{,}49$. On ne contacte donc que les clients dont la probabilité dépasse 49 %.
@@ -610,21 +615,21 @@ marge, cout_contact, effet = cmd["marge"].mean(), 1.5, 0.10
 gain_esp = effet * p_log * marge - cout_contact                 # gain attendu par client contacté
 oui = gain_esp > 0
 consent = inst_te["consentement"].values == 1
-print(f"seuil de probabilité : {cout_contact / (effet * marge):.2f} | clients contactés : {oui.sum()} ({oui.mean() * 100:.0f} %) | marge attendue : {gain_esp[oui].sum():.0f} €")
-print(f"en respectant le consentement ({consent.mean() * 100:.0f} % des clients) : {(oui & consent).sum()} contacts, {gain_esp[oui & consent].sum():.0f} €")
+print(f"seuil de probabilité : {cout_contact / (effet * marge):.2f} | clients contactés : {oui.sum()} ({oui.mean() * 100:.0f} %) | marge attendue : {gain_esp[oui].sum():.0f} $")
+print(f"en respectant le consentement ({consent.mean() * 100:.0f} % des clients) : {(oui & consent).sum()} contacts, {gain_esp[oui & consent].sum():.0f} $")
 ```
 <!--sortie-->
 ```text
-seuil de probabilité : 0.49 | clients contactés : 1322 (30 %) | marge attendue : 592 €
-en respectant le consentement (61 % des clients) : 806 contacts, 355 €
+seuil de probabilité : 0.49 | clients contactés : 1322 (30 %) | marge attendue : 592 $
+en respectant le consentement (61 % des clients) : 806 contacts, 355 $
 ```
 
 
 ![Marge cumulée attendue selon la part de clients contactés, dans l'ordre des scores. Si l'effet du message est de +10 % de la probabilité, le maximum est atteint à 30 % de clients contactés ; si l'effet est un gain fixe de 3 points pour tout le monde, chaque contact perd de l'argent.](figures/ch03-seuil-cout.png)
 
-Les chiffres sont instructifs : **1 322 clients** (30 %) sont à contacter, pour une marge attendue de **592 €**, et seulement **355 €** si l'on **respecte le consentement** des clients (61 % l'ont donné : on n'écrit pas aux autres, quel que soit leur score). C'est modeste, et cela doit l'être : une campagne de 1,50 € par client ne fait pas fortune.
+Les chiffres sont instructifs : **1 322 clients** (30 %) sont à contacter, pour une marge attendue de **592 \$**, et seulement **355 \$** si l'on **respecte le consentement** des clients (61 % l'ont donné : on n'écrit pas aux autres, quel que soit leur score). C'est modeste, et cela doit l'être : une campagne de 1,50 \$ par client ne fait pas fortune.
 
-Surtout, le résultat dépend **entièrement** de l'hypothèse sur l'effet. Si l'effet n'était pas proportionnel à la probabilité mais **le même pour tous**, par exemple +3 points de probabilité, le gain d'un contact serait $0{,}03 \times 30{,}82 - 1{,}50 = -0{,}58$ € : on perdrait de l'argent avec tous les clients, quel que soit leur score. Le modèle est le même, la décision est opposée.
+Surtout, le résultat dépend **entièrement** de l'hypothèse sur l'effet. Si l'effet n'était pas proportionnel à la probabilité mais **le même pour tous**, par exemple +3 points de probabilité, le gain d'un contact serait $0{,}03 \times 30{,}82 - 1{,}50 = -0{,}58$ \$ : on perdrait de l'argent avec tous les clients, quel que soit leur score. Le modèle est le même, la décision est opposée.
 
 > 💡 **Intuition.** Le score dit **qui rachètera** ; il ne dit pas **qui rachètera grâce au message**. Les clients les plus susceptibles de racheter (probabilité de 80 %) rachèteront sans qu'on leur écrive ; ceux dont la probabilité est de 5 % ne changeront pas d'avis. Seul un **essai** (volume III, section 2.2) répond à la question de l'effet : on envoie le message à une moitié tirée au hasard, pas à l'autre, et l'on compare. Le modèle sert alors à **choisir qui inclure** dans l'essai ; l'essai dit si la campagne vaut la peine.
 
@@ -634,9 +639,9 @@ C'est la limite de l'analytique prédictive : elle s'arrête au seuil de l'actio
 
 Les coefficients de la régression donnent envie de raconter une histoire. La gérante demandera : « Qu'est-ce qui fait qu'un client revient ? ». Voici ce que l'on peut dire, et ce que l'on ne peut pas.
 
-- **Ce qu'on peut dire** : les clients qui ont commandé souvent dans l'année écoulée (+0,78 sur l'échelle de la cote, par écart-type du logarithme du nombre de commandes) sont nettement plus susceptibles de racheter dans les 90 jours ; ceux qui ont commandé récemment aussi, mais bien moins. C'est une **association** observée sur 3 605 clients, qui s'est reproduite un an plus tard.
+- **Ce qu'on peut dire** : les clients qui ont commandé souvent dans l'année écoulée (+0,78 sur l'échelle du logarithme de la cote, par écart-type du logarithme du nombre de commandes) sont nettement plus susceptibles de racheter dans les 90 jours. C'est une **association** observée sur 3 605 clients, et le modèle qui s'appuie sur elle classait encore bien les clients un an plus tard.
 - **Ce qu'on ne peut pas dire** : que **faire commander plus souvent** un client le fera revenir. Le modèle n'a pas été conçu pour estimer cela ; le nombre de commandes reflète surtout **qui est le client** (un acheteur régulier), pas **ce qu'on lui a fait**.
-- **Ce qu'il faut regarder de près** : le coefficient **négatif** de `montant_12m` (−0,23). Il semble dire que dépenser plus fait racheter moins. En réalité, `nb_12m` et `montant_12m` sont fortement liés (volume III, section 3.1.7 : colinéarité) : une fois le nombre de commandes connu, un montant plus élevé signifie surtout **moins de commandes pour un même montant**, c'est-à-dire des paniers plus gros et plus espacés. On ne lit pas un coefficient seul ; on lit **le modèle**.
+- **Ce qu'il faut regarder de près** : deux coefficients au signe surprenant. Celui de `l_montant_12m` est **négatif** (−0,23), comme si dépenser plus faisait racheter moins. En réalité, `l_nb_12m` et `l_montant_12m` sont fortement liés (volume III, section 3.1.7 : colinéarité) : une fois le nombre de commandes connu, un montant plus élevé signifie surtout **des paniers plus gros**, pas un client plus actif. Celui de `l_recence` est **positif** (+0,19), comme si attendre plus longtemps faisait racheter plus ; seule, la récence a bien le signe attendu (−0,40) : les clients récents reviennent davantage. Dans le modèle complet, les comptages sur 3 et 12 mois portent déjà cette information. On ne lit pas un coefficient seul ; on lit **le modèle**.
 
 Pour rendre compte à la gérante, l'honnêteté tient en trois phrases : « Le modèle classe les clients par probabilité de rachat à 90 jours, avec une qualité modérée (AUC de 0,72, soit sept points de mieux qu'un tri par récence). Les clients qui ont commandé souvent dans l'année sont les plus susceptibles de revenir. Le modèle ne dit pas ce qui les fait revenir, ni si un message changera quelque chose : pour cela, il faut un essai. »
 
@@ -714,15 +719,15 @@ Quand on passe la main, on remet un **dossier**, pas un notebook. Il permet à q
 | Rubrique | Contenu pour le cas « rachat à 90 jours » |
 |---|---|
 | **Question et décision** | Quels clients contacter par courrier ? Décision prise une fois par trimestre, par la gérante. |
-| **Population** | Clients ayant au moins une commande avant la date de coupure (3 605 au 30/06/2024 ; 4 409 au 30/06/2025). |
-| **Cible et fenêtre** | `y` = au moins une commande dans les 90 jours suivant la coupure. Taux : 40,8 % en 2024, 37,4 % en 2025. « Pas de rachat » n'est pas « client perdu » (40 % reviennent entre 91 et 270 jours). |
-| **Coupure et séparation** | Entraînement 30/06/2024, test 30/06/2025, même saison. Aucune ligne de test n'a servi à choisir quoi que ce soit. |
+| **Population** | Clients ayant au moins une commande jusqu'à la date de coupure (3 605 au 30/06/2024 ; 4 409 au 30/06/2025). |
+| **Cible et fenêtre** | `y` = au moins une commande dans les 90 jours suivant la coupure. Taux : 40,8 % en 2024, 37,4 % en 2025. « Pas de rachat » n'est pas « client perdu » (40 % reviennent entre le 91e et le 184e jour). |
+| **Coupure et séparation** | Entraînement 30/06/2024, test 30/06/2025, même saison. Ce test a déjà été regardé (choix des dix variables, comparaison des modèles) : le verdict final doit venir d'une autre coupure. |
 | **Variables** | Dix variables stables (récence, commandes sur 12 et 3 mois, montant sur 12 mois, panier, part du Site, catégories, taux de retour, fidélité, rythme). **Exclues volontairement** : nombre total de commandes et ancienneté (elles vieillissent), tout ce qui est lu après la coupure (fuite). |
 | **Références et métriques** | Référence : tri par récence (AUC 0,655). Modèle : AUC 0,724 ; Brier 0,1986 ; 37 % des acheteurs touchés en contactant 20 % des clients. |
 | **Ce qui a été essayé** | Arbre de profondeur 3 (0,710), boosting (0,716) : pas mieux que la régression sur ces données. |
 | **Contraintes** | Respect du consentement (61 % des clients) ; scores recalculés chaque trimestre ; explicable à la gérante. |
 | **Critères de réussite** | AUC ≥ 0,76 sur la coupure du 30/09/2025, écart moyen entre probabilité prévue et rachats observés inférieur à 2 points, et marge nette positive dans un essai aléatoire de la campagne. |
-| **Risques et limites** | Effet du message **non mesuré** ; saison (la probabilité moyenne passe de 37 % à 49 % d'une coupure à l'autre) ; informations nouvelles possibles (avis clients, navigation du site) non exploitées. |
+| **Risques et limites** | Effet du message **non mesuré** ; saison (la part de rachats passe de 37 % à 49 % d'une coupure à l'autre) ; informations nouvelles possibles (avis clients, navigation du site) non exploitées. |
 
 Ce dossier contient ce que l'équipe suivante cherchera en premier : la **cible**, la **coupure**, ce qui a **déjà échoué**, et le **critère** qui dira si l'on a gagné. Les critères de réussite sont fixés **avant** le travail : sinon, on les ajuste au résultat.
 
@@ -733,7 +738,7 @@ Ce dossier contient ce que l'équipe suivante cherchera en premier : la **cible*
 Un modèle n'est pas une réponse, c'est un **appareil de mesure**, et un appareil se surveille. Le monde change (saison, offres, clientèle) ; le modèle, lui, reste figé sur le passé de son entraînement. Mesurons ce qui arrive au modèle de la section 3.2, entraîné sur la coupure de juin 2024, quand on l'utilise aux coupures suivantes. On le compare à une version qui connaît le **trimestre de la coupure** (une variable connue à l'avance, entraînée sur les quatre premières coupures trimestrielles).
 
 ```python
-S = O.panel(d)                                              # un instantané par trimestre, de fin 2023 à fin 2025
+S = O.panel(d)                                              # un instantané par trimestre, de fin 2023 à septembre 2025
 fige = O.modele_log().fit(inst_tr[O.VARS], inst_tr["y"])                                      # entraîné une fois, en juin 2024
 tr4 = pd.concat([S[c] for c in O.COUPURES[:4]])                                               # coupures jusqu'à fin septembre 2024
 saison = O.modele_log().fit(O.avec_saison(tr4), tr4["y"].values)                               # idem, avec le trimestre de la coupure
@@ -752,7 +757,7 @@ for c in ["2024-12-31", "2025-03-31", "2025-06-30", "2025-09-30"]:
 
 ![Part de clients qui rachètent à chaque coupure (observée), probabilité moyenne annoncée par le modèle figé, et par le modèle qui connaît le trimestre. L'AUC du modèle figé, indiquée en bas, reste stable.](figures/ch03-derive.png)
 
-Le modèle figé annonce environ 39 % de rachats **à toutes les dates**, alors que la réalité oscille entre 37 % et 49 % : il manque la hausse de fin d'année (octobre à décembre), de près de **dix points**. Pourtant son **AUC reste stable** (0,72 à 0,75) : il classe toujours aussi bien les clients, mais **il ne dit plus la bonne probabilité**. Pour une campagne de ciblage (qui n'utilise que l'ordre), ce n'est pas grave ; pour un calcul de coût (qui utilise la probabilité, comme à la section 3.2.12), c'est une erreur directe. Le modèle qui connaît le trimestre de la coupure suit la réalité (50,4 % annoncés pour 48,6 % observés en octobre).
+Le modèle figé annonce 39 % ou 40 % de rachats **à toutes les dates**, alors que la réalité oscille entre 37 % et 49 % : il manque la hausse de fin d'année (octobre à décembre), de près de **dix points**. Pourtant son **AUC reste stable** (0,72 à 0,75) : il classe toujours aussi bien les clients, mais **il ne dit plus la bonne probabilité**. Pour une campagne de ciblage (qui n'utilise que l'ordre), ce n'est pas grave ; pour un calcul de coût (qui utilise la probabilité, comme à la section 3.2.12), c'est une erreur directe. Le modèle qui connaît le trimestre de la coupure suit la réalité (50,4 % annoncés pour 48,6 % observés d'octobre à décembre).
 
 Deux remèdes existent, qui se combinent. **Ajouter la variable manquante** (la saison, ici) quand elle est connue à l'avance. **Recalibrer** : ajuster le niveau moyen des probabilités sur la dernière période dont les résultats sont connus. Mais attention, **les résultats d'un modèle de rachat à 90 jours ne sont connus que 90 jours plus tard** : on ne peut juger le modèle qu'avec un trimestre de retard. D'où un plan de surveillance à deux vitesses.
 
@@ -792,7 +797,7 @@ moins de 35 ans     1190    0.366    0.396      0.308
 ```
 
 
-Dans les trois tranches, le modèle annonce de 39 % à 40 % de rachats pour 36 % à 38 % observés : une légère surestimation, **la même partout** ; et la part de clients contactés va de 30 % à 31 %. On n'observe pas de décalage qui obligerait à revoir le modèle. Ce contrôle n'est **pas une preuve d'équité** : il ne regarde qu'une variable, sur un seul critère, et des données simulées. Mais il montre la bonne habitude : **regarder les groupes avant de lancer**, pas après la première plainte. (Le sujet est traité plus à fond dans la série 1 ; le chapitre 12 du volume III, sur les ressources humaines, en donne un cas où il devient délicat.)
+Dans les trois tranches, le modèle annonce de 39 % à 40 % de rachats pour 36 % à 38 % observés : une légère surestimation, **la même partout** ; et la part de clients contactés va de 30 % à 31 %. On n'observe pas de décalage qui obligerait à revoir le modèle. Ce contrôle n'est **pas une preuve d'équité** : il ne regarde qu'une variable, à travers quelques moyennes, sur des données simulées. Mais il montre la bonne habitude : **regarder les groupes avant de lancer**, pas après la première plainte. (Le sujet est traité plus à fond dans la série 1 ; le chapitre 12 du volume III, sur les ressources humaines, en donne un cas où il devient délicat.)
 
 > ⚠️ **Piège.** Retirer une variable sensible du modèle ne suffit pas à le rendre équitable : d'autres variables (la ville, le canal d'achat) peuvent en porter une trace. C'est pourquoi on **mesure** les résultats par groupe, au lieu de supposer que « sans la variable, il n'y a pas de problème ».
 
@@ -810,6 +815,8 @@ Les outils d'**AutoML** (apprentissage automatique « automatique ») et de ML *
 
 ### 3.4.1 Ce que ces outils automatisent, et ce qu'ils laissent
 
+Le partage du travail entre l'outil et l'analyste se présente ainsi.
+
 | Ils automatisent | Ils laissent à l'analyste |
 |---|---|
 | le traitement basique des variables (valeurs manquantes, codage des catégories) | **la question** et la définition de la **cible** (section 3.2.6) |
@@ -824,7 +831,7 @@ L'outil gagne du **temps de réglage** ; il ne remplace ni la formulation du pro
 
 Le cœur d'un AutoML tient en trois idées : **un espace de recherche** (des modèles et des réglages), **une validation** qui note chaque essai, **un classement**. Écrivons-le pour le cas B, avec les bonnes pratiques de la section 3.2 : la validation doit être **temporelle**.
 
-On dispose de **huit coupures trimestrielles** (fin 2023 à fin 2025). Les six premières servent à apprendre et à choisir ; la septième (30 juin 2025) est **réservée** au test final, que l'on n'ouvrira qu'une fois. Pour noter un essai sans toucher au test, on rejoue le passé : on apprend sur les trois premières coupures et l'on valide sur la quatrième, puis on apprend sur les quatre premières et l'on valide sur la cinquième, et ainsi de suite (trois plis).
+On dispose de **huit coupures trimestrielles** (fin 2023 à septembre 2025). Les six premières servent à apprendre et à choisir ; la septième (30 juin 2025) est **réservée** au test final, que l'on n'ouvrira qu'une fois. (Nous l'avons déjà regardée à la section 3.2 en choisissant les dix variables ; comme les soixante essais partent tous de ces mêmes variables, la comparaison entre eux n'en souffre pas.) Pour noter un essai sans toucher au test, on rejoue le passé : on apprend sur les trois premières coupures et l'on valide sur la quatrième, puis on apprend sur les quatre premières et l'on valide sur la cinquième, et ainsi de suite (trois plis).
 
 ```python
 S = O.panel(d)
@@ -857,7 +864,7 @@ print(res.sort_values("cv", ascending=False).head(5)[["id", "famille", "cv", "cv
  29    forêt 0.7341 0.0063
 ```
 
-On ouvre alors **une fois** le test scellé pour **toutes** les configurations (ce que l'AutoML ne montre pas : il garde tout pour lui). C'est ce qu'il faut regarder pour juger si le classement est fiable.
+On ouvre alors **une fois** le test scellé pour **toutes** les configurations (ce qu'un outil d'AutoML montre rarement). C'est ce qu'il faut regarder pour juger si le classement est fiable.
 
 
 ```python
@@ -882,11 +889,11 @@ logistique  0.7313  0.7279
 
 ### 3.4.3 Le piège du classement
 
-Deux phénomènes se lisent dans ces sorties. Ils sont la raison pour laquelle on ne se fie pas au classement d'un outil.
+Deux phénomènes se lisent dans ces sorties. Ils sont la raison pour laquelle on ne se fie pas aveuglément au classement d'un outil.
 
 **1. Les premiers sont à égalité.** Les huit meilleurs essais ont des scores de validation qui tiennent dans 0,0007 d'AUC, alors que l'écart-type **entre plis** d'un même essai est d'environ 0,006 : les écarts entre eux sont près de **dix fois plus petits** que le bruit. Leur ordre n'est pas une information : le premier de la validation arrive **seizième sur soixante** au test, et le meilleur du test n'était que quatrième à la validation. La validation sait **séparer les bons des mauvais** (l'ordre des soixante essais se ressemble d'une évaluation à l'autre, avec une corrélation des rangs de 0,87), mais pas **les bons entre eux**. Les meilleurs de chaque famille (régression, arbre, boosting, forêt) sont, au test, à 0,005 d'AUC les uns des autres. La **famille** compte peu, le **réglage** compte peu : ce qui comptait, c'étaient les variables (section 3.3.2).
 
-**2. Plus on essaie, plus le gagnant est flatté.** Même sans que rien ne diffère vraiment, le meilleur de cent essais est celui qui a eu **le plus de chance** sur le jeu de validation, et son score y est donc trop beau. Pour mesurer cet effet, créons 200 régressions logistiques qui ne diffèrent que par le sous-ensemble de variables et la régularisation, et suivons, sur 600 tirages aléatoires d'un petit jeu de validation, l'écart entre le **score du gagnant sur la validation** et son score **sur tous les autres clients**.
+**2. Plus on essaie, plus le gagnant est flatté.** Même sans que rien ne diffère vraiment, le meilleur de cent essais est celui qui a eu **le plus de chance** sur le jeu de validation, et son score y est donc trop beau. Pour mesurer cet effet, créons 200 régressions logistiques qui ne diffèrent que par le sous-ensemble de variables et la régularisation, et suivons, sur 200 tirages aléatoires d'un jeu de validation (pour chacune de deux tailles, 500 et 4 000 clients), l'écart entre le **score du gagnant sur la validation** et son score **sur tous les autres clients**.
 
 ```python
 P, y_te = O.variantes_logistiques(S)                      # 200 variantes, scores sur la coupure de test
@@ -911,9 +918,9 @@ Avec une validation de **500 clients**, le gagnant parmi 200 essais est flatté 
 
 - **Mettre un test de côté, et ne l'ouvrir qu'une fois**, comme ici (la septième coupure). Chaque fois qu'on le consulte pour choisir, il devient un deuxième jeu de validation.
 - **Valider sur beaucoup de données**, de préférence plusieurs périodes (ici, trois plis temporels) ; la validation d'un petit échantillon est fragile.
-- **Choisir le modèle le plus simple parmi ceux qui sont à moins d'un écart-type du meilleur** (la « règle de l'écart-type »). Ici, la régression logistique est à moins d'un écart-type du meilleur (0,003 d'AUC d'écart pour un écart-type de 0,008) : on la choisit ; elle perd 0,003 d'AUC au test, mais elle s'explique, se maintient et se surveille.
+- **Choisir le modèle le plus simple parmi ceux qui sont à moins d'un écart-type du meilleur** (la « règle de l'écart-type »). Ici, la régression logistique est à 0,003 d'AUC du meilleur, dont l'écart-type est de 0,0065 : on la choisit. (La version classique, plus stricte, divise cet écart-type par la racine carrée du nombre de plis, soit 0,004 ; la régression y satisfait aussi.) Elle perd 0,003 d'AUC au test, mais elle s'explique, se maintient et se surveille.
 
-> ⚠️ **Piège.** Un classement qui montre « meilleur modèle : 0,7346 » à quatre décimales donne une **illusion de précision**. Sans l'écart-type entre plis ou un intervalle, on ne sait pas si l'écart avec le suivant est de 0,0001 ou de 0,01. Si l'outil ne les montre pas, calculez-les ; s'il ne permet pas de les calculer, méfiez-vous de ses classements.
+> ⚠️ **Piège.** Un classement qui montre « meilleur modèle : 0,7346 » à quatre décimales donne une **illusion de précision**. Sans l'écart-type entre plis ou un intervalle, on ne sait pas si l'avance sur le suivant veut dire quelque chose. Si l'outil ne les montre pas, calculez-les ; s'il ne permet pas de les calculer, méfiez-vous de ses classements.
 
 ### 3.4.4 Évaluer un outil sans code
 
@@ -921,7 +928,7 @@ Un outil sans code est souvent le bon choix : il évite d'écrire du code que pe
 
 1. **Comment sépare-t-il les données ?** Au hasard (risque d'optimisme dès que le temps compte) ou dans le temps ? Peut-on **fixer** la date de coupure ?
 2. **Peut-on exclure des variables** ? Signale-t-il les variables suspectes (une variable qui « prédit » presque parfaitement est une fuite probable) ?
-3. **Quelle métrique optimise-t-il ?** Celle de la décision (gain en euros, rappel à 20 %) ou une métrique générique ?
+3. **Quelle métrique optimise-t-il ?** Celle de la décision (gain en dollars, rappel à 20 %) ou une métrique générique ?
 4. **Les probabilités sont-elles calibrées ?** Sinon, on ne peut pas les utiliser dans un calcul de coût.
 5. **Que montre-t-il de l'incertitude ?** Écart-type entre plis, intervalle, ou rien.
 6. **Peut-on reproduire le résultat** (graine, versions, export du modèle) ? Un résultat qui change à chaque exécution ne se documente pas.
@@ -939,7 +946,7 @@ Le chapitre est parti de deux questions de la gérante (« combien de commandes 
 
 | Section | Ce que vous devez emporter |
 |---|---|
-| **3.1 Ce qu'apporte l'analytique prédictive** | Il y a quatre sortes de questions (décrire, diagnostiquer, **prédire**, prescrire). **Prédire, expliquer, décider** sont trois usages distincts. La **valeur** d'une prévision est la décision qu'elle change, **chiffrée en euros** ; elle se décide avec sa **fourchette**. On n'utilise que ce qui est **connu à la date de la prévision** et l'on bat une **référence naïve saisonnière**. |
+| **3.1 Ce qu'apporte l'analytique prédictive** | Il y a quatre sortes de questions (décrire, diagnostiquer, **prédire**, prescrire). **Prédire, expliquer, décider** sont trois usages distincts. La **valeur** d'une prévision est la décision qu'elle change, **chiffrée en dollars** ; elle se décide avec sa **fourchette**. On n'utilise que ce qui est **connu à la date de la prévision** et l'on bat une **référence naïve saisonnière**. |
 | **3.2 Modèles prédictifs simples** | **Cas A** : références (naïf, saisonnier, saisonnier × croissance, Holt-Winters) puis régression de **Poisson** qui connaît le calendrier ; jugement par **origine glissante** (MAE, MAPE, biais, à plusieurs horizons) ; une prévision de janvier 2026 avec fourchette et deux scénarios. **Cas B** : une **cible datée**, des variables **du passé** et **stables**, une séparation **dans le temps**, régression logistique et arbre ; **AUC, calibration, gain** ; la **fuite d'information** (+7 points d'AUC pour rien) ; le choix de qui contacter **selon les coûts** et **le consentement**, sans confondre « qui rachètera » et « qui rachètera grâce au message ». |
 | **3.3 Quand passer la main** | Six signes pour passer la main, trois pour ne pas ; un **test honnête** (modèle simple contre boosting, avec intervalle) ; le **dossier de passation** ; la **dérive** (l'AUC tient, les probabilités décrochent avec la saison) ; la surveillance à deux vitesses ; le **risque de modèle**, la **validation à quatre yeux**, l'**audit par groupes**. |
 | **3.4 ➕ AutoML et sans code** | L'AutoML automatise le **réglage**, pas la formulation ni l'évaluation. Un **mini-AutoML** en dix lignes ; les premiers du classement sont **à égalité** ; **plus on essaie, plus le gagnant est flatté** ; test scellé, validation temporelle, règle de l'écart-type ; huit questions à poser à un outil. |
@@ -947,7 +954,7 @@ Le chapitre est parti de deux questions de la gérante (« combien de commandes 
 ## Cinq idées à garder
 
 > 💡 **Les cinq idées.**
-> 1. **La décision d'abord.** Une prévision se juge à ce qu'elle change, en euros, avec ses fourchettes.
+> 1. **La décision d'abord.** Une prévision se juge à ce qu'elle change, en dollars, avec ses fourchettes.
 > 2. **Ne connaître que le passé.** Variables calculées à la date de coupure, séparation dans le temps, chasse à la fuite : c'est la discipline qui rend une prévision crédible.
 > 3. **Toujours une référence.** Un modèle ne vaut que par ce qu'il gagne sur une règle simple, avec son incertitude.
 > 4. **Prédire n'est pas décider.** Un score dit qui rachètera, pas qui rachètera grâce à un message : seul un essai mesure l'effet.

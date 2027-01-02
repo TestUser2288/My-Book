@@ -14,7 +14,7 @@ ASSURANCE AUTO — un petit assureur, 2021-2025, évaluation au 31/12/2025
     fréquence annuelle = 0,062 x f_âge x f_zone x f_puissance x f_usage x bonus^1,5 x f_année x frailty(Gamma, variance 0,3)
       f_âge : < 25 ans 2,3 ; 25-39 1,0 ; 40-59 0,8 ; 60+ 0,95 ; f_zone : A 0,75, B 0,95, C 1,15, D 1,45 ; f_puissance 1,0/1,1/1,3 ; f_usage pro 1,2.
       DÉRIVE RÉCENTE : en 2025 la fréquence de la zone C monte de +25 % (signal d'alerte précoce à repérer ; pas de changement ailleurs).
-    sévérité : matériel (92 %) lognormale de moyenne ≈ 2 200 € ; corporel (8 %) lognormale (médiane ≈ 10 000 €) dont 4 % de queue de Pareto (> 50 000 €, plafonnée à 300 000 €) ;
+    sévérité : matériel (92 %) lognormale de moyenne ≈ 2 200 $ ; corporel (8 %) lognormale (médiane ≈ 10 000 $) dont 4 % de queue de Pareto (> 50 000 $, plafonnée à 300 000 $) ;
       inflation de 4 % par an (année de survenance) ; zones C et D +5 %.
     tarif : prime = 428 x (facteurs âge tarifés : < 25 ans 1,6 seulement ; autres comme la vérité) x f_zone x f_puissance x f_usage x bonus^1,5, indexée de 2 % par an
       -> les jeunes conducteurs sont SOUS-TARIFÉS, et la dérive d'inflation (4 % contre 2 %) dégrade le ratio S/P année après année.
@@ -30,8 +30,8 @@ CRÉDIT À LA CONSOMMATION ET AUX PROFESSIONNELS — une petite banque, prêts o
     risque mensuel de défaut = h0 x exp(-0,012 x (score-620)) x f_secteur x f_millésime x courbe_d'âge (pic entre 8 et 18 mois) x f_macro ; ≈ 6-7 % de défauts à l'échéance.
       f_secteur : Commerce 1,3 ; Restauration 1,2 ; Bâtiment 1,1 ; Services 0,9 ; Industrie 0,8 ; particuliers 1,0.
       MILLÉSIME FAIBLE : les prêts octroyés au 1er semestre 2024 ont un risque x1,5 (relâchement des critères) ; DÉRIVE 2025 : Commerce x1,6 et Restauration x1,4.
-    défaut défini à 90 jours de retard. 70 % des défauts sont précédés d'un signal (à 6 mois : incidents et découvert qui montent ; 5 mois à 1 mois : retards 0, 10, 15, 40, 70 jours) ;
-      30 % sont « brutaux » (fréquents chez les professionnels). Retards passagers sans défaut : 3,5 % des mois (1-29 jours), 0,4 % (30-59 jours).
+    défaut défini à 90 jours de retard. La plupart des défauts sont précédés d'un signal (à 6 mois : incidents et découvert qui montent ; 5 mois à 1 mois : retards 0, 10, 15, 40, 70 jours) ;
+      les autres sont « brutaux » (tirés à 22 % chez les particuliers, 42 % chez les professionnels). Retards passagers sans défaut : 3,5 % des mois (1-29 jours), 0,4 % (30-59 jours).
     sortie du suivi : au défaut, à l'échéance, ou remboursement anticipé (1 % par mois).
 
 Usage : python build/donnees_a5.py → écrit donnees/ (≈ 1 min).

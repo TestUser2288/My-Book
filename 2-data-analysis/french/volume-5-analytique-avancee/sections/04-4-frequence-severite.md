@@ -6,7 +6,7 @@ La section 4.2 a montré que les moins de 25 ans perdent de l'argent. Elle n'a p
 
 ### 4.4.1 Pourquoi séparer fréquence et coût moyen
 
-Le S/P d'un segment est le produit de trois quantités.
+Le S/P d'un segment se déduit de trois quantités.
 
 > 📐 **S/P = fréquence × coût moyen ÷ prime moyenne.**
 > Comparer deux segments revient à comparer trois rapports : celui des fréquences, celui des coûts moyens, celui des primes.
@@ -26,7 +26,7 @@ fréquence x 4.39 | coût moyen x 1.31 | prime x 3.23
 S/P : x 1.78 = 1.78
 ```
 
-Un jeune conducteur a **4,4 fois plus de sinistres** qu'un conducteur de 40-59 ans, chaque sinistre coûte **1,3 fois plus** en moyenne, et sa prime n'est que **3,2 fois** plus élevée : le S/P est donc **1,8 fois** celui de l'autre segment (102 % contre 57,5 %). La fréquence explique l'essentiel de l'écart ; le coût moyen en rajoute un peu ; **la prime ne compense pas** assez.
+Un jeune conducteur a **4,4 fois plus de sinistres** qu'un conducteur de 40-59 ans, chaque sinistre coûte **1,3 fois plus** en moyenne, et sa prime n'est que **3,2 fois** plus élevée : le S/P est donc **1,8 fois** celui de l'autre segment (102 % contre 57,5 %). La fréquence explique l'essentiel de l'écart ; le coût moyen en rajoute un peu (surtout par quelques gros sinistres : la section 4.4.3 ne trouve pas d'effet de l'âge sur les sinistres matériels) ; **la prime ne compense pas** assez.
 
 ### 4.4.2 Le GLM de Poisson avec exposition
 
@@ -73,7 +73,7 @@ figure : ch04-glm-age.png
 
 ![Rapport de fréquence de chaque tranche d'âge à la tranche 40-59 ans (GLM de Poisson, intervalle à 95 %) et écart de prix correspondant dans la grille de tarif.](figures/ch04-glm-age.png)
 
-Les moins de 25 ans ont une fréquence **2,84 fois** celle des 40-59 ans (intervalle de 2,56 à 3,16), à zone, puissance, usage et bonus égaux. Les 25-39 ans sont à 1,20 et les 60 ans et plus à 1,16. Pour les zones, la zone D a 1,80 fois la fréquence de la zone A, la zone C 1,51 fois et la zone B 1,19 fois. L'élasticité du bonus-malus (le coefficient du logarithme) est estimée à 1,36, quand le simulateur en programme 1,5. Le **test de dispersion** (la statistique de Pearson divisée par les degrés de liberté vaut 1,02) montre qu'une loi de Poisson est un bon choix ici : s'il avait été nettement supérieur à 1, le modèle aurait sous-estimé l'incertitude et il aurait fallu une loi plus souple (binomiale négative, par exemple).
+Les moins de 25 ans ont une fréquence **2,84 fois** celle des 40-59 ans (intervalle de 2,56 à 3,16), à zone, puissance, usage et bonus égaux ; le simulateur programme 2,3 ÷ 0,8 = 2,9. Les 25-39 ans sont à 1,20 et les 60 ans et plus à 1,16. Pour les zones, la zone D a 1,80 fois la fréquence de la zone A, la zone C 1,51 fois et la zone B 1,19 fois. L'élasticité du bonus-malus (le coefficient du logarithme) est estimée à 1,36, quand le simulateur en programme 1,5. Le **test de dispersion** (la statistique de Pearson divisée par les degrés de liberté vaut 1,02) montre qu'une loi de Poisson est un bon choix ici : s'il avait été nettement supérieur à 1, le modèle aurait sous-estimé l'incertitude et il aurait fallu une loi plus souple (binomiale négative, par exemple).
 
 > 💡 **Pourquoi « toutes choses égales par ailleurs » compte.** Les jeunes conducteurs ont aussi un coefficient de bonus-malus plus élevé (moins d'expérience de conduite sans accident) : la comparaison brute de la fréquence mélange l'effet de l'âge et celui du bonus. Le GLM sépare les deux, comme la régression multiple du volume III, chapitre 3.
 
@@ -103,7 +103,7 @@ annee_rel      1.024  0.99  1.05
 
 **Aucun effet n'est détectable** : tous les intervalles contiennent 1. La zone D est estimée à +2 % (de −6 % à +12 %), alors que le simulateur programme +5 % pour les zones C et D : l'intervalle contient cette valeur, mais **aussi zéro**. La tendance annuelle est de **+2,4 %** par an (de −1 % à +5 %), ce qui est compatible avec l'inflation programmée de 4 % par an, et avec zéro. Avec environ 3 300 sinistres matériels et une dispersion forte, **les données ne permettent pas de conclure sur la sévérité**, alors que la fréquence se lit très nettement. C'est une leçon générale : le coût d'un sinistre est beaucoup plus difficile à expliquer que sa fréquence, et un modèle qui prétend le contraire avec peu de données est suspect.
 
-> ⚠️ **Piège : conclure à l'absence d'effet.** Un intervalle qui contient 1 ne dit pas « il n'y a pas d'effet » : il dit « les données ne permettent pas de trancher ». Ici, une hausse de 5 % du coût par année est parfaitement compatible avec l'estimation, et c'est justement un écart de ce type qui fait glisser le S/P d'année en année.
+> ⚠️ **Piège : conclure à l'absence d'effet.** Un intervalle qui contient 1 ne dit pas « il n'y a pas d'effet » : il dit « les données ne permettent pas de trancher ». Ici, une hausse de 4 % du coût par année est parfaitement compatible avec l'estimation, et c'est justement un écart de ce type qui fait glisser le S/P d'année en année.
 
 ### 4.4.4 Le tarif est-il suffisant ?
 
@@ -126,21 +126,34 @@ classe_age
 60 ans et +      426.0       256.0           -16.0
 ```
 
-Pour les moins de 25 ans, la prime moyenne (1 159 €) **égale** presque la prime pure (1 183 €) : il ne reste **rien** pour les frais, qui représentent 28 % de la prime. Pour que le ratio combiné atteigne 100 %, il faudrait un S/P de 72 %, donc une hausse de **42 %** de leur prime. Les 25-39 ans, au contraire, paient environ **13 % de trop** par rapport à l'équilibre, comme les 40-59 ans (**20 % de trop**) et les 60 ans et plus (**16 % de trop**) : ils **subventionnent** les moins de 25 ans.
+La dernière colonne est en pour cent. Pour les moins de 25 ans, la prime moyenne (1 159 \$) **égale** presque la prime pure (1 183 \$) : il ne reste **rien** pour les frais, qui représentent 28 % de la prime. Pour que le ratio combiné atteigne 100 %, il faudrait un S/P de 72 %, donc une hausse de **42 %** de leur prime (si les frais restent proportionnels à la prime). À l'inverse, la prime des 25-39 ans pourrait baisser d'environ **13 %** sans passer sous l'équilibre, celle des 40-59 ans de **20 %** et celle des 60 ans et plus de **16 %** : ils **subventionnent** les moins de 25 ans.
 
 > ⚠️ **Piège : en faire une recommandation brute.** Augmenter de 42 % la prime d'un segment fait fuir des clients, et ce sont **souvent les meilleurs risques de ce segment qui partent d'abord** (c'est la **sélection adverse**) : le S/P de ceux qui restent peut même **empirer**. Une recommandation sérieuse présente donc plusieurs scénarios (hausse progressive, hausse partielle accompagnée d'une franchise, action sur le bonus-malus), avec leur effet probable sur le volume, et reconnaît que **l'analyse montre le besoin**, pas la **réaction du marché**.
 
-Quant à la dérive d'ensemble, elle se lit sur le ratio de l'ensemble du portefeuille. Le S/P ultime estimé par le chain ladder passe de 72,4 % (2024) à **77,3 %** (2025) ; pour ramener le ratio combiné à 100 % sur 2025, il faudrait une hausse moyenne des primes de l'ordre de **7 %**, **si** les coûts n'augmentent plus. Or l'inflation des coûts de 4 % par an, contre 2 % de revalorisation du tarif, fait monter le S/P d'environ **2 % par an en valeur relative** (près d'un point et demi de S/P).
+Quant à la dérive d'ensemble, elle se lit sur le ratio de l'ensemble du portefeuille. Le S/P ultime estimé par le chain ladder passe de 72,4 % (2024) à **77,3 %** (2025) ; pour ramener le ratio combiné à 100 % sur 2025, il faudrait une hausse moyenne des primes de l'ordre de **7 %** (**14 %** avec l'estimation par dossiers), **si** les coûts n'augmentent plus. Or l'inflation des coûts de 4 % par an, contre 2 % de revalorisation du tarif, fait monter le S/P d'environ **2 % par an en valeur relative** (près d'un point et demi de S/P).
+
+Cette dérive n'explique pourtant qu'une partie de la hausse : en quatre ans, elle ferait passer le S/P de 60 à 65 %, pas à 82 %. Une bonne part du reste vient des **gros sinistres** : 4 dossiers de plus de 50 000 \$ pour 2021, 24 pour 2025, dans un portefeuille quatre fois plus grand. Quand on plafonne chaque sinistre à 50 000 \$, le S/P déclaré ne monte que de 52 à 62 %. Un autre signal mérite une surveillance : en **zone C**, la fréquence passe de 8,3 % en 2024 à 9,9 % en 2025, alors qu'elle bouge peu ailleurs (le simulateur y programme +25 % en 2025).
 
 ```python hide
 f_, cmp_ = O.comparer_provisions(d)
 sp25 = float(cmp_.loc[2025, "ultime_cl"] / bil.loc[2025, "primes"])
 print(round(sp25 * 100, 1), round((sp25 / (1 - O.FRAIS) - 1) * 100, 1), int(mod_s.nobs))
 assert round(sp25 * 100, 1) == 77.3
+s_, pr_ = d["sin"], bil["primes"]
+plaf_ = s_["charge"].clip(upper=50000).groupby(s_["an"]).sum() / pr_
+gros_ = s_[s_["charge"] > 50000].groupby("an").size()
+fz_ = s_.groupby(["an", "zone"]).size() / d["ex"].rename(columns={"annee": "an"}).groupby(["an", "zone"])["exposition"].sum()
+print(round((bil.loc[2025, "sp_declare"] / (1 - O.FRAIS) - 1) * 100, 1), round(bil.loc[2021, "sp_declare"] * (1.04 / 1.02) ** 4 * 100, 1), (plaf_ * 100).round(1).to_dict(), gros_.to_dict())
+print((fz_.unstack().loc[[2024, 2025]] * 100).round(1).to_string())
 ```
 <!--sortie-->
 ```text
 77.3 7.4 3262
+14.4 65.1 {2021: 52.2, 2022: 54.8, 2023: 57.4, 2024: 56.8, 2025: 62.0} {2021: 4, 2022: 8, 2023: 12, 2024: 22, 2025: 24}
+zone    A    B    C    D
+an                      
+2024  5.1  6.6  8.3  9.7
+2025  5.4  6.2  9.9  9.6
 ```
 
 ### 4.4.5 Le ratio combiné par segment, avec prudence

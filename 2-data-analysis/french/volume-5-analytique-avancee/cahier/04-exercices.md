@@ -69,7 +69,7 @@ Web        12490.395   885      0.071    4632.964  0.703    0.983
 
 **Objectif.** Refaire à la main la méthode chain ladder sur un petit triangle, puis la **tester en situation réelle** : refaire l'estimation avec les données telles qu'elles étaient fin 2023.
 
-**Étape 1 — un petit triangle.** Quatre années de survenance, quatre délais, paiements cumulés en milliers d'euros.
+**Étape 1 — un petit triangle.** Quatre années de survenance, quatre délais, paiements cumulés en milliers de dollars.
 
 ```python
 tri = pd.DataFrame([[100, 150, 175, 180], [110, 170, 200, np.nan], [130, 190, np.nan, np.nan], [150, np.nan, np.nan, np.nan]],
@@ -171,7 +171,7 @@ Professionnel - effectifs de la ligne 30-59 : 377
 60-89  100.0  100.0
 ```
 
-**Lire.** Pour un prêt en retard de 30 à 59 jours, la probabilité d'être en défaut dans les 6 mois est de **43,5 %** pour un particulier et de **36,0 %** pour un professionnel : les professionnels en retard **se redressent un peu plus souvent**, alors que leurs prêts à jour font défaut plus souvent (2,2 % contre 1,5 % à 6 mois). **À vous** : une banque qui fixe son provisionnement à partir d'une matrice unique pour les deux segments se trompe-t-elle d'un côté ou des deux ? Calculez l'écart de provisions pour 1 M€ de prêts en retard de 30 à 59 jours dans chaque segment avec un taux de perte de 45 % (hypothèse fictive).
+**Lire.** Pour un prêt en retard de 30 à 59 jours, la probabilité d'être en défaut dans les 6 mois est de **43,5 %** pour un particulier et de **36,0 %** pour un professionnel : les professionnels en retard **se redressent un peu plus souvent**, alors que leurs prêts à jour font défaut plus souvent (2,2 % contre 1,5 % à 6 mois). **À vous** : une banque qui fixe son provisionnement à partir d'une matrice unique pour les deux segments se trompe-t-elle d'un côté ou des deux ? Calculez l'écart de provisions pour 1 M\$ de prêts en retard de 30 à 59 jours dans chaque segment avec un taux de perte de 45 % (hypothèse fictive).
 
 ### Application 4.5 — Rapprochement et jointure silencieuse (section 4.3)
 
@@ -203,19 +203,19 @@ corrigé : 84875 34239469 | égal à l'original : True
 a, b = d["sin"]["montant_paye"].sum(), d["pay"]["montant"].sum()
 print(round(a, 2), round(b, 2), "| écart :", round(a - b, 2))
 reste = d["sin"][d["sin"]["statut"] == "Ouvert"]
-print("sinistres ouverts :", len(reste), "| réserves restantes (M€) :", round(reste["reserve_dossier"].sum() / 1e6, 2))
+print("sinistres ouverts :", len(reste), "| réserves restantes (M$) :", round(reste["reserve_dossier"].sum() / 1e6, 2))
 ```
 <!--sortie-->
 ```text
 15925640.24 15925640.24 | écart : 0.0
-sinistres ouverts : 848 | réserves restantes (M€) : 8.98
+sinistres ouverts : 848 | réserves restantes (M$) : 8.98
 ```
 
-**Lire.** La jointure naïve passe de 84 875 à 85 216 lignes et ajoute près de 0,3 M€ de primes (+0,9 %). Corrigée, elle retrouve exactement le total d'origine. Les deux sources de paiements concordent **à zéro près** ; les 848 dossiers ouverts portent encore **8,98 M€** de réserves, c'est-à-dire la partie « à payer » connue dossier par dossier (hors IBNR). **À vous** : pourquoi un contrôle « nombre de lignes avant = nombre de lignes après » aurait-il suffi ici, alors qu'il serait **faux** si l'on joignait volontairement une table de détail ?
+**Lire.** La jointure naïve passe de 84 875 à 85 216 lignes et ajoute un peu plus de 0,3 M\$ de primes (+0,9 %). Corrigée, elle retrouve exactement le total d'origine. Les deux sources de paiements concordent **à zéro près** ; les 848 dossiers ouverts portent encore **8,98 M\$** de réserves, c'est-à-dire la partie « à payer » connue dossier par dossier (hors IBNR). **À vous** : pourquoi un contrôle « nombre de lignes avant = nombre de lignes après » aurait-il suffi ici, alors qu'il serait **faux** si l'on joignait volontairement une table de détail ?
 
 ### Application 4.6 — Un GLM de fréquence et la lecture d'un tarif (section 4.4)
 
-**Objectif.** Ajuster un modèle de fréquence **sans** le bonus-malus, observer ce qui change pour l'âge, puis le comparer à la grille de tarif.
+**Objectif.** Ajuster un modèle de fréquence **sans** le bonus-malus (ni la puissance ni l'usage), observer ce qui change pour l'âge, puis le comparer à la grille de tarif.
 
 ```python
 import statsmodels.api as sm, statsmodels.formula.api as smf
@@ -227,15 +227,15 @@ m_sans = smf.glm(f_sans, data=base, family=fam, offset=np.log(base["exposition"]
 m_avec = smf.glm(f_avec, data=base, family=fam, offset=np.log(base["exposition"])).fit()
 r1 = O.relativites(m_sans, "classe_age", "40-59 ans")["rapport"]
 r2 = O.relativites(m_avec, "classe_age", "40-59 ans")["rapport"]
-print(pd.DataFrame({"sans bonus ni puissance": r1, "modèle complet": r2, "grille de tarif": [1.25, 1.19, 2.0, 1.0]}, index=r1.index).round(2).to_string())
+print(pd.DataFrame({"âge et zone seuls": r1, "modèle complet": r2, "grille de tarif": [1.25, 1.19, 2.0, 1.0]}, index=r1.index).round(2).to_string())
 ```
 <!--sortie-->
 ```text
-             sans bonus ni puissance  modèle complet  grille de tarif
-25-39 ans                       1.38            1.20             1.25
-60 ans et +                     1.16            1.16             1.19
-< 25 ans                        4.34            2.84             2.00
-40-59 ans                       1.00            1.00             1.00
+             âge et zone seuls  modèle complet  grille de tarif
+25-39 ans                 1.38            1.20             1.25
+60 ans et +               1.16            1.16             1.19
+< 25 ans                  4.34            2.84             2.00
+40-59 ans                 1.00            1.00             1.00
 ```
 
 **Lire.** Sans les autres variables, l'effet des moins de 25 ans apparaît **de 4,3 fois** celui des 40-59 ans ; avec toutes les variables, il tombe à **2,8 fois**. L'écart s'explique : **les jeunes conducteurs ont un coefficient de bonus-malus plus élevé** (moins d'expérience), et le modèle sans bonus attribue à l'âge ce qui revient au bonus. La grille de tarif applique un coefficient d'âge de **2,0** : trop bas par rapport à 2,8, **à bonus égal** (le bonus-malus est tarifé à part : la comparaison porte sur l'effet propre de l'âge). **À vous** : le sens de la causalité peut-il être lu dans ces coefficients ? (Non : ce sont des associations, à caractéristiques observées égales.)
@@ -244,7 +244,7 @@ print(pd.DataFrame({"sans bonus ni puissance": r1, "modèle complet": r2, "grill
 
 **Objectif.** Choisir le nombre de dossiers examinés chaque mois en comparant le **coût de l'examen** au **bénéfice des défauts évités**, à partir de la précision mesurée.
 
-**Hypothèses (fictives).** Un examen coûte 120 € de temps de comité ; une action préventive évite le défaut dans 30 % des cas où le dossier **va** défaut, et un défaut évité fait économiser 4 000 € (perte moyenne). Ces nombres sont **inventés pour l'exercice** : une vraie banque les mesure.
+**Hypothèses (fictives).** Un examen coûte 120 \$ de temps de comité ; une action préventive évite le défaut dans 30 % des cas où le prêt **allait** faire défaut, et un défaut évité fait économiser 4 000 \$ (perte moyenne). Ces nombres sont **inventés pour l'exercice** : une vraie banque les mesure.
 
 ```python
 m, tr, te, coef = O.modele_alerte(d)
@@ -269,13 +269,13 @@ k
 k optimal : 150 | valeur nette mensuelle : 102067
 ```
 
-**Lire.** La valeur nette augmente tant que **le dossier supplémentaire examiné rapporte plus qu'il ne coûte**, c'est-à-dire tant que sa probabilité de défaut dépasse 120 ÷ (0,30 × 4 000) = **10 %**. Entre 150 et 200 dossiers, la précision marginale (environ 9 %) passe sous ce seuil et la valeur nette cesse de croître : le maximum est atteint autour de **150 dossiers par mois**. **À vous** : refaites le calcul avec un coût d'examen de 300 € puis de 60 € ; commentez la sensibilité du résultat à des hypothèses que la banque ne connaît qu'approximativement.
+**Lire.** La valeur nette augmente tant que **le dossier supplémentaire examiné rapporte plus qu'il ne coûte**, c'est-à-dire tant que sa probabilité de défaut dépasse 120 ÷ (0,30 × 4 000) = **10 %**. Entre 150 et 200 dossiers, la précision marginale (environ 9 %) passe sous ce seuil et la valeur nette cesse de croître : le maximum est atteint autour de **150 dossiers par mois**. Une réserve sur le montant : un prêt qui reste plusieurs mois dans la liste est compté à chaque fois, comme si l'on pouvait éviter plusieurs fois le même défaut ; la valeur nette est donc un **majorant**, et c'est la comparaison entre les valeurs de *k* qui compte. **À vous** : refaites le calcul avec un coût d'examen de 300 \$ puis de 60 \$ ; commentez la sensibilité du résultat à des hypothèses que la banque ne connaît qu'approximativement.
 
 ## Exercices
 
 ### Exercice 4.1 ⭐ — Exposition et fréquence (section 4.1.1)
 
-Un assureur a 400 contrats couverts toute l'année, 100 couverts trois mois, et 50 couverts neuf mois. Il enregistre 42 sinistres pour un coût total de 168 000 €. Calculez l'exposition, la fréquence, le coût moyen et la prime pure ; donnez le S/P si la prime moyenne par année-police est de 400 €. Puis comparez la fréquence à celle que l'on obtiendrait en divisant par le nombre de contrats.
+Un assureur a 400 contrats couverts toute l'année, 100 couverts trois mois, et 50 couverts neuf mois. Il enregistre 42 sinistres pour un coût total de 168 000 \$. Calculez l'exposition, la fréquence, le coût moyen et la prime pure ; donnez le S/P si la prime moyenne par année-police est de 400 \$. Puis comparez la fréquence à celle que l'on obtiendrait en divisant par le nombre de contrats.
 
 ### Exercice 4.2 ⭐⭐ — Répondre à la directrice (section 4.1.5)
 
@@ -283,7 +283,7 @@ La directrice vous demande en une minute si 2025 est une bonne année. Vous disp
 
 ### Exercice 4.3 ⭐⭐ — Choisir un seuil d'écrêtement (section 4.1.6)
 
-Calculez le S/P des quatre zones avec un plafond de 20 000 €, 50 000 € et 100 000 € par sinistre. Pour chaque plafond, indiquez quelle zone paraît la plus mauvaise et de combien elle dépasse la moyenne des trois autres. Que dites-vous de la stabilité du classement ?
+Calculez le S/P des quatre zones avec un plafond de 20 000 \$, 50 000 \$ et 100 000 \$ par sinistre. Pour chaque plafond, indiquez quelle zone paraît la plus mauvaise et de combien elle dépasse la moyenne des trois autres. Que dites-vous de la stabilité du classement ?
 
 ### Exercice 4.4 ⭐ — Taux brut contre âge égal (section 4.2.3)
 
@@ -299,20 +299,20 @@ Trois portefeuilles ont des parts de 50 %, 30 %, 20 % ; 25 %, 25 %, 25 %, 25 % ;
 
 ### Exercice 4.7 ⭐⭐ — Écrire un contrôle de rapprochement (section 4.3.3)
 
-Voici les primes mensuelles (en k€) du système de gestion et de la comptabilité de janvier à juin :
+Voici les primes mensuelles (en k\$) du système de gestion et de la comptabilité de janvier à juin :
 
 | | Janv. | Févr. | Mars | Avr. | Mai | Juin |
 |---|---|---|---|---|---|---|
 | Gestion | 612 | 640 | 655 | 701 | 690 | 722 |
 | Comptabilité | 612 | 640 | 648 | 701 | 689,5 | 722 |
 
-Écrivez une fonction qui renvoie, pour chaque mois, l'écart, l'écart relatif et un verdict (« conforme » ou « à expliquer » avec une tolérance de 0,2 %), puis une phrase qui résume le trimestre.
+Écrivez une fonction qui renvoie, pour chaque mois, l'écart, l'écart relatif et un verdict (« conforme » ou « à expliquer » avec une tolérance de 0,2 %), puis une phrase qui résume le semestre.
 
 ### Exercice 4.8 ⭐⭐⭐ — Critiquer un paragraphe de rapport (sections 4.1.3, 4.1.6, 4.3)
 
 Voici un paragraphe écrit par un analyste débutant :
 
-> « *Les sinistres de 2025 sont en baisse de 28 % au quatrième trimestre, ce qui montre que nos mesures de prévention fonctionnent. La zone A est la plus mauvaise (S/P de 85 %) : il faut augmenter ses tarifs de 30 %. Le taux de couverture est de 67,35 %, très bon. Le chiffre de primes est de 8 846 669 €.* »
+> « *Les sinistres de 2025 sont en baisse de 28 % au quatrième trimestre, ce qui montre que nos mesures de prévention fonctionnent. La zone A est la plus mauvaise (S/P de 85 %) : il faut augmenter ses tarifs de 30 %. Le taux de couverture est de 67,35 %, très bon. Le chiffre de primes est de 8 846 669 \$.* »
 
 Relevez **au moins six défauts** (période incomplète, cause affirmée, S/P sans intervalle ni gros sinistre, taux de couverture sans définition, précision excessive, chiffre sans source ni rapprochement…) et réécrivez le paragraphe.
 
@@ -336,7 +336,7 @@ Ajustez le modèle d'alerte avec un horizon de **3 mois** au lieu de 6. Comparez
 
 ### Corrigé 4.1
 
-L'exposition est 400 + 100 × 0,25 + 50 × 0,75 = 400 + 25 + 37,5 = **462,5 années-police**. La fréquence est 42 ÷ 462,5 = **9,08 %** par année-police (et non 42 ÷ 550 = 7,6 %). Le coût moyen est 168 000 ÷ 42 = **4 000 €**, la prime pure 168 000 ÷ 462,5 = **363 €** (ou 0,0908 × 4 000), et le S/P 363 ÷ 400 = **90,8 %**.
+L'exposition est 400 + 100 × 0,25 + 50 × 0,75 = 400 + 25 + 37,5 = **462,5 années-police**. La fréquence est 42 ÷ 462,5 = **9,08 %** par année-police (et non 42 ÷ 550 = 7,6 %). Le coût moyen est 168 000 ÷ 42 = **4 000 \$**, la prime pure 168 000 ÷ 462,5 = **363 \$** (ou 0,0908 × 4 000), et le S/P 363 ÷ 400 = **90,8 %**.
 
 ```python
 expo = 400 + 100 * 0.25 + 50 * 0.75
@@ -349,7 +349,7 @@ print(expo, round(42 / expo * 100, 2), 168000 / 42, round(168000 / expo, 1), rou
 
 ### Corrigé 4.2
 
-> **Réponse** : non, 2025 n'est pas une bonne année. **Chiffres** : même en complétant ce qui n'est pas connu, le S/P est de 77 à 82 % selon la méthode, au-dessus du seuil d'équilibre de 72 % ; avec 28 % de frais, le ratio combiné dépasse 100 % (105 à 110 %). **Incertitude** : les deux estimations diffèrent de 5 points, car le chain ladder ne voit que 2,6 M€ de paiements sur les 8 M€ attendus. **Limite** : notre chain ladder est simple et il manque encore des déclarations tardives, que l'on ne peut qu'estimer. **Suite** : suivre le S/P chaque trimestre et décomposer l'écart par nature de sinistre et par segment.
+> **Réponse** : non, 2025 n'est pas une bonne année. **Chiffres** : même en complétant ce qui n'est pas connu, le S/P est de 77 à 82 % selon la méthode, au-dessus du seuil d'équilibre de 72 % ; avec 28 % de frais, le ratio combiné dépasse 100 % (105 à 110 %). **Incertitude** : les deux estimations diffèrent de 5 points, car le chain ladder ne voit que 2,6 M\$ de paiements sur les 8 M\$ attendus. **Limite** : notre chain ladder est simple et il manque encore des déclarations tardives, que l'on ne peut qu'estimer. **Suite** : suivre le S/P chaque trimestre et décomposer l'écart par nature de sinistre et par segment.
 
 ### Corrigé 4.3
 
@@ -366,7 +366,7 @@ for cap in [20000, 50000, 100000]:
 100000 {'A': 75.6, 'B': 55.4, 'C': 58.7, 'D': 63.4} | pire : A | écart à la moyenne des autres : 16.4 points
 ```
 
-La zone A reste « la pire » quel que soit le plafond, mais **l'écart diminue** quand le plafond baisse (de 16,4 points avec 100 000 € à 6,5 points avec 20 000 € ; le S/P de A passe de 85 % brut à 52 %) : une partie de la différence vient de **quelques gros sinistres**. Le classement des trois autres zones est **instable** : C et D échangent leurs places quand le plafond tombe à 20 000 €, et les écarts entre B, C et D sont de quelques points seulement. On conclut qu'il y a peut-être un effet de la zone A, mais qu'il faut un intervalle (section 4.1.6) avant de recommander une hausse de tarif.
+La zone A reste « la pire » quel que soit le plafond, mais **l'écart diminue** quand le plafond baisse (de 16,4 points avec 100 000 \$ à 6,5 points avec 20 000 \$ ; le S/P de A passe de 85 % brut à 52 %) : une partie de la différence vient de **quelques gros sinistres**. Le classement des trois autres zones est **instable** : C et D échangent leurs places quand le plafond tombe à 20 000 \$, et les écarts entre B, C et D sont de quelques points seulement. On conclut qu'il y a peut-être un effet de la zone A, mais qu'il faut un intervalle (section 4.1.6) avant de recommander une hausse de tarif. (La vérité programmée donne raison à la prudence : la zone A n'a rien de particulier, son écart vient du hasard.)
 
 ### Corrigé 4.4
 
@@ -376,7 +376,7 @@ La zone A reste « la pire » quel que soit le plafond, mais **l'écart diminue*
 
 La matrice (lignes : à jour, 1-29, 30-59, défaut, sortie) est :
 
-| de \ vers | à jour | 1-29 | 30-59 | défaut | sortie |
+| de \\ vers | à jour | 1-29 | 30-59 | défaut | sortie |
 |---|---|---|---|---|---|
 | à jour | 0,95 | 0,04 | 0 | 0 | 0,01 |
 | 1-29 | 0,70 | 0,20 | 0,10 | 0 | 0 |
@@ -452,13 +452,13 @@ juin    722.0   722.0    0.0       0.00     conforme
 5 mois sur 6 conformes ; à expliquer : mars
 ```
 
-Quatre mois sont conformes à l'euro près, **mai** l'est avec un écart de 0,07 % (sous la tolérance de 0,2 %) et **mars** est à expliquer : 7 k€ d'écart (1,08 %). La phrase du trimestre : « *Cinq mois sur six concordent avec la comptabilité ; mars présente un écart de 7 k€ (1,1 %) à justifier avant publication.* »
+Quatre mois concordent exactement, **mai** est conforme avec un écart de 0,07 % (sous la tolérance de 0,2 %) et **mars** est à expliquer : 7 k\$ d'écart (1,08 %). La phrase du semestre : « *Cinq mois sur six concordent avec la comptabilité ; mars présente un écart de 7 k\$ (1,1 %) à justifier avant publication.* »
 
 ### Corrigé 4.8
 
 **Défauts.** (1) Le recul de 28 % du quatrième trimestre compare un trimestre **incomplet** (déclarations tardives) à un trimestre complet. (2) « Nos mesures de prévention fonctionnent » est une **cause affirmée sans preuve**. (3) Le S/P de 85 % de la zone A est donné **sans effectif, sans intervalle** et sans dire qu'il est dominé par un très gros sinistre. (4) La recommandation « +30 % » découle de ce chiffre fragile et ne dit rien de la **réaction du marché**. (5) Le taux de couverture n'a ni **définition**, ni **date**, ni mention des **hypothèses de provisionnement**, et son jugement « très bon » n'a pas de référence ; (6) la précision à deux décimales (67,35 %) est **excessive** pour une estimation. (7) Le chiffre de primes n'a ni **définition** (acquises ? émises ?), ni **période**, ni **rapprochement**.
 
-> *Le nombre de sinistres déclarés du quatrième trimestre 2025 (339) est inférieur à celui du troisième (468), mais ce recul reflète surtout le retard de déclaration (21 % des sinistres sont déclarés plus de 30 jours après) ; il ne dit rien de la prévention. Le S/P 2021-2024 de la zone A est le plus élevé (85 %), mais il repose sur un petit nombre de gros dossiers : plafonné à 50 000 € par sinistre, il est de 65 % (intervalle à 90 % de 58 à 73 %). Nous ne recommandons pas de hausse avant d'avoir étudié les gros sinistres. Au 30 juin 2025, le taux de couverture (provisions ÷ créances douteuses, avec des taux de provisionnement d'exemple) est d'environ 67 %. Les primes acquises 2024 du système de gestion sont de 8,85 M€ et concordent avec la comptabilité à 0,9 % près, écart expliqué par six régularisations de janvier 2025.*
+> *Le nombre de sinistres déclarés du quatrième trimestre 2025 (339) est inférieur à celui du troisième (468), mais ce recul reflète surtout le retard de déclaration (21 % des sinistres sont déclarés plus de 30 jours après) ; il ne dit rien de la prévention. Le S/P 2021-2024 de la zone A est le plus élevé (85 %), mais il repose sur un petit nombre de gros dossiers : plafonné à 50 000 \$ par sinistre, il est de 65 % (intervalle à 90 % de 58 à 73 %). Nous ne recommandons pas de hausse avant d'avoir étudié les gros sinistres. Au 30 juin 2025, le taux de couverture (provisions ÷ créances douteuses, avec des taux de provisionnement d'exemple) est d'environ 67 %. Les primes acquises 2024 du système de gestion sont de 8,85 M\$ et concordent avec la comptabilité à 0,9 % près, écart expliqué par six régularisations de janvier 2025.*
 
 ### Corrigé 4.9
 
@@ -473,7 +473,7 @@ print({k: round(float(z[c] / a[c]), 2) for k, c in [("fréquence", "frequence"),
 {'fréquence': 1.83, 'coût moyen': 0.85, 'prime': 1.96, 'S/P': 0.8}
 ```
 
-La zone D a **1,83 fois** la fréquence de la zone A, mais un coût moyen **plus faible** (×0,85) et une prime moyenne **1,96 fois** plus élevée : le S/P est donc **0,80 fois** celui de A. Deux raisons : le tarif suit bien la fréquence (le coefficient de zone D est proche du risque réel), et le coût moyen de la zone A est **tiré vers le haut** par quelques gros dossiers (section 4.1.6). La comparaison de S/P bruts désigne la mauvaise zone, la décomposition le montre.
+La zone D a **1,83 fois** la fréquence de la zone A, mais un coût moyen **plus faible** (×0,85) et une prime moyenne **1,96 fois** plus élevée : le S/P est donc **0,80 fois** celui de A. Deux raisons : le tarif suit bien la fréquence (le coefficient de la zone D est celui du risque réel), et le coût moyen de la zone A est **tiré vers le haut** par quelques gros dossiers (section 4.1.6). La comparaison de S/P bruts désigne la mauvaise zone, la décomposition le montre.
 
 ### Corrigé 4.10
 
@@ -507,7 +507,7 @@ horizon 3 mois : {'precision': 60.0, 'rappel': 71.0} | horizon 6 mois : {'precis
 délai médian d'anticipation : 3.0 mois contre 4.0
 ```
 
-Avec un horizon de 3 mois, la précision à 100 dossiers tombe à **60 %** (contre 88 %) et le rappel monte à **71 %** (contre 54 %). La cible est plus **rare** (1,2 % des lignes contre 2,4 %) : il y a deux fois moins de cas positifs, donc 100 dossiers suffisent à en attraper une plus grande part (rappel plus élevé), mais le comité examine aussi des dossiers qui feront défaut **plus tard** (qui comptent désormais comme des erreurs), d'où une précision plus basse. Le délai d'anticipation médian est naturellement plus court (3 mois au plus). **Le choix de l'horizon est un choix de gestion** : plus il est court, plus l'alerte est précise sur ce qui est imminent et moins elle donne de temps pour agir.
+Avec un horizon de 3 mois, la précision à 100 dossiers tombe à **60 %** (contre 88 %) et le rappel monte à **71 %** (contre 54 %). La cible est plus **rare** (1,2 % des lignes contre 2,4 %) : il y a deux fois moins de cas positifs, donc 100 dossiers suffisent à en attraper une plus grande part (rappel plus élevé), mais le comité examine aussi des dossiers qui feront défaut **plus tard** (qui comptent désormais comme des erreurs), d'où une précision plus basse. Le délai d'anticipation médian est naturellement plus court (3 mois au plus). **Le choix de l'horizon est un choix de gestion** : plus il est court, mieux l'alerte attrape ce qui est imminent, et moins elle laisse de temps pour agir.
 
 ### Corrigé 4.12
 
@@ -535,4 +535,4 @@ case vide  : {'A04 = A01 - A02 - A03': False, 'aucune case vide': False, 'variat
 S/P gonflé : {'A04 = A01 - A02 - A03': True, 'aucune case vide': True, 'variation de A05 <= 5 points': False}
 ```
 
-Sur l'état réel comparé à 2023, deux contrôles passent et **la variation de A05 échoue** (+7,2 points) : c'est le comportement attendu, car il faut commenter. Comparé à **lui-même**, l'état passe tous les contrôles, ce qui donne une référence propre pour l'injection d'erreurs. Avec une **case vide**, « aucune case vide » et « A04 » échouent ; avec un **S/P gonflé de 20 %**, « variation » échoue (+14,5 points). Les contrôles **fonctionnent**. La justification : *fait* : le S/P ultime passe de 65,3 % à 72,4 % (+7,2 points) ; *cause établie* : la hausse vient du coût moyen estimé (4 305 € à 4 976 €, +15,6 %), la fréquence restant stable (7,2 % puis 7,0 %) et la prime moyenne augmentant de 2,1 % ; *cause probable* : une inflation des coûts supérieure à la revalorisation du tarif (à confirmer avec la direction des sinistres) ; *suite* : décomposer l'écart par nature de sinistre et par segment avant le prochain comité.
+Sur l'état réel comparé à 2023, deux contrôles passent et **la variation de A05 échoue** (+7,2 points) : c'est le comportement attendu, car il faut commenter. Comparé à **lui-même**, l'état passe tous les contrôles, ce qui donne une référence propre pour l'injection d'erreurs. Avec une **case vide**, « aucune case vide » et « A04 » échouent ; avec un **S/P gonflé de 20 %**, « variation » échoue (+14,5 points). Les contrôles **fonctionnent**. La justification : *fait* : le S/P ultime passe de 65,3 % à 72,4 % (+7,2 points) ; *cause établie* : la hausse vient du coût moyen estimé (4 305 \$ à 4 976 \$, +15,6 %), la fréquence restant stable (7,2 % puis 7,0 %) et la prime moyenne augmentant de 2,1 % ; *cause probable* : surtout les gros sinistres (22 dossiers de plus de 50 000 \$, contre 12 en 2023), et une inflation des coûts supérieure à la revalorisation du tarif (à confirmer avec la direction des sinistres) ; *suite* : décomposer l'écart par nature de sinistre et par segment avant le prochain comité.

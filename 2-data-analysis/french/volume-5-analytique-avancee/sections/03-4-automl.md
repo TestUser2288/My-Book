@@ -16,6 +16,8 @@ from sklearn.metrics import roc_auc_score
 
 ### 3.4.1 Ce que ces outils automatisent, et ce qu'ils laissent
 
+Le partage du travail entre l'outil et l'analyste se présente ainsi.
+
 | Ils automatisent | Ils laissent à l'analyste |
 |---|---|
 | le traitement basique des variables (valeurs manquantes, codage des catégories) | **la question** et la définition de la **cible** (section 3.2.6) |
@@ -30,7 +32,7 @@ L'outil gagne du **temps de réglage** ; il ne remplace ni la formulation du pro
 
 Le cœur d'un AutoML tient en trois idées : **un espace de recherche** (des modèles et des réglages), **une validation** qui note chaque essai, **un classement**. Écrivons-le pour le cas B, avec les bonnes pratiques de la section 3.2 : la validation doit être **temporelle**.
 
-On dispose de **huit coupures trimestrielles** (fin 2023 à fin 2025). Les six premières servent à apprendre et à choisir ; la septième (30 juin 2025) est **réservée** au test final, que l'on n'ouvrira qu'une fois. Pour noter un essai sans toucher au test, on rejoue le passé : on apprend sur les trois premières coupures et l'on valide sur la quatrième, puis on apprend sur les quatre premières et l'on valide sur la cinquième, et ainsi de suite (trois plis).
+On dispose de **huit coupures trimestrielles** (fin 2023 à septembre 2025). Les six premières servent à apprendre et à choisir ; la septième (30 juin 2025) est **réservée** au test final, que l'on n'ouvrira qu'une fois. (Nous l'avons déjà regardée à la section 3.2 en choisissant les dix variables ; comme les soixante essais partent tous de ces mêmes variables, la comparaison entre eux n'en souffre pas.) Pour noter un essai sans toucher au test, on rejoue le passé : on apprend sur les trois premières coupures et l'on valide sur la quatrième, puis on apprend sur les quatre premières et l'on valide sur la cinquième, et ainsi de suite (trois plis).
 
 ```python
 S = O.panel(d)
@@ -63,7 +65,7 @@ print(res.sort_values("cv", ascending=False).head(5)[["id", "famille", "cv", "cv
  29    forêt 0.7341 0.0063
 ```
 
-On ouvre alors **une fois** le test scellé pour **toutes** les configurations (ce que l'AutoML ne montre pas : il garde tout pour lui). C'est ce qu'il faut regarder pour juger si le classement est fiable.
+On ouvre alors **une fois** le test scellé pour **toutes** les configurations (ce qu'un outil d'AutoML montre rarement). C'est ce qu'il faut regarder pour juger si le classement est fiable.
 
 ```python hide
 trall, te_ = pd.concat([S[c] for c in COUP]), S["2025-06-30"]
@@ -75,7 +77,8 @@ assert int((res["test"] > top.iloc[0]["test"]).sum()) + 1 == 16 and round(res[["
 fb = res.groupby("famille")["test"].max()
 assert round(fb.max() - fb.min(), 3) == 0.005
 lg_ = res[res["famille"] == "logistique"].sort_values("cv", ascending=False).iloc[0]
-assert top.iloc[0]["cv"] - lg_["cv"] < lg_["cv_sd"] and round(lg_["test"], 3) == 0.728
+assert round(top.iloc[0]["cv_sd"], 4) == 0.0065 and round(top.iloc[0]["cv"] - lg_["cv"], 3) == 0.003 and round(lg_["test"], 3) == 0.728
+assert lg_["cv"] > top.iloc[0]["cv"] - top.iloc[0]["cv_sd"] / np.sqrt(3) and round(top.iloc[0]["cv_sd"] / np.sqrt(3), 3) == 0.004
 ```
 
 ```python
@@ -100,11 +103,11 @@ logistique  0.7313  0.7279
 
 ### 3.4.3 Le piège du classement
 
-Deux phénomènes se lisent dans ces sorties. Ils sont la raison pour laquelle on ne se fie pas au classement d'un outil.
+Deux phénomènes se lisent dans ces sorties. Ils sont la raison pour laquelle on ne se fie pas aveuglément au classement d'un outil.
 
 **1. Les premiers sont à égalité.** Les huit meilleurs essais ont des scores de validation qui tiennent dans 0,0007 d'AUC, alors que l'écart-type **entre plis** d'un même essai est d'environ 0,006 : les écarts entre eux sont près de **dix fois plus petits** que le bruit. Leur ordre n'est pas une information : le premier de la validation arrive **seizième sur soixante** au test, et le meilleur du test n'était que quatrième à la validation. La validation sait **séparer les bons des mauvais** (l'ordre des soixante essais se ressemble d'une évaluation à l'autre, avec une corrélation des rangs de 0,87), mais pas **les bons entre eux**. Les meilleurs de chaque famille (régression, arbre, boosting, forêt) sont, au test, à 0,005 d'AUC les uns des autres. La **famille** compte peu, le **réglage** compte peu : ce qui comptait, c'étaient les variables (section 3.3.2).
 
-**2. Plus on essaie, plus le gagnant est flatté.** Même sans que rien ne diffère vraiment, le meilleur de cent essais est celui qui a eu **le plus de chance** sur le jeu de validation, et son score y est donc trop beau. Pour mesurer cet effet, créons 200 régressions logistiques qui ne diffèrent que par le sous-ensemble de variables et la régularisation, et suivons, sur 600 tirages aléatoires d'un petit jeu de validation, l'écart entre le **score du gagnant sur la validation** et son score **sur tous les autres clients**.
+**2. Plus on essaie, plus le gagnant est flatté.** Même sans que rien ne diffère vraiment, le meilleur de cent essais est celui qui a eu **le plus de chance** sur le jeu de validation, et son score y est donc trop beau. Pour mesurer cet effet, créons 200 régressions logistiques qui ne diffèrent que par le sous-ensemble de variables et la régularisation, et suivons, sur 200 tirages aléatoires d'un jeu de validation (pour chacune de deux tailles, 500 et 4 000 clients), l'écart entre le **score du gagnant sur la validation** et son score **sur tous les autres clients**.
 
 ```python
 P, y_te = O.variantes_logistiques(S)                      # 200 variantes, scores sur la coupure de test
@@ -136,9 +139,9 @@ Avec une validation de **500 clients**, le gagnant parmi 200 essais est flatté 
 
 - **Mettre un test de côté, et ne l'ouvrir qu'une fois**, comme ici (la septième coupure). Chaque fois qu'on le consulte pour choisir, il devient un deuxième jeu de validation.
 - **Valider sur beaucoup de données**, de préférence plusieurs périodes (ici, trois plis temporels) ; la validation d'un petit échantillon est fragile.
-- **Choisir le modèle le plus simple parmi ceux qui sont à moins d'un écart-type du meilleur** (la « règle de l'écart-type »). Ici, la régression logistique est à moins d'un écart-type du meilleur (0,003 d'AUC d'écart pour un écart-type de 0,008) : on la choisit ; elle perd 0,003 d'AUC au test, mais elle s'explique, se maintient et se surveille.
+- **Choisir le modèle le plus simple parmi ceux qui sont à moins d'un écart-type du meilleur** (la « règle de l'écart-type »). Ici, la régression logistique est à 0,003 d'AUC du meilleur, dont l'écart-type est de 0,0065 : on la choisit. (La version classique, plus stricte, divise cet écart-type par la racine carrée du nombre de plis, soit 0,004 ; la régression y satisfait aussi.) Elle perd 0,003 d'AUC au test, mais elle s'explique, se maintient et se surveille.
 
-> ⚠️ **Piège.** Un classement qui montre « meilleur modèle : 0,7346 » à quatre décimales donne une **illusion de précision**. Sans l'écart-type entre plis ou un intervalle, on ne sait pas si l'écart avec le suivant est de 0,0001 ou de 0,01. Si l'outil ne les montre pas, calculez-les ; s'il ne permet pas de les calculer, méfiez-vous de ses classements.
+> ⚠️ **Piège.** Un classement qui montre « meilleur modèle : 0,7346 » à quatre décimales donne une **illusion de précision**. Sans l'écart-type entre plis ou un intervalle, on ne sait pas si l'avance sur le suivant veut dire quelque chose. Si l'outil ne les montre pas, calculez-les ; s'il ne permet pas de les calculer, méfiez-vous de ses classements.
 
 ### 3.4.4 Évaluer un outil sans code
 
@@ -146,7 +149,7 @@ Un outil sans code est souvent le bon choix : il évite d'écrire du code que pe
 
 1. **Comment sépare-t-il les données ?** Au hasard (risque d'optimisme dès que le temps compte) ou dans le temps ? Peut-on **fixer** la date de coupure ?
 2. **Peut-on exclure des variables** ? Signale-t-il les variables suspectes (une variable qui « prédit » presque parfaitement est une fuite probable) ?
-3. **Quelle métrique optimise-t-il ?** Celle de la décision (gain en euros, rappel à 20 %) ou une métrique générique ?
+3. **Quelle métrique optimise-t-il ?** Celle de la décision (gain en dollars, rappel à 20 %) ou une métrique générique ?
 4. **Les probabilités sont-elles calibrées ?** Sinon, on ne peut pas les utiliser dans un calcul de coût.
 5. **Que montre-t-il de l'incertitude ?** Écart-type entre plis, intervalle, ou rien.
 6. **Peut-on reproduire le résultat** (graine, versions, export du modèle) ? Un résultat qui change à chaque exécution ne se documente pas.

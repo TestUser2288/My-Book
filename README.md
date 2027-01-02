@@ -26,9 +26,9 @@ Each volume comes as **two books**: the **book** (explanations, proofs, examples
 | **II. Data preparation** | [book](2-data-analysis/english/volume-2-data-preparation/book/volume-2-data-preparation.pdf) (188 p.) · [workbook](2-data-analysis/english/volume-2-data-preparation/book/workbook-volume-2.pdf) (112 p.) | [livre](2-data-analysis/french/volume-2-preparation-donnees/livre/volume-2-preparation-donnees.pdf) (194 p.) · [cahier](2-data-analysis/french/volume-2-preparation-donnees/livre/cahier-volume-2.pdf) (114 p.) |
 | **III. Analysis** | [book](2-data-analysis/english/volume-3-analysis/book/volume-3-analysis.pdf) (301 p.) · [workbook](2-data-analysis/english/volume-3-analysis/book/workbook-volume-3.pdf) (165 p.) | [livre](2-data-analysis/french/volume-3-analyse/livre/volume-3-analyse.pdf) (305 p.) · [cahier](2-data-analysis/french/volume-3-analyse/livre/cahier-volume-3.pdf) (164 p.) |
 | **IV. Visualization and communication** | [book](2-data-analysis/english/volume-4-visualization-communication/book/volume-4-visualization-communication.pdf) (166 p.) · [workbook](2-data-analysis/english/volume-4-visualization-communication/book/workbook-volume-4.pdf) (105 p.) | [livre](2-data-analysis/french/volume-4-visualisation-communication/livre/volume-4-visualisation-communication.pdf) (170 p.) · [cahier](2-data-analysis/french/volume-4-visualisation-communication/livre/cahier-volume-4.pdf) (106 p.) |
-| **V. Advanced analytics and automation** | in preparation | [livre](2-data-analysis/french/volume-5-analytique-avancee/livre/volume-5-analytique-avancee.pdf) (190 p.) · [cahier](2-data-analysis/french/volume-5-analytique-avancee/livre/cahier-volume-5.pdf) (98 p.) |
+| **V. Advanced analytics and automation** | [book](2-data-analysis/english/volume-5-advanced-analytics-automation/book/volume-5-advanced-analytics-automation.pdf) (189 p.) · [workbook](2-data-analysis/english/volume-5-advanced-analytics-automation/book/workbook-volume-5.pdf) (96 p.) | [livre](2-data-analysis/french/volume-5-analytique-avancee/livre/volume-5-analytique-avancee.pdf) (193 p.) · [cahier](2-data-analysis/french/volume-5-analytique-avancee/livre/cahier-volume-5.pdf) (98 p.) |
 
-The shop, its owner and its customers are fictional, and its datasets are **simulated** with fixed seeds. Money is in dollars everywhere except in the French volume V of series 2, which will switch when it is translated.
+The shop, its owner and its customers are fictional, and its datasets are **simulated** with fixed seeds. Money is in dollars everywhere.
 
 ## Layout
 
@@ -42,7 +42,7 @@ The shop, its owner and its customers are fictional, and its datasets are **simu
 │   ├── french/                volumes 1 to 5
 │   └── plan/                  tables of contents
 └── 2-data-analysis/
-    ├── english/               main version; GLOSSARY.md sets the terms and names; volumes 1 to 4 so far
+    ├── english/               main version; GLOSSARY.md sets the terms and names; volumes 1 to 5
     ├── french/                volumes 1 to 5
     └── plan/
 ```

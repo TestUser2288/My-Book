@@ -27,25 +27,27 @@ Un lundi de novembre, vous êtes en congé. Un collègue prend le relais, de bon
 chemin = os.path.join(DEPOT, "commandes_2025-10.csv")
 recu = pd.read_csv(chemin)
 print("lignes dans le fichier livré :", len(recu))
-print("chiffre d'affaires du fichier :", fr(recu["montant"].sum(), 0), "€")
-print("chiffre d'affaires réel d'octobre :", fr(VERITE["par_mois"]["2025-10"]["total_original"], 0), "€")
+print("chiffre d'affaires du fichier :", fr(recu["montant"].sum(), 0), "$")
+print("chiffre d'affaires réel d'octobre :", fr(VERITE["par_mois"]["2025-10"]["total_original"], 0), "$")
 print("écart :", fr((recu["montant"].sum() / VERITE["par_mois"]["2025-10"]["total_original"] - 1) * 100, 1, True), "%")
 ```
 <!--sortie-->
 ```text
 lignes dans le fichier livré : 2249
-chiffre d'affaires du fichier : 102 601 €
-chiffre d'affaires réel d'octobre : 120 064 €
+chiffre d'affaires du fichier : 102 601 $
+chiffre d'affaires réel d'octobre : 120 064 $
 écart : −14,5 %
 ```
 
-Le fichier s'est **interrompu en route** : il manque environ une ligne sur sept, donc près de quinze pour cent du chiffre d'affaires. L'exportateur annonçait pourtant 2 645 lignes, mais personne ne l'a comparé à ce qu'il a reçu. La gérante a décidé, pendant trois semaines, avec un chiffre d'octobre trop faible de près de 17 500 €. Aucune faute de calcul : un **processus** qui ne contrôle rien et qui dépend d'une personne.
+Le fichier s'est **interrompu en route** : il manque environ une ligne sur sept, donc près de quinze pour cent du chiffre d'affaires. L'exportateur annonçait pourtant 2 645 lignes, mais personne ne l'a comparé à ce qu'il a reçu. La gérante a décidé, pendant trois semaines, avec un chiffre d'octobre trop faible de près de 17 500 \$. Aucune faute de calcul : un **processus** qui ne contrôle rien et qui dépend d'une personne.
 
 > 💡 **Intuition.** Ce n'est pas la personne en congé qui a failli, c'est la chaîne. Une chaîne manuelle repose sur le regard de quelqu'un qui « sent » que quelque chose cloche ; un programme n'a que les contrôles qu'on lui a écrits. L'automatisation n'est donc pas « faire plus vite » : c'est **écrire ce que le regard faisait sans le dire**.
 
 Ce chapitre construit, pas à pas, la chaîne qui aurait évité cela. Elle lit les fichiers qui arrivent, les contrôle, met de côté ce qui est douteux, charge le reste dans un entrepôt sans jamais le charger deux fois, s'exécute à heure fixe, raconte ce qu'elle fait dans un journal, prévient quand elle échoue, et envoie le rapport. Chaque pièce est simple. Le travail est de les faire tenir ensemble.
 
 ## Le chemin de ce chapitre
+
+Chaque section part d'une question que l'on pose vraiment.
 
 | Section | La question de départ | Ce que vous saurez faire |
 |---|---|---|
@@ -62,7 +64,7 @@ Les sections 2.1 à 2.3 forment le parcours essentiel et se lisent dans l'ordre.
 
 > 📦 **Données du chapitre.** Un **dépôt** de fichiers livrés par le système de commandes de la boutique, dans `donnees/ch02-depot/`, et deux référentiels du volume III (`clients.csv`, `produits.csv`). Tout est **simulé**, avec une graine fixe (script `build/outils_ch02.py`).
 
-Le dépôt contient un fichier par mois de 2025 (`commandes_2025-01.csv` à `commandes_2025-12.csv`), une ligne par **ligne de commande** (identifiant de ligne et de commande, date, client, canal, produit, quantité, montant TTC), et un **manifeste** qui indique, pour chaque fichier, sa date de livraison et le nombre de lignes que l'exportateur dit avoir écrites. Le total des lignes d'origine est celui du volume III : 29 827 lignes, 12 946 commandes, 1 324 764 € de chiffre d'affaires TTC en 2025.
+Le dépôt contient un fichier par mois de 2025 (`commandes_2025-01.csv` à `commandes_2025-12.csv`), une ligne par **ligne de commande** (identifiant de ligne et de commande, date, client, canal, produit, quantité, montant TTC), et un **manifeste** qui indique, pour chaque fichier, sa date de livraison et le nombre de lignes que l'exportateur dit avoir écrites. Le total des lignes d'origine est celui du volume III : 29 827 lignes, 12 946 commandes, 1 324 764 \$ de chiffre d'affaires TTC en 2025.
 
 Trois mois ont été livrés **deux fois** : un premier fichier défectueux, puis un renvoi avec le suffixe `_v2`.
 

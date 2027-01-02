@@ -127,7 +127,7 @@ def page_tableau_de_bord(kpi, prevision, alertes, statuts, titre="Reporting mens
     ax[0].plot(x, a24["ca_ht"].reindex(x) / 1000, color=MUET, lw=1.6, label="2024")
     ax[0].plot(a25.index, a25["ca_ht"] / 1000, color=BLEU, lw=2.2, label="2025")
     ax[0].set_xticks(x)
-    ax[0].set_title("CA hors taxe par mois (k€)", loc="left", fontsize=10)
+    ax[0].set_title("CA hors taxe par mois (k$)", loc="left", fontsize=10)
     ax[0].legend(frameon=False, fontsize=8, loc="upper left")
     ax[1].plot(a25.index, a25["taux_retard"] * 100, color=ORANGE, lw=2.2, marker="o", ms=3.5)
     ax[1].set_xticks(x)
@@ -151,17 +151,18 @@ def page_tableau_de_bord(kpi, prevision, alertes, statuts, titre="Reporting mens
         return f"<div class='c'><div class='l'>{libelle}</div><div class='v'>{valeur}</div>{d}</div>"
 
     ev = lambda a, b: fr((a / b - 1) * 100, 0, signe=True) + " % sur un an"
-    cartes = "".join([carte("CA hors taxe", fr(cur["ca_ht"] / 1000, 1) + " k€", ev(cur["ca_ht"], prec["ca_ht"])),
-                      carte("Marge brute", fr(cur["marge"] / 1000, 1) + " k€", ev(cur["marge"], prec["marge"])),
+    cartes = "".join([carte("CA hors taxe", fr(cur["ca_ht"] / 1000, 1) + " k$", ev(cur["ca_ht"], prec["ca_ht"])),
+                      carte("Marge brute", fr(cur["marge"] / 1000, 1) + " k$", ev(cur["marge"], prec["marge"])),
                       carte("Commandes", fr(cur["commandes"], 0), ev(cur["commandes"], prec["commandes"])),
-                      carte("Panier moyen HT", fr(cur["panier_ht"], 1) + " €"),
+                      carte("Panier moyen HT", fr(cur["panier_ht"], 1) + " $"),
+                      carte("Part du Site", fr(cur["part_site"] * 100, 1) + " %"),
                       carte("Livraisons en retard", fr(cur["taux_retard"] * 100, 1) + " %")])
     al = "".join(f"<li><b class='{g.lower()}'>{g}</b> {m}</li>" for g, m in alertes) or "<li>Aucune alerte.</li>"
     st = "".join(f"<span class='s {'ok' if v == 'SUCCES' else 'ko'}'>{m[5:]} {'✔' if v == 'SUCCES' else '✘'}</span>" for m, v in statuts.items())
     return f"""<!doctype html><html lang="fr"><meta charset="utf-8"><title>{titre}</title><style>
 body{{font-family:DejaVu Sans,sans-serif;margin:0;padding:16px 20px;color:#0b0b0b;background:#fcfcfb;width:1060px}}
 h1{{font-size:19px;margin:0}} .sous{{color:#52514e;font-size:12px;margin:2px 0 12px}}
-.k{{display:flex;gap:10px}} .c{{border:1px solid #c3c2b7;border-radius:6px;padding:8px 12px;width:178px;background:#fff}}
+.k{{display:flex;gap:10px}} .c{{border:1px solid #c3c2b7;border-radius:6px;padding:8px 12px;width:142px;background:#fff}}
 .l{{font-size:11px;color:#52514e}} .v{{font-size:22px;font-weight:bold;margin-top:2px}} .d{{font-size:11px;color:#52514e}}
 img{{width:1060px;margin-top:10px}} ul{{font-size:12px;margin:6px 0 8px 18px;padding:0}} .critique,.attention{{margin-right:6px}} .critique{{color:#b3261e}} .attention{{color:#9a5b00}}
 .s{{display:inline-block;font-size:11px;border:1px solid #c3c2b7;border-radius:4px;padding:1px 6px;margin-right:4px}} .ok{{color:#1a6b2f}} .ko{{color:#b3261e;font-weight:bold}}

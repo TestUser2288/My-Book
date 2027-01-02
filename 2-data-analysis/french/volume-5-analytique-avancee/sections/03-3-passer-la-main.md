@@ -83,15 +83,15 @@ Quand on passe la main, on remet un **dossier**, pas un notebook. Il permet à q
 | Rubrique | Contenu pour le cas « rachat à 90 jours » |
 |---|---|
 | **Question et décision** | Quels clients contacter par courrier ? Décision prise une fois par trimestre, par la gérante. |
-| **Population** | Clients ayant au moins une commande avant la date de coupure (3 605 au 30/06/2024 ; 4 409 au 30/06/2025). |
-| **Cible et fenêtre** | `y` = au moins une commande dans les 90 jours suivant la coupure. Taux : 40,8 % en 2024, 37,4 % en 2025. « Pas de rachat » n'est pas « client perdu » (40 % reviennent entre 91 et 270 jours). |
-| **Coupure et séparation** | Entraînement 30/06/2024, test 30/06/2025, même saison. Aucune ligne de test n'a servi à choisir quoi que ce soit. |
+| **Population** | Clients ayant au moins une commande jusqu'à la date de coupure (3 605 au 30/06/2024 ; 4 409 au 30/06/2025). |
+| **Cible et fenêtre** | `y` = au moins une commande dans les 90 jours suivant la coupure. Taux : 40,8 % en 2024, 37,4 % en 2025. « Pas de rachat » n'est pas « client perdu » (40 % reviennent entre le 91e et le 184e jour). |
+| **Coupure et séparation** | Entraînement 30/06/2024, test 30/06/2025, même saison. Ce test a déjà été regardé (choix des dix variables, comparaison des modèles) : le verdict final doit venir d'une autre coupure. |
 | **Variables** | Dix variables stables (récence, commandes sur 12 et 3 mois, montant sur 12 mois, panier, part du Site, catégories, taux de retour, fidélité, rythme). **Exclues volontairement** : nombre total de commandes et ancienneté (elles vieillissent), tout ce qui est lu après la coupure (fuite). |
 | **Références et métriques** | Référence : tri par récence (AUC 0,655). Modèle : AUC 0,724 ; Brier 0,1986 ; 37 % des acheteurs touchés en contactant 20 % des clients. |
 | **Ce qui a été essayé** | Arbre de profondeur 3 (0,710), boosting (0,716) : pas mieux que la régression sur ces données. |
 | **Contraintes** | Respect du consentement (61 % des clients) ; scores recalculés chaque trimestre ; explicable à la gérante. |
 | **Critères de réussite** | AUC ≥ 0,76 sur la coupure du 30/09/2025, écart moyen entre probabilité prévue et rachats observés inférieur à 2 points, et marge nette positive dans un essai aléatoire de la campagne. |
-| **Risques et limites** | Effet du message **non mesuré** ; saison (la probabilité moyenne passe de 37 % à 49 % d'une coupure à l'autre) ; informations nouvelles possibles (avis clients, navigation du site) non exploitées. |
+| **Risques et limites** | Effet du message **non mesuré** ; saison (la part de rachats passe de 37 % à 49 % d'une coupure à l'autre) ; informations nouvelles possibles (avis clients, navigation du site) non exploitées. |
 
 Ce dossier contient ce que l'équipe suivante cherchera en premier : la **cible**, la **coupure**, ce qui a **déjà échoué**, et le **critère** qui dira si l'on a gagné. Les critères de réussite sont fixés **avant** le travail : sinon, on les ajuste au résultat.
 
@@ -102,7 +102,7 @@ Ce dossier contient ce que l'équipe suivante cherchera en premier : la **cible*
 Un modèle n'est pas une réponse, c'est un **appareil de mesure**, et un appareil se surveille. Le monde change (saison, offres, clientèle) ; le modèle, lui, reste figé sur le passé de son entraînement. Mesurons ce qui arrive au modèle de la section 3.2, entraîné sur la coupure de juin 2024, quand on l'utilise aux coupures suivantes. On le compare à une version qui connaît le **trimestre de la coupure** (une variable connue à l'avance, entraînée sur les quatre premières coupures trimestrielles).
 
 ```python
-S = O.panel(d)                                              # un instantané par trimestre, de fin 2023 à fin 2025
+S = O.panel(d)                                              # un instantané par trimestre, de fin 2023 à septembre 2025
 fige = O.modele_log().fit(inst_tr[O.VARS], inst_tr["y"])                                      # entraîné une fois, en juin 2024
 tr4 = pd.concat([S[c] for c in O.COUPURES[:4]])                                               # coupures jusqu'à fin septembre 2024
 saison = O.modele_log().fit(O.avec_saison(tr4), tr4["y"].values)                               # idem, avec le trimestre de la coupure
@@ -136,7 +136,7 @@ figure : ch03-derive.png
 
 ![Part de clients qui rachètent à chaque coupure (observée), probabilité moyenne annoncée par le modèle figé, et par le modèle qui connaît le trimestre. L'AUC du modèle figé, indiquée en bas, reste stable.](figures/ch03-derive.png)
 
-Le modèle figé annonce environ 39 % de rachats **à toutes les dates**, alors que la réalité oscille entre 37 % et 49 % : il manque la hausse de fin d'année (octobre à décembre), de près de **dix points**. Pourtant son **AUC reste stable** (0,72 à 0,75) : il classe toujours aussi bien les clients, mais **il ne dit plus la bonne probabilité**. Pour une campagne de ciblage (qui n'utilise que l'ordre), ce n'est pas grave ; pour un calcul de coût (qui utilise la probabilité, comme à la section 3.2.12), c'est une erreur directe. Le modèle qui connaît le trimestre de la coupure suit la réalité (50,4 % annoncés pour 48,6 % observés en octobre).
+Le modèle figé annonce 39 % ou 40 % de rachats **à toutes les dates**, alors que la réalité oscille entre 37 % et 49 % : il manque la hausse de fin d'année (octobre à décembre), de près de **dix points**. Pourtant son **AUC reste stable** (0,72 à 0,75) : il classe toujours aussi bien les clients, mais **il ne dit plus la bonne probabilité**. Pour une campagne de ciblage (qui n'utilise que l'ordre), ce n'est pas grave ; pour un calcul de coût (qui utilise la probabilité, comme à la section 3.2.12), c'est une erreur directe. Le modèle qui connaît le trimestre de la coupure suit la réalité (50,4 % annoncés pour 48,6 % observés d'octobre à décembre).
 
 Deux remèdes existent, qui se combinent. **Ajouter la variable manquante** (la saison, ici) quand elle est connue à l'avance. **Recalibrer** : ajuster le niveau moyen des probabilités sur la dernière période dont les résultats sont connus. Mais attention, **les résultats d'un modèle de rachat à 90 jours ne sont connus que 90 jours plus tard** : on ne peut juger le modèle qu'avec un trimestre de retard. D'où un plan de surveillance à deux vitesses.
 
@@ -180,7 +180,7 @@ assert list(g["clients"]) == [1190, 2301, 918]
 assert 0.385 < g["annoncé"].min() and g["annoncé"].max() < 0.40 and 0.295 < g["contactés"].min() and g["contactés"].max() < 0.31 and 0.36 < g["observé"].min() and g["observé"].max() < 0.385
 ```
 
-Dans les trois tranches, le modèle annonce de 39 % à 40 % de rachats pour 36 % à 38 % observés : une légère surestimation, **la même partout** ; et la part de clients contactés va de 30 % à 31 %. On n'observe pas de décalage qui obligerait à revoir le modèle. Ce contrôle n'est **pas une preuve d'équité** : il ne regarde qu'une variable, sur un seul critère, et des données simulées. Mais il montre la bonne habitude : **regarder les groupes avant de lancer**, pas après la première plainte. (Le sujet est traité plus à fond dans la série 1 ; le chapitre 12 du volume III, sur les ressources humaines, en donne un cas où il devient délicat.)
+Dans les trois tranches, le modèle annonce de 39 % à 40 % de rachats pour 36 % à 38 % observés : une légère surestimation, **la même partout** ; et la part de clients contactés va de 30 % à 31 %. On n'observe pas de décalage qui obligerait à revoir le modèle. Ce contrôle n'est **pas une preuve d'équité** : il ne regarde qu'une variable, à travers quelques moyennes, sur des données simulées. Mais il montre la bonne habitude : **regarder les groupes avant de lancer**, pas après la première plainte. (Le sujet est traité plus à fond dans la série 1 ; le chapitre 12 du volume III, sur les ressources humaines, en donne un cas où il devient délicat.)
 
 > ⚠️ **Piège.** Retirer une variable sensible du modèle ne suffit pas à le rendre équitable : d'autres variables (la ville, le canal d'achat) peuvent en porter une trace. C'est pourquoi on **mesure** les résultats par groupe, au lieu de supposer que « sans la variable, il n'y a pas de problème ».
 

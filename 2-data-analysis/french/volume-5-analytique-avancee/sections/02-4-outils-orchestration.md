@@ -6,6 +6,8 @@ Notre pipeline tient dans un script, un cron et une table des exécutions. C'est
 
 ### 2.4.1 Ce que cron ne sait pas faire
 
+cron lance une commande à une heure donnée, et c'est tout. Le tableau compare ce qu'il vous laisse écrire à ce qu'apporte un outil d'orchestration.
+
 | Besoin | cron + script | Outil d'orchestration |
 |---|---|---|
 | **Dépendances** entre tâches (la tâche C attend A **et** B) | à écrire à la main | déclarées dans un graphe, respectées par le planificateur |
@@ -20,16 +22,17 @@ La contrepartie est réelle : un orchestrateur est un **système de plus à inst
 
 ### 2.4.2 Airflow : planifier et superviser des graphes de tâches
 
-**Apache Airflow** est un orchestrateur libre. On y décrit un **DAG** (le graphe orienté acyclique de la section 2.2.1) en Python : chaque nœud est une **tâche**, créée à partir d'un **opérateur** (exécuter une fonction Python, une commande, une requête SQL…), et les dépendances s'écrivent avec un opérateur `>>`. Le planificateur lance les exécutions selon un calendrier, un serveur web montre l'état de chaque tâche pour chaque date, et chaque exécution est associée à une **date logique** : on peut donc demander au système de rejouer les dates passées (*catchup*, *backfill*).
+**Apache Airflow** est un orchestrateur libre. On y décrit un **DAG** (le graphe orienté acyclique de la section 2.2.1) en Python : chaque nœud est une **tâche**, créée à partir d'un **opérateur** (exécuter une fonction Python, une commande, une requête SQL…), et les dépendances s'écrivent avec un opérateur `>>`. Le planificateur lance les exécutions selon un calendrier, une interface web montre l'état de chaque tâche pour chaque date, et chaque exécution est associée à une **date logique** : on peut donc demander au système de rejouer les dates passées (*catchup*, *backfill*).
 
-Voici l'allure d'un DAG pour notre chaîne. **Ce code n'est pas exécuté ici** et la syntaxe (en particulier le paramètre de calendrier) varie selon la version : il sert à montrer la forme, pas à être recopié.
+Voici l'allure d'un DAG pour notre chaîne, dans le style d'Airflow 3. **Ce code n'est pas exécuté ici** et la syntaxe (en particulier les imports et le paramètre de calendrier) varie selon la version : il sert à montrer la forme, pas à être recopié.
 
 ```python noexec
-from airflow import DAG
-from airflow.operators.python import PythonOperator
 from datetime import datetime
+from airflow.sdk import DAG
+from airflow.providers.standard.operators.python import PythonOperator
 
-with DAG("commandes_mensuelles", start_date=datetime(2025, 1, 1), schedule="0 6 3 * *", catchup=True, max_active_runs=1) as dag:
+with DAG("commandes_mensuelles", start_date=datetime(2025, 1, 1), schedule="0 6 3 * *",
+         catchup=True, max_active_runs=1) as dag:
     extraire = PythonOperator(task_id="extraire", python_callable=extraire_fichier)
     transformer = PythonOperator(task_id="transformer", python_callable=transformer_lignes)
     charger = PythonOperator(task_id="charger", python_callable=charger_entrepot, retries=3)
@@ -37,7 +40,7 @@ with DAG("commandes_mensuelles", start_date=datetime(2025, 1, 1), schedule="0 6 
     extraire >> transformer >> charger >> controler
 ```
 
-Retrouvez, dans ces lignes, des notions de la section 2.2 : l'expression cron (`schedule`), l'exécution unique à la fois (`max_active_runs`), le rattrapage (`catchup`), les reprises (`retries`) et le graphe de dépendances (`>>`). Ce que l'outil apporte, ce n'est pas une idée nouvelle : c'est la **tuyauterie** (interface, historique, reprise ciblée, alertes) qu'on aurait dû écrire. Ce qu'il ne fait **pas** : il n'écrit pas les tâches, et un DAG dont les tâches ne sont pas idempotentes se rejoue mal avec Airflow comme sans lui.
+Retrouvez, dans ces lignes, des notions de la section 2.2 : l'expression cron (`schedule`), l'exécution unique à la fois (`max_active_runs`), le rattrapage (`catchup`, à demander explicitement : il est désactivé par défaut depuis Airflow 3), les reprises (`retries`) et le graphe de dépendances (`>>`). Ce que l'outil apporte, ce n'est pas une idée nouvelle : c'est la **tuyauterie** (interface, historique, reprise ciblée, alertes) qu'on aurait dû écrire. Ce qu'il ne fait **pas** : il n'écrit pas les tâches, et un DAG dont les tâches ne sont pas idempotentes se rejoue mal avec Airflow comme sans lui.
 
 ### 2.4.3 dbt : la transformation en SQL, testée et documentée
 
@@ -59,7 +62,7 @@ models:
   - name: ca_mois
     columns:
       - name: ca_ttc
-        tests: [not_null]
+        data_tests: [not_null]      # s'écrivait « tests: » avant dbt 1.8
 ```
 
 Les modèles peuvent être matérialisés en **vue** (calculée à la lecture), en **table** (recalculée à chaque exécution), ou en table **incrémentale** (on n'ajoute que les nouvelles lignes). Ce dernier mode retrouve **exactement** le piège de la section 2.1.4 : s'il se fonde sur « les lignes plus récentes que la dernière date chargée », il rate les **corrections** de lignes anciennes, et les équipes ajoutent en pratique une fenêtre de recouvrement ou une clé de fusion. Un outil ne vous dispense pas de comprendre le problème qu'il résout.
@@ -196,6 +199,8 @@ Les modèles corrects passent (zéro ligne en défaut), le modèle fautif échou
 > ⚠️ **Piège : l'outil ne remplace pas le jugement.** Un test « unique » passe sur un modèle qui contient une somme **fausse**. Les tests attrapent des catégories d'erreurs, pas toutes ; les rapprochements de la section 2.3.5 (lignes et montants conservés, retombée sur une autre source) restent indispensables.
 
 ### 2.4.7 Choisir
+
+Il n'y a pas de meilleur outil, seulement un outil adapté à une situation. En voici quatre, courantes.
 
 | Votre situation | Raisonnable |
 |---|---|

@@ -34,7 +34,7 @@ exces mars : 4404 | quarantaine : {'client inconnu': 18, 'doublon exact': 25, 'm
 
 | Défaut programmé | Détecté ou traité par | Résultat |
 |---|---|---|
-| **Mars** : 12 montants multipliés par 10 dans le premier fichier (4 404 € en trop) | le renvoi du 14 avril, chargé **par fusion** | les 12 montants sont corrigés ; aucun doublon |
+| **Mars** : 12 montants multipliés par 10 dans le premier fichier (4 404 \$ en trop) | le renvoi du 14 avril, chargé **par fusion** | les 12 montants sont corrigés ; aucun doublon |
 | **Mai** : la colonne des montants s'appelle `total_ligne` | le contrat (alias écrit) | chargé normalement |
 | **Juillet** : dates en `JJ/MM/AAAA` | le contrat (format toléré, écrit) | chargé normalement |
 | **Août** : fichier en `cp1252` | la lecture avec repli, puis la liste des canaux connus | chargé normalement |
@@ -43,9 +43,9 @@ exces mars : 4404 | quarantaine : {'client inconnu': 18, 'doublon exact': 25, 'm
 | **Novembre** : 25 lignes en double exact | la quarantaine (« doublon exact ») | 25 lignes écartées, **alerte « attention »** (0,7 % de rejets) |
 | **18 lignes orphelines** (client absent du référentiel) | la quarantaine (« client inconnu ») | 18 lignes écartées ; chacune peut être réintégrée après correction du référentiel |
 | **9 montants négatifs** (avoirs) | la quarantaine (« montant négatif ») | 9 lignes écartées |
-| **Total** | rapprochement avec la base du volume III | **1 324 763,72 €**, au centime, et un état **identique** que l'on rejoue l'histoire ou qu'on rattrape les derniers fichiers |
+| **Total** | rapprochement avec la base du volume III | **1 324 763,72 \$**, au centime, et un état **identique** que l'on rejoue l'histoire ou qu'on rattrape les derniers fichiers |
 
-La chaîne a retrouvé tout ce qui avait été injecté, sans en inventer. Retenez la méthode plus que les nombres : on **programme** les défauts, on **écrit** ce que l'on s'attend à trouver, et on compare. C'est ainsi qu'on teste un pipeline : sur des cas où l'on connaît la réponse.
+La chaîne a retrouvé tout ce qui avait été injecté, sans en inventer. Une remarque honnête : rien, dans le pipeline lui-même, n'avait remarqué les montants de mars. Avant l'arrivée du renvoi, l'entrepôt comptait 4 404 \$ de trop, et seul un rapprochement avec une autre source aurait pu le montrer. Retenez la méthode plus que les nombres : on **programme** les défauts, on **écrit** ce que l'on s'attend à trouver, et on compare. C'est ainsi qu'on teste un pipeline : sur des cas où l'on connaît la réponse.
 
 ### Les pièges du chapitre
 

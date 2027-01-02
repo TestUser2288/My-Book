@@ -1,0 +1,71 @@
+{
+ "total_original": 1324763.72,
+ "original_rows": 29827,
+ "orders": 12946,
+ "by_month": {
+  "2025-01": {
+   "original_rows": 2225,
+   "file_rows": 2227,
+   "total_original": 89178.95
+  },
+  "2025-02": {
+   "original_rows": 1711,
+   "file_rows": 1712,
+   "total_original": 72642.44
+  },
+  "2025-03": {
+   "original_rows": 2023,
+   "file_rows": 2028,
+   "total_original": 89787.3
+  },
+  "2025-04": {
+   "original_rows": 2225,
+   "file_rows": 2228,
+   "total_original": 98580.53
+  },
+  "2025-05": {
+   "original_rows": 2387,
+   "file_rows": 2388,
+   "total_original": 105272.03
+  },
+  "2025-06": {
+   "original_rows": 2330,
+   "file_rows": 2333,
+   "total_original": 106930.12
+  },
+  "2025-07": {
+   "original_rows": 2240,
+   "file_rows": 2243,
+   "total_original": 111220.87
+  },
+  "2025-08": {
+   "original_rows": 1803,
+   "file_rows": 1807,
+   "total_original": 89898.36
+  },
+  "2025-09": {
+   "original_rows": 2521,
+   "file_rows": 2522,
+   "total_original": 113452.74
+  },
+  "2025-10": {
+   "original_rows": 2644,
+   "file_rows": 2645,
+   "total_original": 120063.92
+  },
+  "2025-11": {
+   "original_rows": 3459,
+   "file_rows": 3484,
+   "total_original": 143891.58
+  },
+  "2025-12": {
+   "original_rows": 4259,
+   "file_rows": 4262,
+   "total_original": 183844.88
+  }
+ },
+ "orphans": 18,
+ "negatives": 9,
+ "november_duplicates": 25,
+ "march_wrong_rows": 12
+}

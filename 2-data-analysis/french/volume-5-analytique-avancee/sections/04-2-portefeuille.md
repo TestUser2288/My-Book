@@ -4,7 +4,7 @@ Un **portefeuille** est l'ensemble des contrats (ou des prêts) qu'une société
 
 ### 4.2.1 À l'assurance : mix et rentabilité par segment
 
-On appelle **mix** la répartition du portefeuille entre ses segments (âge, zone, usage, canal de vente…). Un portefeuille est rentable si **chaque segment** paie, ou si les segments qui perdent sont assez petits pour être compensés. Pour le savoir, on met côte à côte, pour chaque segment, sa **part de l'exposition**, sa **part des primes**, sa **fréquence**, son **S/P** et son **ratio combiné**.
+On appelle **mix** la répartition du portefeuille entre ses segments (âge, zone, usage, canal de vente…). Un portefeuille est rentable si **chaque segment** paie, ou si les segments qui perdent sont assez petits pour être compensés. Pour le savoir, on met côte à côte, pour chaque segment, sa **part de l'exposition**, sa **part des primes**, sa **fréquence**, son **S/P** (sur le coût ultime vrai, comme en 4.1.6) et son **ratio combiné**.
 
 ```python
 t = O.table_sp(d, "classe_age").loc[["< 25 ans", "25-39 ans", "40-59 ans", "60 ans et +"]]
@@ -23,13 +23,13 @@ classe_age
 60 ans et +       18.5         16.7        6.0   60.2     88.2       468.0
 ```
 
-Les moins de 25 ans représentent **7,4 %** de l'exposition et **18 %** des primes : ils paient cher, mais pas assez. Leur fréquence est de **22,5 %** par année-police, contre 5,1 % pour les 40-59 ans, soit **4,4 fois plus** ; leur S/P atteint **102 %** et leur ratio combiné **130 %**. Ce segment perd à lui seul environ **1,3 million d'euros** sur quatre ans, que gagnent les autres segments. Le tarif corrige le risque dans le bon sens, mais **pas assez** : nous le mesurerons avec un modèle en section 4.4.
+Les ratios sont en pour cent ; `resultat_k` est le résultat technique en milliers de dollars. Les moins de 25 ans représentent **7,4 %** de l'exposition et **18 %** des primes : ils paient cher, mais pas assez. Leur fréquence est de **22,5 %** par année-police, contre 5,1 % pour les 40-59 ans, soit **4,4 fois plus** ; leur S/P atteint **102 %** et leur ratio combiné **130 %**. Ce segment perd à lui seul environ **1,3 million de dollars** sur quatre ans, que gagnent les autres segments. Le tarif corrige le risque dans le bon sens, mais **pas assez** : nous le mesurerons avec un modèle en section 4.4.
 
 > ⚠️ **Piège : lire un ratio par segment sans regarder le volume.** Un segment qui a un très mauvais ratio mais 3 % de l'exposition ne se traite pas comme un segment qui pèse 30 %. Et, on l'a vu en 4.1.6, un ratio de petit segment peut n'être que du hasard : un tableau de portefeuille sérieux donne, pour chaque ligne, **l'effectif et un intervalle**.
 
 ### 4.2.2 Au crédit : encours, tranches de retard et créances douteuses
 
-La banque finance des particuliers (crédits à la consommation) et des professionnels (commerces, entreprises de services, du bâtiment, de la restauration, de l'industrie). Au total, **12 000 prêts** ont été octroyés de janvier 2022 à juin 2025, pour **180,7 M€** (9 062 prêts à des particuliers, 2 938 à des professionnels ; le prêt médian est de 9 900 €). Chaque mois, pour chaque prêt encore actif, on connaît l'**encours** (le capital restant dû) et le **nombre de jours de retard** sur la dernière échéance.
+La banque finance des particuliers (crédits à la consommation) et des professionnels (commerces, entreprises de services, du bâtiment, de la restauration, de l'industrie). Au total, **12 000 prêts** ont été octroyés de janvier 2022 à juin 2025, pour **180,7 M\$** (9 062 prêts à des particuliers, 2 938 à des professionnels ; le prêt médian est de 9 900 \$). Chaque mois, pour chaque prêt encore actif, on connaît l'**encours** (le capital restant dû) et le **nombre de jours de retard** sur la dernière échéance.
 
 On range les prêts dans cinq **tranches de retard** : **0** (à jour), **1 à 29 jours**, **30 à 59 jours**, **60 à 89 jours**, et **90 jours ou plus**. La dernière est conventionnelle : on parle de **défaut** à partir de 90 jours de retard, et de **créances douteuses** pour les encours des prêts en défaut. Cette convention est un choix de gestion ; les cadres réglementaires internationaux en proposent des définitions plus détaillées, qui ne sont pas reproduites ici.
 
@@ -66,7 +66,7 @@ print(sel.round(3).to_string())
 2025-12-01     56.7      4.5         0.073       0.625
 ```
 
-Le taux de créances douteuses passe de **3,9 %** (décembre 2024) à **5,4 %** (juin 2025), puis à **7,3 %** (décembre 2025), et le taux de couverture baisse de 75 % à 62 %. Faut-il s'alarmer ? Il faut d'abord regarder le **dénominateur** : l'encours sain **baisse** de 76,2 à 56,7 M€ entre juin et décembre 2025. La raison est un fait propre à notre jeu de données : **aucun prêt n'a été octroyé après juin 2025**, le portefeuille s'éteint donc par amortissement, alors que les créances douteuses (entrées en défaut sur les douze derniers mois) ne diminuent presque pas. Une partie de la hausse du taux est donc **mécanique**.
+Les montants sont en millions de dollars. Le taux de créances douteuses passe de **3,9 %** (décembre 2024) à **5,4 %** (juin 2025), puis à **7,3 %** (décembre 2025), et le taux de couverture baisse de 75 % à 62 %. Faut-il s'alarmer ? Il faut d'abord regarder le **dénominateur** : l'encours sain **baisse** de 76,2 à 56,7 M\$ entre juin et décembre 2025. La raison est un fait propre à notre jeu de données : **aucun prêt n'a été octroyé après juin 2025**, le portefeuille s'éteint donc par amortissement, alors que les créances douteuses (entrées en défaut sur les douze derniers mois) ne diminuent pas : elles augmentent même un peu, de 4,3 à 4,5 M\$. Une partie de la hausse du taux est donc **mécanique**.
 
 > 💡 **Intuition.** Un ratio peut monter parce que son numérateur augmente **ou** parce que son dénominateur diminue. Sur un portefeuille qui s'éteint, ou sur un portefeuille jeune qui grossit vite, le taux de créances douteuses est un mauvais thermomètre. C'est une raison de plus pour suivre les **cohortes d'octroi** à âge égal, qui ne dépendent pas de la taille du portefeuille à la date de mesure.
 
@@ -76,7 +76,7 @@ Une **cohorte d'octroi** (ou **millésime**) regroupe les prêts accordés penda
 
 > Le millésime « 2023 S1 » compte 1 000 prêts suivis depuis 24 mois : 90 sont en défaut, soit **9,0 %**. Le millésime « 2025 S1 » compte 1 000 prêts suivis depuis 6 mois : 18 sont en défaut, soit **1,8 %**. Le second est-il cinq fois meilleur ? Non : il a eu **quatre fois moins de temps** pour se dégrader. À six mois, le premier millésime en avait 20 sur 1 000, soit 2,0 % : presque identique.
 
-Il faut donc comparer **à âge égal** : pour chaque millésime et chaque âge (en mois depuis l'octroi), on calcule le **risque de défaut du mois** (défauts du mois ÷ prêts encore suivis à cet âge), puis on **cumule** : la probabilité d'avoir fait défaut à l'âge *a* est 1 − Π(1 − risque du mois). La courbe s'arrête quand moins de 300 prêts restent suivis : c'est la **troncature à droite** (volume III, chapitre 4).
+Il faut donc comparer **à âge égal** : pour chaque millésime et chaque âge (en mois depuis l'octroi), on calcule le **risque de défaut du mois** (défauts du mois ÷ prêts encore suivis à cet âge), puis on **cumule** : la probabilité d'avoir fait défaut à l'âge *a* est 1 − Π(1 − risque du mois). La courbe s'arrête quand moins de 300 prêts restent suivis : c'est la **censure à droite** (volume III, chapitre 4).
 
 ```python
 cc = O.courbes_cohortes(d)
@@ -106,7 +106,7 @@ figure : ch04-cohortes.png
 
 ![À gauche, la part brute de prêts en défaut par millésime (trompeuse : les récents ont eu moins de temps). À droite, le défaut cumulé à âge égal : le millésime 2024 S1 se détache.](figures/ch04-cohortes.png)
 
-Le taux brut classe les millésimes de façon absurde : 2025 S1 paraît le meilleur (2,9 %), 2024 S2 aussi (6,2 %). À âge égal, l'image est différente : à 12 mois, le millésime **2024 S1** est à **6,7 %** de défaut contre 4,1 à 5,3 % pour les quatre premiers millésimes ; à 18 mois, il est à **11,4 %** contre 7,6 à 8,3 %. C'est un millésime **plus risqué**, ce qui correspond à une explication plausible (des critères d'octroi relâchés au premier semestre 2024 : nous le savons parce que le simulateur l'a programmé, mais un analyste le *découvrirait* par cette analyse et irait vérifier auprès de la direction du crédit). Le millésime suivant (2024 S2) retrouve une courbe proche des autres.
+Le taux brut classe les millésimes de façon absurde : 2025 S1 paraît le meilleur (2,9 %), 2024 S2 aussi (6,2 %). À âge égal, l'image est différente : à 12 mois, le millésime **2024 S1** est à **6,7 %** de défaut contre 4,1 à 5,3 % pour les quatre premiers millésimes ; à 18 mois, il est à **11,4 %** contre 7,6 à 8,3 %. C'est un millésime **plus risqué**, ce qui correspond à une explication plausible (des critères d'octroi relâchés au premier semestre 2024 : nous le savons parce que le simulateur l'a programmé, mais un analyste le *découvrirait* par cette analyse et irait vérifier auprès de la direction du crédit). Le millésime suivant (2024 S2) retrouve une courbe plus proche des autres (5,7 % à 12 mois).
 
 > ⚠️ **Piège : une cohorte récente ne se juge pas sur son taux brut.** Un millésime qui n'a que trois mois ne dit rien de ses défauts à dix-huit mois. Les courbes à âge égal sont le seul outil honnête, **avec leurs effectifs** (on ne garde que les âges où il reste assez de prêts observés).
 
@@ -160,13 +160,13 @@ print(O.proba_defaut_horizon(n).mul(100).round(1).to_string())
 60-89  100.0  100.0  100.0  100.0
 ```
 
-Un prêt à jour fait défaut dans les 6 mois avec une probabilité de **1,6 %** ; un prêt en retard de moins de 30 jours, de **4,5 %** ; un prêt en retard de 30 à 59 jours, de **41,6 %**. On tient là un **outil de provisionnement** (les taux de provision par tranche doivent croître comme ces probabilités) et un **outil d'alerte** (la tranche 30-59 jours est un signal fort). La section 4.5 va plus loin en cherchant des signaux **avant** les premiers retards.
+Un prêt à jour fait défaut dans les 6 mois avec une probabilité de **1,6 %** ; un prêt en retard de moins de 30 jours, de **4,5 %** ; un prêt en retard de 30 à 59 jours, de **41,6 %**. On tient là un **outil de provisionnement** (les taux de provision par tranche doivent croître comme ces probabilités, multipliées par la part de l'encours que l'on perd en cas de défaut) et un **outil d'alerte** (la tranche 30-59 jours est un signal fort). La section 4.5 va plus loin en cherchant des signaux **avant** les premiers retards.
 
 ### 4.2.5 La concentration du portefeuille
 
 Même si chaque prêt est sain, un portefeuille peut être **fragile** parce qu'il dépend trop d'un secteur, d'une région, d'un client. La **concentration** mesure cette dépendance. La mesure la plus simple est la **part** de chaque catégorie dans l'encours ; un indicateur de synthèse est l'**indice de Herfindahl-Hirschman** (HHI), la **somme des carrés des parts**.
 
-> 📐 **HHI.** Pour *n* catégories de parts *s*₁, …, *s*ₙ (somme égale à 1) : HHI = Σ *s*ᵢ². Il vaut 1/*n* quand toutes les parts sont égales (diversification maximale) et 1 quand tout est dans une seule catégorie.
+> 📐 **HHI.** Pour *n* catégories de parts *s*₁, …, *s*ₙ (somme égale à 1) : HHI = Σ *s*ᵢ². Il vaut 1/*n* quand toutes les parts sont égales (diversification maximale) et 1 quand tout est dans une seule catégorie. (On le trouve aussi sur une échelle de 0 à 10 000, quand les parts sont écrites en pourcentage.)
 
 Par exemple, avec quatre catégories à 40 %, 30 %, 20 % et 10 % : 0,16 + 0,09 + 0,04 + 0,01 = **0,30**, à comparer à 1/4 = 0,25 pour une répartition égale.
 
@@ -220,7 +220,7 @@ figure : ch04-secteurs.png
 
 ![À gauche, taux de défaut annuel pour 100 prêts par secteur en 2024 et en 2025, avec intervalle à 95 %. À droite, la part de chaque secteur dans l'encours sain et l'indice de concentration.](figures/ch04-secteurs.png)
 
-Le taux de défaut du **Commerce** passe de **6,0** à **8,8** défauts par an pour 100 prêts, celui de la **Restauration** de **4,3** à **7,7**. Pris séparément, chaque secteur a un intervalle large (dix défauts seulement pour la Restauration en 2024). En les regroupant, la comparaison devient plus nette : 37 défauts en 2024 et 75 défauts en 2025 pour les deux secteurs ensemble, soit **5,5 puis 8,5** défauts par an pour 100 prêts (un facteur 1,5). Un test sur la répartition des défauts entre les deux périodes (test binomial, en tenant compte des prêts-mois de chaque période) donne une **p-valeur de 0,03** : la hausse n'est probablement pas due au hasard. D'autres secteurs montrent aussi des variations (l'industrie passe de 4 à 10 défauts) mais avec **trop peu de défauts** pour conclure.
+Dans le tableau, « avant » désigne 2024 et « apres » 2025. Le taux de défaut du **Commerce** passe de **6,0** à **8,8** défauts par an pour 100 prêts, celui de la **Restauration** de **4,3** à **7,7**. Pris séparément, chaque secteur a un intervalle large (dix défauts seulement pour la Restauration en 2024). En les regroupant, la comparaison devient plus nette : 37 défauts en 2024 et 75 défauts en 2025 pour les deux secteurs ensemble, soit **5,5 puis 8,5** défauts par an pour 100 prêts (un facteur 1,5). Un test sur la répartition des défauts entre les deux périodes (test binomial, en tenant compte des prêts-mois de chaque période) donne une **p-valeur de 0,03** : la hausse n'est probablement pas due au hasard seul. Deux précautions. Nous avons choisi ces deux secteurs **après** avoir vu le tableau, ce qui rend la p-valeur trop optimiste (volume III, chapitre 2, comparaisons multiples) : c'est un signal à suivre, pas une preuve. Et les prêts de 2025 n'ont pas le même âge que ceux de 2024 ; mais les particuliers, qui ont vieilli de façon comparable, ne bougent presque pas (de 4,5 à 4,7), ce qui rend cette explication peu probable. D'autres secteurs montrent aussi des variations (l'industrie passe de 4 à 10 défauts) mais avec **trop peu de défauts** pour conclure.
 
 ```python hide
 from scipy.stats import binomtest
@@ -233,7 +233,7 @@ print(cr.to_dict(), round(pv, 3), (12 * cr["dfl"] / cr["pm"] * 100).round(2).to_
 {'pm': {'apres': 10651, 'avant': 8149}, 'dfl': {'apres': 75, 'avant': 37}} 0.028 {'apres': 8.45, 'avant': 5.45}
 ```
 
-La dérive de ces deux secteurs rencontre une **concentration** : ils représentent 23 % de l'encours sain. C'est exactement le genre de situation qu'un tableau de suivi doit signaler à la directrice : « *deux secteurs qui pèsent près du quart du portefeuille voient leur taux de défaut augmenter de moitié ; nous recommandons d'examiner les nouveaux octrois dans ces secteurs et de revoir les provisions.* » Cette phrase **n'affirme pas la cause** : le simulateur nous la dit (un choc programmé sur 2025), mais dans la réalité l'analyste signalerait le fait, proposerait des hypothèses (conjoncture, saisonnalité, un lot de dossiers particulier) et demanderait à la direction du crédit de les vérifier.
+La dérive de ces deux secteurs rencontre une **concentration** : ils représentent 23 % de l'encours sain. C'est exactement le genre de situation qu'un tableau de suivi doit signaler à la directrice : « *deux secteurs qui pèsent près du quart du portefeuille voient leur taux de défaut augmenter de moitié ; nous recommandons d'examiner les nouveaux octrois dans ces secteurs et de revoir les provisions.* » Cette phrase **n'affirme pas la cause** : le simulateur nous la dit (un choc programmé en 2025 : risque multiplié par 1,6 pour le Commerce et par 1,4 pour la Restauration), mais dans la réalité l'analyste signalerait le fait, proposerait des hypothèses (conjoncture, saisonnalité, un lot de dossiers particulier) et demanderait à la direction du crédit de les vérifier.
 
 > ✅ **À retenir.** (1) À l'assurance, le **mix** et le **ratio par segment** (avec effectifs et intervalles) montrent où le portefeuille perd de l'argent ; (2) au crédit, on range les prêts en **tranches de retard** et l'on suit les **créances douteuses**, le **taux de couverture** et leurs **dénominateurs** ; (3) les **cohortes d'octroi** se comparent **à âge égal**, jamais sur le taux brut ; (4) la **matrice de transition** donne des probabilités de défaut par tranche et à différents horizons ; (5) la **concentration** (parts, HHI) mesure une fragilité qui devient un risque quand un choc la touche.
 

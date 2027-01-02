@@ -24,9 +24,9 @@ Vous savez maintenant :
 - **se méfier des gros sinistres** : 1 % des sinistres pèse 28,6 % du coût, et un S/P de segment sans intervalle peut désigner à tort « la pire zone » (85 % brut, 65 % plafonné) ;
 - **lire le mix et la rentabilité par segment** (les moins de 25 ans : fréquence ×4,4, S/P de 102 %, ratio combiné de 130 %) et **suivre un portefeuille de crédit** par tranches de retard, créances douteuses, taux de couverture, en regardant **le dénominateur** ;
 - **comparer des cohortes d'octroi à âge égal** (le millésime 2024 S1 à 11,4 % de défaut à 18 mois contre 7,6 à 8,3 %), **construire une matrice de transition** et en tirer des probabilités de défaut à horizon, **mesurer la concentration** (HHI) et **repérer une dérive sectorielle** (Commerce et Restauration, de 5,5 à 8,5 défauts par an pour 100 prêts) ;
-- **produire un état fiable** : un indicateur, une définition, un propriétaire ; un **rapprochement** avec la comptabilité (écart de 79 620 € expliqué par six régularisations) ; des contrôles **testés par injection d'erreur** ; une validation à quatre yeux, un journal et une empreinte ;
+- **produire un état fiable** : un indicateur, une définition, un propriétaire ; un **rapprochement** avec la comptabilité (écart de 79 620 \$ expliqué par six régularisations) ; des contrôles **testés par injection d'erreur** ; une validation à quatre yeux, un journal et une empreinte ;
 - ➕ **expliquer** la fréquence par un **GLM de Poisson avec exposition** (2,84 fois plus de sinistres pour les moins de 25 ans, à caractéristiques égales), reconnaître qu'on n'explique **pas** la sévérité avec ces données, et **chiffrer un tarif insuffisant** (+42 % pour les moins de 25 ans) ;
-- ➕ **construire une alerte précoce sans le futur** (apprentissage 2023, test 2024-2025), l'évaluer **au regard de la charge du comité** (88 % de précision et 54 % de rappel pour cent dossiers par mois, contre 61 % et 25 % pour la règle « 30 jours de retard »), mesurer son **délai d'anticipation** (4 mois) et son **plafond** (29 % de défauts brutaux) ;
+- ➕ **construire une alerte précoce sans le futur** (apprentissage 2023, test 2024-2025), l'évaluer **au regard de la charge du comité** (88 % de précision et 54 % de rappel pour cent dossiers par mois, contre 61 % et 25 % pour la règle « 30 jours de retard »), mesurer son **délai d'anticipation** (4 mois) et son **plafond** (29 % de défauts brutaux, donc un rappel d'environ 70 % au mieux) ;
 - ➕ **justifier un écart** en séparant le fait, la cause établie, la cause probable et la suite.
 
 Le tableau suivant résume ce que nous avons mesuré dans ce chapitre.
@@ -37,15 +37,15 @@ Le tableau suivant résume ce que nous avons mesuré dans ce chapitre.
 | Facteurs de développement des paiements | 2,22 ; 1,20 ; 1,10 ; 1,07 (32 % du coût final est payé la première année) |
 | Écart du chain ladder à la vérité | +5,1 % (2022), +0,2 % (2023), −1,7 % (2024), −6,9 % (2025) |
 | Part des 1 % de sinistres les plus coûteux | 28,6 % du coût total |
-| S/P de la zone A, brut puis plafonné à 50 000 € | 85 % puis 65 % (intervalle brut de 70 à 102 %) |
+| S/P de la zone A, brut puis plafonné à 50 000 \$ | 85 % puis 65 % (intervalle brut de 70 à 102 %) |
 | Moins de 25 ans : fréquence, S/P, ratio combiné | ×4,4 ; 102 % ; 130 % (hausse de tarif requise : 42 %) |
 | GLM de Poisson : moins de 25 ans contre 40-59 ans | 2,84 (de 2,56 à 3,16) |
 | Taux de créances douteuses | 3,9 % (déc. 2024), 5,4 % (juin 2025) |
 | Défaut cumulé à 18 mois, millésime 2024 S1 contre les autres | 11,4 % contre 7,6 à 8,3 % |
 | Probabilité de défaut dans les 6 mois, selon la tranche | 1,6 % (à jour), 4,5 % (1-29 jours), 41,6 % (30-59 jours) |
 | Commerce et Restauration, défauts par an pour 100 prêts | 5,5 puis 8,5 (p = 0,03) |
-| Alerte précoce, 100 dossiers par mois | précision 88 %, rappel 54 %, délai médian 4 mois, plafond 69 % |
-| Rapprochement des primes 2024 | écart de 79 620 € (0,91 %), expliqué |
+| Alerte précoce, 100 dossiers par mois | précision 88 %, rappel 54 %, délai médian 4 mois (rappel de 69 % avec 400 dossiers) |
+| Rapprochement des primes 2024 | écart de 79 620 \$ (0,91 %), expliqué |
 
 Le fil conducteur du chapitre tient en une phrase : **on ne connaît pas encore le coût de ce que l'on a déjà vendu, et le travail de l'analyste est de l'estimer honnêtement, de le surveiller, et de dire ce que l'on ne sait pas**. Trois habitudes à retenir :
 

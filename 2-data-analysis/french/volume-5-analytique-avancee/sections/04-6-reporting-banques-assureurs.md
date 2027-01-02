@@ -33,24 +33,24 @@ print(O.afficher_etat(eb).to_string())
 ```text
                                libelle    valeur
 case                                            
-A01                    Primes acquises  8 847 k€
-A02   Coût ultime estimé des sinistres  6 409 k€
-A03                              Frais  2 477 k€
-A04                 Résultat technique    −40 k€
+A01                    Primes acquises  8 847 k$
+A02   Coût ultime estimé des sinistres  6 409 k$
+A03                              Frais  2 477 k$
+A04                 Résultat technique    −40 k$
 A05                          Ratio S/P    72,4 %
 A06                      Ratio combiné   100,4 %
                             libelle     valeur
 case                                          
-B01                    Encours sain  76 171 k€
-B02              Créances douteuses   4 347 k€
+B01                    Encours sain  76 171 k$
+B02              Créances douteuses   4 347 k$
 B03      Taux de créances douteuses      5,4 %
-B04       Provisions (taux fictifs)   2 928 k€
+B04       Provisions (taux fictifs)   2 928 k$
 B05              Taux de couverture     67,4 %
 B06   Indice de concentration (HHI)      0,298
 B07           Nombre de prêts sains      8 315
 ```
 
-L'assureur affiche **8 847 k€** de primes acquises, **6 409 k€** de sinistres estimés et **2 477 k€** de frais, soit un résultat technique de **−40 k€** : un ratio combiné de **100,4 %**, tout juste au-dessus de l'équilibre. La banque affiche **76,2 M€** d'encours sain, **4,3 M€** de créances douteuses (**5,4 %**), un taux de couverture de **67 %** (avec nos taux de provisionnement fictifs) et un indice de concentration de **0,30**. Chaque case se retrouve dans les sections 4.1, 4.2 et 4.3.
+L'assureur affiche **8 847 k\$** de primes acquises, **6 409 k\$** de sinistres estimés et **2 477 k\$** de frais, soit un résultat technique de **−40 k\$** : un ratio combiné de **100,4 %**, tout juste au-dessus de l'équilibre. La banque affiche **76,2 M\$** d'encours sain, **4,3 M\$** de créances douteuses (**5,4 %**), un taux de couverture de **67 %** (avec nos taux de provisionnement fictifs) et un indice de concentration de **0,30**. Chaque case se retrouve dans les sections 4.1, 4.2 et 4.3.
 
 ### 4.6.3 Les contrôles de cohérence
 
@@ -106,10 +106,14 @@ vp_ = prec["cout_moyen"], cour["cout_moyen"]
 pm_ = bil["primes"] / bil["exposition"]
 print(round(vp_[0]), round(vp_[1]), round((vp_[1] / vp_[0] - 1) * 100, 1), round((pm_[2024] / pm_[2023] - 1) * 100, 1), round(prec["sp"] * 100, 1))
 assert round(vp_[0]) == 4305 and round(vp_[1]) == 4976 and round(prec["sp"] * 100, 1) == 65.3
+c_, an_ = d["sin"]["charge"], d["sin"]["an"]
+cm_ = c_.clip(upper=50000).groupby(an_).mean()
+print((c_ > 50000).groupby(an_).sum().to_dict(), round((cm_[2024] / cm_[2023] - 1) * 100, 1))
 ```
 <!--sortie-->
 ```text
 4305 4976 15.6 2.1 65.3
+{2021: 4, 2022: 8, 2023: 12, 2024: 22, 2025: 24} 2.9
 ```
 
 Le S/P ultime passe de 65,3 % (2023) à 72,4 % (2024), soit **+7,2 points** : au-dessus du seuil de 5 points, **un commentaire est exigé**. Les contrôles de complétude passent : chaque prêt du suivi a sa fiche, chaque sinistre a son contrat.
@@ -120,7 +124,7 @@ Le S/P ultime passe de 65,3 % (2023) à 72,4 % (2024), soit **+7,2 points** : au
 
 Un contrôle de variation ou de rapprochement qui échoue appelle une **justification écrite**. Elle suit toujours le même plan en quatre éléments : **le fait** (ce qui a varié, de combien), **la cause établie** (ce qu'on a vérifié), **la cause probable** (ce qu'on suppose, dite comme telle), **la suite** (ce qui est décidé). Pour la variation de S/P ci-dessus :
 
-> **A05, ratio S/P 2024 : +7,2 points (65,3 % → 72,4 %).** *Fait* : le coût moyen d'un sinistre estimé passe de 4 305 € à 4 976 € (+15,6 %) pendant que la fréquence reste stable (7,2 % → 7,0 %) et que la prime moyenne n'augmente que de 2 %. *Cause établie* : la hausse vient du coût moyen, pas de la fréquence (le tableau annuel de la section 4.1.1 le montre). *Cause probable* : une inflation des coûts supérieure à la revalorisation du tarif ; à confirmer avec la direction des sinistres, car nous n'avons pas décomposé l'écart par nature de sinistre. *Suite* : décomposition par nature et par segment, puis revue du tarif au prochain comité.
+> **A05, ratio S/P 2024 : +7,2 points (65,3 % → 72,4 %).** *Fait* : le coût moyen d'un sinistre estimé passe de 4 305 \$ à 4 976 \$ (+15,6 %) pendant que la fréquence reste stable (7,2 % → 7,0 %) et que la prime moyenne n'augmente que de 2 %. *Cause établie* : la hausse vient du coût moyen, pas de la fréquence (le tableau annuel de la section 4.1.1 le montre). *Cause probable* : surtout les gros sinistres (22 dossiers de plus de 50 000 \$, contre 12 en 2023 ; plafonné à 50 000 \$, le coût moyen n'augmente que de 3 %), et une inflation des coûts supérieure à la revalorisation du tarif ; à confirmer avec la direction des sinistres, car nous n'avons pas décomposé l'écart par nature de sinistre. *Suite* : décomposition par nature et par segment, puis revue du tarif au prochain comité.
 
 La phrase **ne prétend pas connaître la cause** quand elle ne la connaît pas : elle sépare ce qui est vérifié de ce qui est supposé (c'est la règle de la section 4.2.6 : une dérive se **signale**, ses causes se **proposent**). Le seuil de matérialité (« à partir de quel écart justifie-t-on ? ») est fixé à l'avance.
 

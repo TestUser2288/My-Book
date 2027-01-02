@@ -27,7 +27,7 @@ mois : 36 | prévisions : 22 | clients (2024, 2025) : 3605 4409
 
 **Objectif.** Retrouver par le calcul la règle de la section 3.1.3 : avec des coûts asymétriques, la bonne capacité est la prévision **plus une marge** égale à un quantile de l'erreur.
 
-**Étape 1 — des coûts différents.** Une commande de capacité inutilisée coûte maintenant **6 €**, une commande sans capacité **10 €**. Calculez, pour la régression de Poisson à un mois (douze mois de 2025), le coût annuel avec une marge de 0 % à 8 % par pas de 1 point.
+**Étape 1 — des coûts différents.** Une commande de capacité inutilisée coûte maintenant **6 \$**, une commande sans capacité **10 \$**. Calculez, pour la régression de Poisson à un mois (douze mois de 2025), le coût annuel avec une marge de 0 % à 8 % par pas de 1 point.
 
 ```python
 r = R[R["h"] == 1]
@@ -71,7 +71,7 @@ marge qui minimise le coût : 3%
 
 **Objectif.** Refaire le cas A avec **une prévision par semaine** à la place d'une par mois, et mesurer ce que cela change.
 
-**Étape 1 — la série hebdomadaire.** On prend 156 semaines de sept jours à partir du premier jour de la série.
+**Étape 1 — la série hebdomadaire.** On prend 156 semaines de sept jours à partir du premier jour de la série. (Le 1er janvier 2023 était un dimanche : ces semaines vont du dimanche au samedi, et non du lundi au dimanche comme dans les rapports de la boutique.)
 
 ```python
 jj = j.iloc[:156 * 7].copy()
@@ -84,7 +84,7 @@ print("semaines :", len(S_h), "| moyenne :", round(S_h.mean()), "commandes par s
 semaines : 156 | moyenne : 232 commandes par semaine
 ```
 
-**Étape 2 — référence saisonnière et régression de Poisson.** Pour chaque semaine `o` de l'année 2025 (origines 104 à 154), on prévoit la semaine **suivante**. Référence : la semaine 52 semaines plus tôt, multipliée par la croissance des 52 dernières semaines sur les 52 précédentes. Régression : le modèle du livre, ajusté sur les jours connus, additionné sur les sept jours de la semaine.
+**Étape 2 — référence saisonnière et régression de Poisson.** Pour chaque semaine `o` de 104 à 154 (du 29 décembre 2024 au 20 décembre 2025), on se place la veille de son premier jour et on la prévoit. Référence : la semaine 52 semaines plus tôt, multipliée par la croissance des 52 dernières semaines sur les 52 précédentes. Régression : le modèle du livre, ajusté sur les jours connus, additionné sur les sept jours de la semaine.
 
 ```python
 import statsmodels.api as sm
@@ -110,7 +110,7 @@ poisson         MAE  12.3 | MAPE  5.3 % | biais  -3.1
 
 ### Application 3.3 — Une fourchette tient-elle ses promesses ? (section 3.2.5)
 
-**Objectif.** Vérifier si la fourchette « 10e–90e centile des erreurs passées » couvre bien huit réalisations sur dix, **en la testant sur les erreurs qui ont servi à la fabriquer**, sans tricher.
+**Objectif.** Vérifier si la fourchette « 10e–90e centile des erreurs passées » couvre bien huit réalisations sur dix, sans tricher : chaque erreur est jugée par une fourchette **qu'elle n'a pas servi à fabriquer**.
 
 **Étape 1 — la fourchette, hors échantillon.** Pour chacune des 22 prévisions passées, on construit la fourchette avec les **21 autres** erreurs relatives, puis on regarde si l'erreur de la prévision tombe dedans.
 
@@ -128,7 +128,7 @@ print("couverture :", sum(dedans), "sur", len(e), "=", round(np.mean(dedans) * 1
 couverture : 16 sur 22 = 73 %
 ```
 
-**Étape 2 — la largeur.** Calculez la largeur relative de la fourchette pour une prévision de 1 000 commandes, et celle d'une fourchette à 95 % (2,5e–97,5e centile). Qu'ajoute-t-elle de fiable, qu'ajoute-t-elle de trompeur avec seulement 22 erreurs ?
+**Étape 2 — la largeur.** Calculez la fourchette pour une prévision de 1 000 commandes, et celle d'une fourchette à 95 % (2,5e–97,5e centile). Qu'ajoute-t-elle de fiable, qu'ajoute-t-elle de trompeur avec seulement 22 erreurs ?
 
 ```python
 for niveau in (0.80, 0.95):
@@ -180,33 +180,33 @@ for effet in (0.05, 0.10, 0.15, 0.20):
     ligne = {}
     for cout_c in (1.0, 1.5, 2.0, 3.0):
         g = effet * p * marge - cout_c
-        ligne[f"{cout_c:.1f} €"] = round(g[g > 0].sum())
+        ligne[f"{cout_c:.1f} $"] = round(g[g > 0].sum())
     grille[f"+{effet:.0%}"] = ligne
 print(pd.DataFrame(grille).T.to_string())
 ```
 <!--sortie-->
 ```text
-      1.0 €  1.5 €  2.0 €  3.0 €
+      1.0 $  1.5 $  2.0 $  3.0 $
 +5%      74      0      0      0
 +10%   1513    592    148      0
 +15%   3730   2270   1261    221
 +20%   6306   4409   3026   1185
 ```
 
-**Étape 2 — le nombre de contacts.** Pour l'effet de +10 % et le coût de 1,50 €, retrouvez le nombre de clients contactés et la marge attendue du livre, puis recalculez-les en ne gardant que les clients qui ont donné leur consentement.
+**Étape 2 — le nombre de contacts.** Pour l'effet de +10 % et le coût de 1,50 \$, retrouvez le nombre de clients contactés et la marge attendue du livre, puis recalculez-les en ne gardant que les clients qui ont donné leur consentement.
 
 ```python
 g = 0.10 * p * marge - 1.5
 oui = g > 0
 consent = inst_te["consentement"].values == 1
-print("contactés :", oui.sum(), "| marge :", round(g[oui].sum()), "€ | avec consentement :", (oui & consent).sum(), "contacts,", round(g[oui & consent].sum()), "€")
+print("contactés :", oui.sum(), "| marge :", round(g[oui].sum()), "$ | avec consentement :", (oui & consent).sum(), "contacts,", round(g[oui & consent].sum()), "$")
 ```
 <!--sortie-->
 ```text
-contactés : 1322 | marge : 592 € | avec consentement : 806 contacts, 355 €
+contactés : 1322 | marge : 592 $ | avec consentement : 806 contacts, 355 $
 ```
 
-**À interpréter.** Dans quelle case de la grille la campagne perd-elle de l'argent ? Que dit la grille de la **valeur d'un essai** qui mesurerait l'effet réel du message ? (Voir la section 3.2.12.)
+**À interpréter.** Dans quelles cases de la grille ne faut-il pas lancer la campagne du tout ? Que dit la grille de la **valeur d'un essai** qui mesurerait l'effet réel du message ? (Voir la section 3.2.12.)
 
 ### Application 3.6 — Simple contre puissant, avec intervalle (section 3.3.2)
 
@@ -291,7 +291,7 @@ print(T[["coupure", "alerte entrées", "alerte calibration", "alerte AUC"]].to_s
 2025-09-30           False                True       False
 ```
 
-**À interpréter.** Quelles alertes se déclenchent, à quelle coupure ? Laquelle est **saisonnière** et laquelle est une vraie **dérive** ? Qu'écririez-vous au propriétaire du modèle ?
+**À interpréter.** Quelles alertes se déclenchent, à quelle coupure ? Est-ce un effet **saisonnier** ou une vraie **dégradation** du modèle ? Qu'écririez-vous au propriétaire du modèle ?
 
 ### Application 3.8 — Votre AutoML (section 3.4.2)
 
@@ -390,7 +390,7 @@ On prédit le rachat à 90 jours pour une coupure au 30 juin 2024. Pour chaque v
 
 ### Exercice 3.8 ⭐⭐ — Le seuil par les coûts (section 3.2.12)
 
-Un contact coûte 2 €, une commande rapporte 40 € de marge, le message augmente la probabilité de rachat de 20 % de sa valeur. Quel est le **seuil de probabilité** ? Dix clients ont les scores 0,05 ; 0,12 ; 0,20 ; 0,24 ; 0,26 ; 0,31 ; 0,45 ; 0,52 ; 0,66 ; 0,80. Lesquels contacter, et quel gain total attendre ?
+Un contact coûte 2 \$, une commande rapporte 40 \$ de marge, le message augmente la probabilité de rachat de 20 % de sa valeur. Quel est le **seuil de probabilité** ? Dix clients ont les scores 0,05 ; 0,12 ; 0,20 ; 0,24 ; 0,26 ; 0,31 ; 0,45 ; 0,52 ; 0,66 ; 0,80. Lesquels contacter, et quel gain total attendre ?
 
 ### Exercice 3.9 ⭐⭐ — Un dossier de passation pour le cas A (section 3.3.3)
 
@@ -458,17 +458,19 @@ print(round(lo, 3), round(hi, 3), round(500 * (1 + lo)), round(500 * (1 + hi)))
 -0.022 0.052 489 526
 ```
 
-Triées : −4, −2, −1, 0, +1, +2, +2, +3, +5, +7 %. Le 10e centile est à la position 0,9 : −4 + 0,9 × 2 = **−2,2 %** ; le 90e à la position 8,1 : 5 + 0,1 × 2 = **+5,2 %**. La fourchette pour 500 est **489 à 526**. Elle est fragile parce qu'elle repose sur **dix** erreurs : un seul point (le +7 %) la déplace, et les extrêmes (qui sont ce que l'on craint) n'y figurent pas.
+Triées : −4, −2, −1, 0, +1, +2, +2, +3, +5, +7 %. En comptant les positions de 0 à 9, le 10e centile est à la position 0,9 : −4 + 0,9 × 2 = **−2,2 %** ; le 90e à la position 8,1 : 5 + 0,1 × 2 = **+5,2 %**. La fourchette pour 500 est **489 à 526**. Elle est fragile parce qu'elle repose sur **dix** erreurs : un seul point (le +7 %) la déplace, et les extrêmes (qui sont ce que l'on craint) n'y figurent pas.
 
 ### Corrigé 3.6
 
 ```python
 y = np.array([1, 1, 1, 0, 0, 0]); s = np.array([0.8, 0.55, 0.35, 0.6, 0.4, 0.1])
-print(O.auc_main(y, s), O.gain(y, s, (0.5,)).round(3).to_string(index=False))
+print("AUC :", round(O.auc_main(y, s), 3))
+print(O.gain(y, s, (0.5,)).round(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-0.6666666666666666  contactés  acheteurs captés  lift
+AUC : 0.667
+ contactés  acheteurs captés  lift
        0.5             0.667 1.333
 ```
 
@@ -476,7 +478,7 @@ Couples (acheteur, non-acheteur) bien classés : P1 bat N1, N2, N3 (3) ; P2 (0,5
 
 ### Corrigé 3.7
 
-(a) **Sûre** si elle est calculée sur les commandes antérieures à la coupure (c'est le principe). (b) **Fuite probable** : le statut est actualisé chaque nuit, donc lu **après** la coupure ; il peut encoder « n'a pas acheté depuis longtemps » ou même « a racheté ». On demande l'historique daté des statuts. (c) **Sûre** : fixe dans le passé. (d) **À vérifier** : si l'on compte des retours dont la date est postérieure à la coupure, c'est une **fuite** ; il faut filtrer sur `date_retour <= coupure`. (e) **Fuite** : l'enquête de 2025 est postérieure à la coupure de 2024, et seuls les clients qui ont commandé en 2025 y répondent. (f) **Sûre** : fixé à l'acquisition. (g) **Fuite** : le courrier n'a pas été envoyé avant la coupure, et il est **déclenché par** l'inactivité : il contient une information sur la cible.
+(a) **Sûre** si elle est calculée sur les commandes antérieures à la coupure (c'est le principe). (b) **Fuite probable** : le statut est actualisé chaque nuit, donc lu **après** la coupure ; il peut encoder « n'a pas acheté depuis longtemps » ou même « a racheté ». On demande l'historique daté des statuts. (c) **Sûre** : fixe dans le passé. (d) **À vérifier** : si l'on compte des retours dont la date est postérieure à la coupure, c'est une **fuite** ; il faut filtrer sur `date_retour <= coupure`. (e) **Fuite** : l'enquête de 2025 est postérieure à la coupure de 2024, et seuls les clients qui ont commandé en 2025 y ont été invités. (f) **Sûre** : fixé à l'acquisition. (g) **Fuite** : le courrier n'a pas été envoyé avant la coupure, et il est **déclenché par** l'inactivité : il contient une information sur la cible.
 
 ### Corrigé 3.8
 
@@ -491,7 +493,7 @@ print(seuil, sc[g > 0], g[g > 0].round(2), g[g > 0].sum().round(2))
 0.25 [0.26 0.31 0.45 0.52 0.66 0.8 ] [0.08 0.48 1.6  2.16 3.28 4.4 ] 12.0
 ```
 
-Le gain attendu d'un contact est $0{,}20 \times p \times 40 - 2 = 8p - 2$, positif pour $p > 2/8 = 0{,}25$. On contacte les **six** clients de scores 0,26 ; 0,31 ; 0,45 ; 0,52 ; 0,66 ; 0,80, avec des gains de 0,08 ; 0,48 ; 1,60 ; 2,16 ; 3,28 ; 4,40 € : **12 € au total**. Les quatre autres, dont le client à 0,24 (gain −0,08 €), ne sont pas contactés.
+Le gain attendu d'un contact est $0{,}20 \times p \times 40 - 2 = 8p - 2$, positif pour $p > 2/8 = 0{,}25$. On contacte les **six** clients de scores 0,26 ; 0,31 ; 0,45 ; 0,52 ; 0,66 ; 0,80, avec des gains de 0,08 ; 0,48 ; 1,60 ; 2,16 ; 3,28 ; 4,40 \$ : **12 \$ au total**. Les quatre autres, dont le client à 0,24 (gain −0,08 \$), ne sont pas contactés.
 
 ### Corrigé 3.9
 
@@ -528,24 +530,24 @@ Le meilleur est E (0,744) avec un écart-type de 0,015 : le seuil de la règle e
 
 ### Corrigé 3.12
 
-Un message possible : « Merci pour la démonstration. Avant toute décision, nous avons besoin de savoir : (1) ce que signifie « départ » (une fenêtre datée, laquelle ?) ; (2) le taux de départs de la population : si seulement 6 % des clients partent, un modèle qui annonce **« personne ne part »** a 94 % d'exactitude, donc « 94 % de précision » **ne dit rien sans la référence** ; (3) la métrique de décision (rappel à 20 %, gain en euros, AUC), avec un **intervalle** ; (4) la façon dont les données sont séparées (dans le temps, avec une coupure fixée) ; (5) les variables utilisées et les mesures contre la **fuite d'information** ; (6) la **calibration** des probabilités ; (7) l'endroit où partent nos données et le **consentement** des clients ; (8) la surveillance en service et la possibilité de reproduire le résultat. Nous comparerons votre modèle à un tri par récence et à une régression logistique sur les mêmes données. » L'idée centrale : une exactitude se lit **contre le taux de base** ; sur une cible rare, elle est presque toujours élevée.
+Un message possible : « Merci pour la démonstration. Avant toute décision, nous avons besoin de savoir : (1) ce que signifie « départ » (une fenêtre datée, laquelle ?) ; (2) le taux de départs de la population : si seulement 6 % des clients partent, un modèle qui annonce **« personne ne part »** a 94 % d'exactitude, donc « 94 % de précision » **ne dit rien sans la référence** ; (3) la métrique de décision (rappel à 20 %, gain en dollars, AUC), avec un **intervalle** ; (4) la façon dont les données sont séparées (dans le temps, avec une coupure fixée) ; (5) les variables utilisées et les mesures contre la **fuite d'information** ; (6) la **calibration** des probabilités ; (7) l'endroit où partent nos données et le **consentement** des clients ; (8) la surveillance en service et la possibilité de reproduire le résultat. Nous comparerons votre modèle à un tri par récence et à une régression logistique sur les mêmes données. » L'idée centrale : une exactitude se lit **contre le taux de base** ; sur une cible rare, elle est presque toujours élevée.
 
 ## Pistes des applications
 
 *Les nombres cités viennent des exécutions ci-dessus.*
 
-**Application 3.1.** Le coût annuel passe de 3 667 € sans marge à **2 081 € avec 3 %**, puis remonte (2 456 € à 4 %, 5 124 € à 8 %). Le quantile visé est 10 / 16 = 0,625 ; le 62,5e centile des erreurs relatives vaut 3,0 % : la **marge qui minimise le coût (3 %) retrouve la règle** du livre. La courbe est plate près du minimum (2 162 €, 2 081 €, 2 456 € pour 2, 3 et 4 %) parce qu'autour de l'optimum, les coûts d'un manque et d'un surplus se compensent presque : **l'exactitude de la marge compte peu, son ordre de grandeur compte beaucoup**. Avec ces coûts-là, le meilleur niveau de sécurité est plus bas qu'avec 12 € et 4 € (3,2 %, section 3.1.3), parce que l'écart entre les deux coûts est plus faible.
+**Application 3.1.** Le coût annuel passe de 3 667 \$ sans marge à **2 081 \$ avec 3 %**, puis remonte (2 456 \$ à 4 %, 5 124 \$ à 8 %). Le quantile visé est 10 / 16 = 0,625 ; le 62,5e centile des erreurs relatives vaut 3,0 % : la **marge qui minimise le coût (3 %) retrouve la règle** du livre. La courbe est plate près du minimum (2 162 \$, 2 081 \$, 2 456 \$ pour 2, 3 et 4 %) parce qu'autour de l'optimum, les coûts d'un manque et d'un surplus se compensent presque : **l'exactitude de la marge compte peu, son ordre de grandeur compte beaucoup**. Avec ces coûts-là, le meilleur niveau de sécurité est plus bas qu'avec 12 \$ et 4 \$ (3,2 %, section 3.1.3), parce que l'écart entre les deux coûts est plus faible.
 
 **Application 3.2.** À la semaine, la référence saisonnière × croissance se trompe de **8,4 %** en moyenne (MAE de 19,8 commandes pour 232 par semaine), la régression de Poisson de **5,3 %** (MAE de 12,3), avec un biais faible (−3 commandes par semaine). L'erreur **relative** est plus grande qu'au mois (4,5 % et 3,4 %) : plus le découpage est fin, plus le **hasard** d'une semaine pèse (un petit nombre de commandes se compense moins). La régression garde son avantage (près de 40 % d'erreur en moins que la référence), toujours grâce au calendrier. Moralité : on prévoit **au niveau où l'on décide**.
 
-**Application 3.3.** Testée hors échantillon, la fourchette à 80 % ne couvre que **16 prévisions sur 22 (73 %)** : elle est **un peu trop étroite**, ce qui est normal quand on la fabrique avec peu d'erreurs (les extrêmes manquent). Celle à 95 % est plus large (918 à 1 053 pour 1 000) mais ses bornes extrêmes reposent sur une ou deux erreurs seulement : elles sont **instables**. On retient qu'avec 22 erreurs, on dit « environ huit sur dix » et l'on élargit un peu par prudence.
+**Application 3.3.** Testée hors échantillon, la fourchette à 80 % ne couvre que **16 prévisions sur 22 (73 %)** : elle est **un peu trop étroite**. Et cela ne tient pas à notre modèle : avec 21 erreurs, les 10e et 90e centiles sont exactement la 3e plus petite et la 3e plus grande ; les trois plus basses et les trois plus hautes des 22 erreurs tombent donc toujours dehors, quelles que soient leurs valeurs. Une fourchette fabriquée avec peu d'erreurs est trop étroite **par construction**. Celle à 95 % est plus large (918 à 1 053 pour 1 000) mais ses bornes extrêmes reposent sur une ou deux erreurs seulement : elles sont **instables**. On retient qu'avec 22 erreurs, on dit « environ sept ou huit fois sur dix » et l'on élargit un peu par prudence.
 
 **Application 3.4.** Plus la fenêtre est longue, plus le taux de rachat monte (de 27 % à 62 % en 2025 entre 60 et 180 jours) et plus l'AUC monte (de 0,709 à 0,771) : sur une longue fenêtre, l'événement reflète surtout le **tempérament du client** (un acheteur régulier rachète presque toujours en six mois), donc il est plus facile à prédire ; mais il est aussi **moins utile**, car il n'aide pas à choisir qui contacter ce mois-ci. Pour une campagne qui demande trois semaines de préparation, une fenêtre de 60 à 90 jours est la plus parlante ; **l'AUC n'est pas comparable entre des cibles différentes**.
 
-**Application 3.5.** La campagne perd de l'argent (marge attendue nulle : personne n'est à contacter) dès que l'effet est de **+5 %** pour un contact à 1,50 € ou plus, ou de +10 % pour un contact à 3 €. Elle rapporte jusqu'à 6 306 € si l'effet vaut +20 % pour 1 € le contact. La **valeur d'un essai** qui mesurerait l'effet est lisible dans la grille : entre « +5 % » (zéro) et « +20 % » (4 409 € à 1,50 €), l'incertitude sur l'effet change la décision et plusieurs milliers d'euros ; mesurer l'effet avant de lancer vaut donc au moins le coût de l'essai.
+**Application 3.5.** La campagne cesse de valoir la peine (marge attendue nulle : personne n'est à contacter) quand l'effet est de **+5 %** pour un contact à 1,50 \$ ou plus, ou de +10 % pour un contact à 3 \$. Elle rapporte jusqu'à 6 306 \$ si l'effet vaut +20 % pour 1 \$ le contact. La **valeur d'un essai** qui mesurerait l'effet est lisible dans la grille : entre « +5 % » (zéro) et « +20 % » (4 409 \$ à 1,50 \$), l'incertitude sur l'effet change la décision, avec plusieurs milliers de dollars en jeu ; mesurer l'effet avant de lancer vaut donc la peine tant que l'essai coûte nettement moins que cela.
 
 **Application 3.6.** Sur la paire de mars, la logistique (0,734) bat l'arbre (0,719) de **0,015 [0,009 ; 0,021]**, et le boosting (0,727) de **0,006 [−0,000 ; 0,012]**, un écart dont l'intervalle touche zéro. Les conclusions du livre se retrouvent : la régression n'est pas battue. Si le boosting gagnait de 0,003 avec un intervalle qui contient zéro, on **ne passerait pas la main** pour cela : ce serait chercher du bruit ; on irait plutôt chercher de nouvelles variables.
 
-**Application 3.7.** Les entrées dérivent peu (au plus 0,27 écart-type) et l'AUC reste entre 0,72 et 0,75 : **ni l'alerte des entrées ni celle de l'AUC ne se déclenchent**. Seule l'alerte de **calibration** se déclenche, à la coupure du 30 septembre 2025 (9,4 points d'écart : 39,2 % annoncés, 48,6 % observés). C'est une dérive **saisonnière** et **connue** (la hausse de fin d'année), pas une dégradation du modèle : on la traite en ajoutant le trimestre comme variable (section 3.3.4), pas en ré-entraînant d'urgence. Le message au propriétaire : « le classement des clients reste bon ; les probabilités sous-estiment les rachats d'octobre à décembre de près de dix points ; utiliser la version qui connaît la saison pour tout calcul de coût. »
+**Application 3.7.** Les entrées dérivent peu (au plus 0,27 écart-type) et l'AUC reste entre 0,72 et 0,75 : **ni l'alerte des entrées ni celle de l'AUC ne se déclenchent**. Seule l'alerte de **calibration** se déclenche, à la coupure du 30 septembre 2025 (9,4 points d'écart : 39,2 % annoncés, 48,6 % observés). C'est un effet **saisonnier** et **connu** (la hausse de fin d'année), pas une dégradation du modèle : on la traite en ajoutant le trimestre comme variable (section 3.3.4), pas en ré-entraînant d'urgence. Le message au propriétaire : « le classement des clients reste bon ; les probabilités sous-estiment les rachats d'octobre à décembre de près de dix points ; utiliser la version qui connaît la saison pour tout calcul de coût. »
 
-**Application 3.8.** Le premier du classement est un boosting (validation 0,7341 ; test 0,7321) ; **neuf configurations sur douze** sont à moins d'un écart-type de lui (0,0056). La plus simple est une régression logistique (validation 0,7291, test 0,7273) : elle perd **0,005** au test sur le premier, un écart sans commune mesure avec ce que coûterait de maintenir un boosting. On y gagne l'**explicabilité** (des coefficients à lire), la **stabilité** et une **surveillance** plus simple. Un autre tirage au sort de douze configurations donnerait un autre premier : c'est le message de la section 3.4.3.
+**Application 3.8.** Le premier du classement est un boosting (validation 0,7341 ; test 0,7321) ; **neuf configurations sur douze** (lui compris) sont à moins d'un écart-type de lui (0,0056). La plus simple est une régression logistique (validation 0,7291, test 0,7273) : elle perd **0,005** au test sur le premier, un écart sans commune mesure avec ce que coûterait de maintenir un boosting. On y gagne l'**explicabilité** (des coefficients à lire), la **stabilité** et une **surveillance** plus simple. Un autre tirage au sort de douze configurations donnerait un autre premier : c'est le message de la section 3.4.3.

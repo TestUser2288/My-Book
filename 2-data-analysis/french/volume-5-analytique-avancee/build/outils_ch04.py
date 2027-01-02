@@ -3,7 +3,7 @@
 Le livre montre peu de code : les calculs (triangle, chain ladder, cohortes, matrice de transition, alertes, états) vivent ici, et chaque section appelle
 quelques fonctions. Les figures sont produites par les fonctions `fig_*` (style commun de `style.py`).
 
-Écrit aussi trois petits jeux de rapprochement (`ecrire_donnees`) : `ch04-compta-primes.csv` et `ch04-regularisations.csv` (le « grand livre » fictif de l'assureur).
+Écrit aussi deux petits jeux de rapprochement (`ecrire_donnees`) : `ch04-compta-primes.csv` et `ch04-regularisations.csv` (le « grand livre » fictif de l'assureur).
 """
 import os
 import sys
@@ -205,7 +205,7 @@ def defauts_par_millesime_brut(d):
 
 def courbes_cohortes(d, age_max=24, seuil_risque=300, par="millesime"):
     """Taux de défaut CUMULÉ par âge pour chaque semestre d'octroi : à chaque âge, risque = défauts / prêts observés à cet âge ; cumul = 1 - produit(1 - risque).
-    On arrête la courbe quand moins de `seuil_risque` prêts sont encore observés (troncature à droite)."""
+    On arrête la courbe quand moins de `seuil_risque` prêts sont encore observés (censure à droite)."""
     s = suivi_enrichi(d)
     s["defaut"] = (s["jours_retard"] >= 90).astype(int)
     g = s.groupby([par, "age_mois"]).agg(obs=("defaut", "size"), dfl=("defaut", "sum")).reset_index()
@@ -430,7 +430,7 @@ def controles_etats(ea, eb, tol=1e-6):
 
 
 def afficher_etat(e):
-    """Met en forme un état (montants en k€, ratios en %, indice à 3 décimales, effectif entier)."""
+    """Met en forme un état (montants en k$, ratios en %, indice à 3 décimales, effectif entier)."""
     pc, k3, ent = {"A05", "A06", "B03", "B05"}, {"B06"}, {"B07"}
     def f(c, v):
         if c in pc:
@@ -439,7 +439,7 @@ def afficher_etat(e):
             return fr(v, 3)
         if c in ent:
             return fr(v, 0)
-        return fr(v / 1e3, 0) + "\u202fk\u20ac"
+        return fr(v / 1e3, 0) + "\u202fk$"
     return pd.DataFrame({"libelle": e["libelle"], "valeur": [f(c, v) for c, v in zip(e.index, e["valeur"])]})
 
 
@@ -471,7 +471,7 @@ def fig_triangle(d, nom="ch04-triangle.png"):
     ax.grid(False)
     for s_ in ax.spines.values():
         s_.set_visible(False)
-    ax.set_title("Paiements cumulés (M€) : la partie basse droite est l'avenir", loc="left")
+    ax.set_title("Paiements cumulés (M$) : la partie basse droite est l'avenir", loc="left")
     S.save(fig, nom)
 
 
@@ -487,7 +487,7 @@ def fig_sp_annee_classe(d, nom="ch04-sp-annee-classe.png"):
     ax.plot(x, 100 * r["ultime_vrai"] / pr, "s--", color=S.ORANGE, label="vérité (inconnue en pratique)")
     ax.set_xticks(x, [str(a) for a in r.index])
     ax.set_ylabel("sinistres / primes acquises (%)")
-    ax.set_title("Le S/P monte chaque année", loc="left")
+    ax.set_title("Le S/P monte de 2021 à 2025", loc="left")
     ax.legend(loc="upper left", fontsize=8)
     ax.set_ylim(50, 95)
     ax = axes[1]
@@ -511,7 +511,7 @@ def fig_zone_gros(d, nom="ch04-zone-gros-sinistre.png"):
     ia, ib = ic_sp(d, "zone"), ic_sp(d, "zone", ecreter=50000)
     fig, ax = plt.subplots(figsize=(7.6, 3.8))
     x = np.arange(4)
-    for off, v, ic, col, lab in [(-0.19, a, ia, S.ORANGE, "coût brut"), (0.19, b, ib, S.BLEU, "chaque sinistre plafonné à 50 000 €")]:
+    for off, v, ic, col, lab in [(-0.19, a, ia, S.ORANGE, "coût brut"), (0.19, b, ib, S.BLEU, "chaque sinistre plafonné à 50 000 $")]:
         ax.bar(x + off, 100 * v, 0.36, color=col, label=lab)
         ax.errorbar(x + off, 100 * v, yerr=[100 * (v - ic["bas"]), 100 * (ic["haut"] - v)], fmt="none", ecolor=S.ENCRE2, lw=1, capsize=3)
         for i in range(4):
@@ -587,7 +587,7 @@ def fig_secteurs(d, nom="ch04-secteurs.png"):
     plt = _pl()
     g = risque_secteur(d)
     sect = ["Commerce", "Restauration", "Bâtiment", "Services", "Industrie", "Particuliers"]
-    fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.9), gridspec_kw={"width_ratios": [1.3, 1]})
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.9), gridspec_kw={"width_ratios": [1.3, 1], "wspace": 0.32})
     ax = axes[0]
     y = np.arange(len(sect))
     for off, per, col, lab in [(0.18, "avant", S.MUET, "2024"), (-0.18, "apres", S.ROUGE, "2025")]:
@@ -673,8 +673,8 @@ def fig_etat(d, nom="ch04-maquette-etat.png"):
     fig, ax = plt.subplots(figsize=(8.4, 3.6))
     ax.axis("off")
     ax.grid(False)
-    lignes = [["A01", "Primes acquises", fr(k["primes"] / 1e3, 0) + " k€"], ["A02", "Coût ultime estimé des sinistres", fr(k["sp"] * k["primes"] / 1e3, 0) + " k€"],
-              ["A03", "Frais (28 % des primes)", fr(FRAIS * k["primes"] / 1e3, 0) + " k€"], ["A04", "Résultat technique (A01 − A02 − A03)", fr((1 - k["sp"] - FRAIS) * k["primes"] / 1e3, 0) + " k€"],
+    lignes = [["A01", "Primes acquises", fr(k["primes"] / 1e3, 0) + " k$"], ["A02", "Coût ultime estimé des sinistres", fr(k["sp"] * k["primes"] / 1e3, 0) + " k$"],
+              ["A03", "Frais (28 % des primes)", fr(FRAIS * k["primes"] / 1e3, 0) + " k$"], ["A04", "Résultat technique (A01 − A02 − A03)", fr((1 - k["sp"] - FRAIS) * k["primes"] / 1e3, 0) + " k$"],
               ["A05", "Ratio S/P (A02 / A01)", pct(k["sp"], 1)], ["A06", "Ratio combiné ((A02 + A03) / A01)", pct(k["combine"], 1)]]
     t = ax.table(cellText=lignes, colLabels=["Case", "Libellé (maquette fictive)", "Montant"], colWidths=[0.12, 0.6, 0.22], loc="center", cellLoc="left")
     t.auto_set_font_size(False)

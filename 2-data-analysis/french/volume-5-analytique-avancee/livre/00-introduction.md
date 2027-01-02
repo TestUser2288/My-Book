@@ -27,7 +27,7 @@ Reprenons le rapport mensuel tel qu'on le fait à la main.
 | 6 | Construire les graphiques | un axe qui ne s'est pas mis à jour |
 | 7 | Envoyer le rapport | la mauvaise version, la mauvaise liste de destinataires |
 
-Il suffit d'une hypothèse simple pour mesurer le risque : supposons que chaque étape manuelle ait **2 %** de chances de contenir une erreur.
+Il suffit d'une hypothèse simple pour mesurer le risque : supposons que chaque étape manuelle ait **2 %** de chances de contenir une erreur, indépendamment des autres.
 
 ```python
 p_etape, n_etapes = 0.02, 7
@@ -59,7 +59,7 @@ Passer d'une analyse ponctuelle à un système, ce n'est pas écrire plus de cod
 | **Documenté** | dans la tête de l'auteur | définitions, schémas, responsable, procédure en cas de panne |
 | **Défini une fois** | chaque rapport recalcule à sa façon | un indicateur est calculé **à un seul endroit** et réutilisé |
 
-La dernière ligne est la plus importante, et c'est elle qui justifie le **premier chapitre** de ce volume : tant que chaque tableau de bord, chaque tableur et chaque rapport recalcule le chiffre d'affaires à sa manière, on aura trois chiffres d'affaires. La solution est de **modéliser les données une fois** (l'entrepôt), de les **charger de façon fiable** (l'ETL), puis d'en tirer les rapports.
+La dernière ligne est la plus importante, et c'est elle qui justifie le **premier chapitre** de ce volume : tant que chaque tableau de bord, chaque tableur et chaque rapport recalcule le chiffre d'affaires à sa manière, on aura trois chiffres d'affaires. La solution est de **modéliser les données une fois** (l'entrepôt), de les **charger de façon fiable** (l'ETL : extraire, transformer, charger), puis d'en tirer les rapports.
 
 > 💡 **Intuition.** Un système de reporting est une chaîne de production. On n'inspecte pas chaque pièce à la main : on installe des **contrôles** aux points où les défauts apparaissent, et l'on s'arrête quand un contrôle échoue.
 
@@ -78,9 +78,9 @@ Les trois premiers chapitres forment le tronc ; le chapitre 4 applique la métho
 | **1. Entrepôts de données et modélisation** | « Comment obtenir le même chiffre partout ? » | concevoir un schéma en étoile, déclarer un grain, séparer faits et dimensions ; ➕ dimensions à évolution lente, data marts, entrepôts infonuagiques |
 | **2. ETL et automatisation** | « Comment faire tourner tout cela sans moi ? » | charger de façon incrémentale et idempotente, planifier, journaliser, gérer les erreurs ; ➕ outils d'orchestration, API, e-mail |
 | **3. Analytique prédictive** | « Que va-t-il se passer, et que changer ? » | construire et évaluer un modèle simple, savoir quand passer la main ; ➕ AutoML |
-| **4. Risque et assurance** | « Le portefeuille se dégrade-t-il, et à quelle vitesse ? » | sinistres, portefeuille, alertes, reporting de gestion et réglementaire |
+| **4. Risque et assurance** | « Le portefeuille se dégrade-t-il, et à quelle vitesse ? » | sinistres, portefeuille, reporting de gestion ; ➕ alertes précoces, reporting réglementaire |
 | **➕ 5. LLM pour l'analyse** | « Peut-on déléguer les requêtes et les commentaires ? » | encadrer et vérifier un assistant : text-to-SQL, données synthétiques, rapports |
-| **Projet du volume (cahier)** | « Le rapport du lundi, sans moi » | un pipeline de reporting automatisé qui alimente un tableau de bord |
+| **Projet du volume (cahier)** | « Le rapport mensuel, sans moi » | un pipeline de reporting automatisé qui alimente un tableau de bord |
 
 > ✅ **À retenir.** Le travail d'un analyste ne s'arrête pas au résultat : il s'arrête quand le résultat peut être **reproduit, contrôlé et relancé** par quelqu'un d'autre. Automatiser, ce n'est pas aller plus vite : c'est devenir **fiable**.
 
@@ -94,18 +94,21 @@ Cette section sert de référence : le **catalogue des jeux de données**, les *
 Tout est **simulé**, avec des graines fixes. Le volume reprend **sans les modifier** les jeux du volume III (`build/donnees_a3.py`, construit sur la base de la boutique des volumes I et II) et y ajoute, pour le chapitre 4, deux portefeuilles d'établissements **fictifs** produits par `build/donnees_a5.py` : un petit **assureur automobile** et une petite **banque**. Chaque chapitre crée en outre, quand il en a besoin, ses propres petits jeux (historiques de prix, livraisons mensuelles de fichiers, jeu de questions), versionnés dans `donnees/` sous le préfixe `ch0N-`.
 
 
+La dernière colonne dit quels chapitres (livre ou cahier) utilisent le fichier.
+
 | Fichier | Contenu | Lignes | Usage principal |
-|---|---|---|---|
-| `clients.csv` | clients (inscription, naissance, ville, canal d'acquisition, carte de fidélité) | 6 000 | chapitres 1 et 3 |
-| `produits.csv` | catalogue (catégorie, prix, coût d'achat, fournisseur) ; **60 noms pour 120 produits** | 120 | chapitres 1, 3 et 5 |
+|--------------------------------|------------------------------------|----------------|----------------------|
+| `clients.csv` | clients (inscription, naissance, ville, canal d'acquisition, carte de fidélité) | 6 000 | chapitres 1 à 3 et 5 |
+| `produits.csv` | catalogue (catégorie, prix, coût d'achat, fournisseur) ; **60 noms pour 120 produits** | 120 | chapitres 1 à 3 et 5 |
 | `commandes.csv` | une ligne par commande (date, client, canal, livraison, code promo) | 36 395 | chapitres 1 à 3 et 5 |
-| `lignes_commande.csv` | une ligne par article de commande | 83 905 | chapitres 1, 2 et 5 |
-| `retours.csv` | lignes retournées | 5 002 | chapitres 1 et 3 |
+| `lignes_commande.csv` | une ligne par article de commande | 83 905 | chapitres 1 à 3 et 5 |
+| `retours.csv` | lignes retournées | 5 002 | chapitres 1, 3 et 5 |
 | `jours_exploitation.csv` | une ligne par jour : commandes, chiffre d'affaires, météo, promotion, publicité | 1 096 | chapitre 3 (prévision) |
-| `sessions_web.csv`, `campagnes.csv` | trafic du site (2025), dépenses publicitaires | 127 022 ; 36 | chapitre 2 |
-| `budget_reel_2025.csv`, `compte_resultat_mensuel.csv`, `bilan_annuel.csv`, `benchmark_secteur.csv` | pilotage et comptes de la boutique | 216 ; 36 ; 3 ; 12 | chapitres 2 et 5 |
-| `livraisons.csv`, `reappro_fournisseur.csv`, `stock_quotidien.csv` | logistique | 19 420 ; 1 500 ; 7 300 | chapitre 1 (types de faits) |
-| `ab_email.csv`, `ab_site.csv`, `jours_incidents.csv`, `employes*.csv`, `departs.csv` | autres jeux du volume III (non utilisés ici, présents par continuité) | — | — |
+| `livraisons.csv` | livraisons des commandes du Site et des Réseaux | 19 420 | chapitres 1, 2 et 5, projet |
+| `stock_quotidien.csv` | niveau de stock de 20 produits en 2025 | 7 300 | chapitre 1 (types de faits) |
+| `compte_resultat_mensuel.csv` | compte de résultat de la boutique | 36 | chapitre 1 (rapprochement) |
+| `sessions_web.csv`, `campagnes.csv`, `budget_reel_2025.csv`, `bilan_annuel.csv`, `benchmark_secteur.csv`, `reappro_fournisseur.csv` | trafic du site, publicité, budget, bilan, secteur, achats | 127 022 ; 36 ; 216 ; 3 ; 12 ; 1 500 | non utilisés ici, présents par continuité |
+| `ab_email.csv`, `ab_site.csv`, `jours_incidents.csv`, `employes.csv`, `employes_annees.csv`, `departs.csv` | autres jeux du volume III | — | non utilisés ici, présents par continuité |
 | `polices.csv` | **nouveau** : 30 000 contrats d'assurance automobile (âge du conducteur, zone, puissance, usage, bonus, canal) | 30 000 | chapitre 4 |
 | `expositions.csv` | police-années : exposition, prime annuelle, prime acquise | 84 875 | chapitre 4 |
 | `sinistres.csv`, `paiements.csv` | sinistres déclarés au 31/12/2025 et leurs règlements | 5 113 ; 7 093 | chapitre 4 |
@@ -134,6 +137,8 @@ Comme dans les volumes précédents, les données **simulées** embarquent leur 
 
 ## Régénérer les données
 
+Une commande reconstruit tout.
+
 ```bash
 python build/donnees_a5.py        # réécrit donnees/*.csv (jeux du volume III + assureur + banque)
 ```
@@ -141,6 +146,8 @@ python build/donnees_a5.py        # réécrit donnees/*.csv (jeux du volume III 
 Les données sont identiques à chaque génération (graines fixes). La commande se lance depuis le dossier du volume.
 
 ## L'environnement
+
+Voici les outils du volume, et ce à quoi chacun sert.
 
 | Besoin | Outil | Chapitres |
 |---|---|---|
@@ -172,8 +179,8 @@ print({p: version(p) for p in ["pandas", "duckdb", "scikit-learn", "statsmodels"
 
 ## Conventions
 
-- **Monnaie et noms** : montants en euros ; villes « Ville A » à « Ville T » ; régions « Région 1 » à « Région 4 » ; aucune personne nommée (« la gérante », « la direction des risques », « le comité de crédit ») ; TVA fictive de 20 %.
-- **Dates** : la boutique est photographiée au 31 décembre 2025, comme l'assureur et la banque.
+- **Monnaie et noms** : montants en dollars ; villes « Ville A » à « Ville T » ; régions « Région 1 » à « Région 4 » ; aucune personne nommée (« la gérante », « la direction des risques », « le comité de crédit ») ; les prix de vente **comprennent** une TVA fictive de 20 % : « hors taxe » veut donc dire montant divisé par 1,2.
+- **Dates** : la boutique est photographiée au 31 décembre 2025, comme l'assureur et la banque. Quand un tableau ou un graphique est hebdomadaire, la semaine va du lundi au dimanche.
 - **Graines** : toute simulation fixe sa graine.
 - **Vérités** : quand elles existent, elles sont révélées **après** l'analyse.
 - **Cadres de règles** : quand un chapitre évoque des règles internationales (prudentielles, comptables), c'est **comme exemple d'une famille de règles** ; aucun seuil officiel n'est reproduit, aucun format réglementaire n'est imité.

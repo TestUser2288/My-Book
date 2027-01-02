@@ -61,7 +61,7 @@ SELECT (SELECT ROUND(SUM(montant_rembourse) / 1.2) FROM src.retours WHERE year(d
 fiche = pd.DataFrame([
     ("chiffre d'affaires", "somme des montants des lignes de commande / 1,2", "dwh.fait_ventes.montant_ht",
      "remises accordées sur la ligne", "frais de port, retours, TVA", "direction financière"),
-    ("retours", "somme des montants remboursés / 1,2, à la date du retour", "dwh.fait_retours", "—", "—", "service client"),
+    ("retours", "somme des montants remboursés / 1,2, à la date du retour", "dwh.fait_retours.montant_rembourse", "—", "—", "service client"),
 ], columns=["indicateur", "formule", "colonne", "inclus", "exclus", "propriétaire"])
 print(fiche.set_index("indicateur").T.to_string())
 ```
@@ -69,7 +69,7 @@ print(fiche.set_index("indicateur").T.to_string())
 ```text
 indicateur                                 chiffre d'affaires                                                   retours
 formule       somme des montants des lignes de commande / 1,2  somme des montants remboursés / 1,2, à la date du retour
-colonne                            dwh.fait_ventes.montant_ht                                          dwh.fait_retours
+colonne                            dwh.fait_ventes.montant_ht                        dwh.fait_retours.montant_rembourse
 inclus                         remises accordées sur la ligne                                                         —
 exclus                            frais de port, retours, TVA                                                         —
 propriétaire                             direction financière                                            service client
@@ -151,7 +151,7 @@ con.executescript("CREATE TABLE tp.dim_produit_cassee AS SELECT * FROM dwh.dim_p
 print(controles(dim_produit="tp.dim_produit_cassee").to_string())
 perdu = con.df("""SELECT COUNT(*) AS lignes, ROUND(SUM(f.montant_ttc)) AS ttc FROM dwh.fait_ventes f
                   LEFT JOIN tp.dim_produit_cassee p USING (produit_key) WHERE p.produit_key IS NULL""").iloc[0]
-print(f"{int(perdu['lignes'])} lignes ({perdu['ttc']:,.0f} € TTC) n'ont plus de produit".replace(",", " "))
+print(f"{int(perdu['lignes'])} lignes ({perdu['ttc']:,.0f} $ TTC) n'ont plus de produit".replace(",", " "))
 ```
 <!--sortie-->
 ```text
@@ -159,10 +159,10 @@ effectifs identiques     True
 total TTC identique      True
 aucune clé orpheline    False
 grain tenu               True
-1774 lignes (69 550 € TTC) n'ont plus de produit
+1774 lignes (69 550 $ TTC) n'ont plus de produit
 ```
 
-**À vous.** Ajoutez un cinquième contrôle : **le total hors taxe de l'étoile retrouve le chiffre d'affaires du compte de résultat à un euro près** (table `src.compte_resultat`, colonne `ca_ht`). Sur quel chiffre porte-t-il : celui de chaque mois, ou celui de l'année ?
+**À vous.** Ajoutez un cinquième contrôle : **le total hors taxe de l'étoile retrouve le chiffre d'affaires du compte de résultat à un dollar près** (table `src.compte_resultat`, colonne `ca_ht`). Sur quel chiffre porte-t-il : celui de chaque mois, ou celui de l'année ?
 
 > 📒 Ce travail prépare les **exercices 1.4, 1.8** et le chapitre 2 (les contrôles deviennent une étape du chargement).
 
@@ -299,7 +299,7 @@ JOIN (SELECT id_client, ville FROM src.hist_clients WHERE courant = 1) c USING (
   83905          83905                               4.4
 ```
 
-**À vous.** Pour 2025 seulement, calculez le chiffre d'affaires par ville en type 1 puis en type 2 (`tp.fait_ventes_hist`, colonne `annee`) et listez les trois villes où l'écart relatif est le plus grand. Ces villes sont-elles les plus grandes ? (Piste : l'écart relatif frappe les petites villes.)
+**À vous.** Pour 2025 seulement, calculez le chiffre d'affaires par ville en type 1 puis en type 2 (`tp.fait_ventes_hist`, colonne `annee`) et listez les trois villes où l'écart relatif est le plus grand. Ces villes sont-elles les plus grandes ? (Piste : comparez l'écart en dollars et l'écart en pourcentage.)
 
 > 📒 Ce travail prépare les **exercices 1.10 et 1.11**.
 
@@ -357,7 +357,7 @@ Pour chacune des six demandes suivantes, dites si elle relève de l'**exploitati
 
 Voici trois lignes d'un classeur à plat de la logistique :
 
-| livraison | date d'expédition | transporteur | ville de livraison | poids (kg) | coût du transport (€) |
+| livraison | date d'expédition | transporteur | ville de livraison | poids (kg) | coût du transport (\$) |
 |---|---|---|---|---|---|
 | 1 | 3 janv. | Transporteur A | Ville B | 1,2 | 4,10 |
 | 2 | 3 janv. | Transporteur C | Ville A | 0,8 | 3,60 |
@@ -397,7 +397,7 @@ Pour chacune des tables `fait_retours`, `fait_livraisons` et `fait_stock` : écr
 
 ### Exercice 1.6 ⭐⭐ — Additif ou non ? (section 1.3.2)
 
-(a) Classez en additive, semi-additive ou non additive : la quantité vendue, le prix moyen d'un produit, le nombre de clients actifs, le stock en fin de jour, le taux de retour, la marge en euros, le délai moyen de livraison. (b) Calculez, par canal de vente, le **taux de retour 2025** (retours remboursés rapportés au chiffre d'affaires, en pourcentage) de deux façons : en divisant des sommes, puis en moyennant les taux mensuels. Laquelle est juste ?
+(a) Classez en additive, semi-additive ou non additive : la quantité vendue, le prix moyen d'un produit, le nombre de clients actifs, le stock en fin de jour, le taux de retour, la marge en dollars, le délai moyen de livraison. (b) Calculez, par canal de vente, le **taux de retour 2025** (retours remboursés rapportés au chiffre d'affaires, en pourcentage) de deux façons : en divisant des sommes, puis en moyennant les taux mensuels. Laquelle est juste ?
 
 ### Exercice 1.7 ⭐⭐ — Répartir autrement (section 1.3.3)
 
@@ -421,7 +421,7 @@ Sur une copie de la dimension historisée des produits (créée à partir de `ch
 
 ### Exercice 1.12 ⭐⭐ — Quelle clé de partition ? (section 1.5.3)
 
-On veut alimenter un tableau de bord qui filtre presque toujours sur **l'année** puis sur le **canal**. Écrivez la table de faits en Parquet **partitionnée par année**, puis **partitionnée par canal** (`canal_key`), et comptez les fichiers ouverts pour la requête « chiffre d'affaires 2025, canal Site ». Laquelle des deux clés de partition recommandez-vous, et pourquoi ?
+On veut alimenter un tableau de bord qui filtre presque toujours sur **l'année** puis sur le **canal**. Écrivez la table de faits en Parquet **partitionnée par année**, puis **partitionnée par canal** (`canal_key`), et comptez les fichiers ouverts pour la requête « chiffre d'affaires 2025, livraisons à domicile du site » (un seul `canal_key`). Laquelle des deux clés de partition recommandez-vous, et pourquoi ?
 
 ## Corrigés
 
@@ -469,11 +469,11 @@ x = x[x["date_commande"].str[:4] == "2025"].assign(trimestre=lambda t: (t["date_
 pdv = x.groupby(["trimestre", "canal"])["montant"].sum() / 1.2
 sqlv = con.df("""SELECT d.trimestre, ca.canal, SUM(v.montant_ht) AS ca_ht FROM dwh.fait_ventes v JOIN dwh.dim_date d USING (date_key)
                  JOIN dwh.dim_canal ca USING (canal_key) WHERE d.annee = 2025 GROUP BY 1, 2""").set_index(["trimestre", "canal"])["ca_ht"]
-print(len(pdv), "chiffres comparés ; écart maximal SQL / pandas :", round((pdv - sqlv).abs().max(), 6), "€")
+print(len(pdv), "chiffres comparés ; écart maximal SQL / pandas :", round((pdv - sqlv).abs().max(), 6), "$")
 ```
 <!--sortie-->
 ```text
-12 chiffres comparés ; écart maximal SQL / pandas : 0.0 €
+12 chiffres comparés ; écart maximal SQL / pandas : 0.0 $
 ```
 
 Les douze chiffres coïncident.
@@ -492,12 +492,12 @@ Cinq défauts au moins, et le chiffre faux qu'ils fabriquent :
 Illustration du défaut 1, en trois lignes :
 
 ```python
-print("frais de port, somme de la colonne :", round(mauvaise["frais_port_commande"].sum()), "€ ; vrai total :",
-      round(con.df("SELECT SUM(frais_port) AS t FROM src.commandes")["t"][0]), "€")
+print("frais de port, somme de la colonne :", round(mauvaise["frais_port_commande"].sum()), "$ ; vrai total :",
+      round(con.df("SELECT SUM(frais_port) AS t FROM src.commandes")["t"][0]), "$")
 ```
 <!--sortie-->
 ```text
-frais de port, somme de la colonne : 75458 € ; vrai total : 46085 €
+frais de port, somme de la colonne : 75458 $ ; vrai total : 46085 $
 ```
 
 ### Corrigé 1.5
@@ -519,7 +519,7 @@ SELECT (SELECT COUNT(*) = COUNT(DISTINCT id_retour) FROM dwh.fait_retours) AS re
 
 ### Corrigé 1.6
 
-(a) Quantité vendue : **additive**. Prix moyen d'un produit : **non additive** (recalculée par somme / somme). Nombre de clients actifs : **non additive** (un client actif sur deux mois n'est compté qu'une fois). Stock en fin de jour : **semi-additive** (additive entre produits, pas dans le temps). Taux de retour : **non additive** (rapport de sommes). Marge en euros : **additive**. Délai moyen de livraison : **non additive** (somme des délais / nombre de livraisons).
+(a) Quantité vendue : **additive**. Prix moyen d'un produit : **non additive** (recalculée par somme / somme). Nombre de clients actifs : **non additive** (un client actif sur deux mois n'est compté qu'une fois). Stock en fin de jour : **semi-additive** (additive entre produits, pas dans le temps). Taux de retour : **non additive** (rapport de sommes). Marge en dollars : **additive**. Délai moyen de livraison : **non additive** (somme des délais / nombre de livraisons).
 
 (b) Les deux calculs par canal :
 
@@ -543,7 +543,7 @@ Réseaux              6.66                  6.81
 Site                 9.03                  9.11
 ```
 
-Le calcul **juste** est celui qui divise des **sommes** : il donne à chaque mois le poids de son chiffre d'affaires. La moyenne des taux mensuels donne autant de poids à janvier (creux) qu'à décembre (pic). L'écart est ici faible (de 0,04 à 0,15 point) parce que les taux varient peu d'un mois à l'autre ; il est **systématique**, et il deviendrait grand avec un taux qui varie beaucoup ou des volumes très inégaux.
+Le calcul **juste** est celui qui divise des **sommes** : il donne à chaque mois le poids de son chiffre d'affaires. La moyenne des taux mensuels donne autant de poids à février (creux) qu'à décembre (pic). L'écart est ici faible (de 0,04 à 0,15 point) parce que les taux varient peu d'un mois à l'autre ; il va dans le même sens pour les trois canaux, et il deviendrait grand avec un taux qui varie beaucoup en même temps que les volumes.
 
 ### Corrigé 1.7
 
@@ -569,7 +569,7 @@ Papeterie         9474.0       7198.0
 totaux : 46084.6 et 46084.6
 ```
 
-Les deux répartitions retrouvent le **même total**, mais déplacent des frais entre catégories : les articles bon marché en reçoivent plus quand on répartit **par quantité** (la papeterie : 9 474 € contre 7 198 € au prorata du montant), les articles plus chers en reçoivent moins (la cuisine : 7 820 € contre 8 816 €). Pour une **marge par produit**, on préfère le **montant** si les frais suivent la valeur (une assurance), la **quantité** s'ils suivent le volume manipulé. Le choix est une **règle de gestion** à faire valider, et à écrire dans la définition.
+Les deux répartitions retrouvent le **même total**, mais déplacent des frais entre catégories : les articles bon marché en reçoivent plus quand on répartit **par quantité** (la papeterie : 9 474 \$ contre 7 198 \$ au prorata du montant), les articles plus chers en reçoivent moins (la cuisine : 7 820 \$ contre 8 816 \$). Le jardin, catégorie la plus chère, bouge pourtant à peine (6 293 \$ contre 6 191 \$) : ses gros articles portent la commande au-delà de 80 \$, où le port est gratuit ; seuls ses petits articles supportent des frais. Pour une **marge par produit**, on préfère le **montant** si les frais suivent la valeur (une assurance), la **quantité** s'ils suivent le volume manipulé. Le choix est une **règle de gestion** à faire valider, et à écrire dans la définition.
 
 ### Corrigé 1.8
 
@@ -622,11 +622,11 @@ Décoration 45956.0      3591.0           30.0             540
  Papeterie 10206.0       577.0           33.0             360
 ```
 
-Chaque fait est **agrégé à la catégorie d'abord**, puis les trois résultats sont joints : aucune ligne n'est multipliée. Le contrôle : le chiffre d'affaires de chaque catégorie est celui que donne la requête sur `fait_ventes` seul. (Seules les catégories qui figurent dans le suivi de stock apparaissent : la jointure interne entre `s` et `v` les restreint, et c'est un choix à documenter.)
+Chaque fait est **agrégé à la catégorie d'abord**, puis les trois résultats sont joints : aucune ligne n'est multipliée. Le contrôle : le chiffre d'affaires de chaque catégorie est celui que donne la requête sur `fait_ventes` seul. (Seules les catégories qui figurent dans le suivi de stock apparaissent : la jointure interne entre `s` et `v` les restreint, et c'est un choix à documenter. Attention aussi à la lecture : le suivi de stock ne couvre que **20 produits sur 120**, alors que le chiffre d'affaires et les retours portent sur toute la catégorie.)
 
 ### Corrigé 1.10
 
-(a) **Type 1** : c'est une correction, l'ancienne valeur n'a aucune valeur historique. (b) **Type 2** : l'analyse géographique des ventes passées dépend de la ville **d'alors** (section 1.4.3). (c) **Type 2** si l'on compare les catégories dans le temps (comme dans l'exemple du livre, où la cuisine paraît 32 % trop grande), ou **type 3** si l'on veut seulement comparer « avant » et « après » ce reclassement unique. (d) **Pas dans la dimension** : un attribut qui change à chaque achat se range dans un fait (instantané périodique) ou une **mini-dimension** de tranches. (e) **Type 1 ou 2** selon que l'on veut rejouer l'historique des décisions logistiques ; à défaut d'usage précis, type 1. (f) **Type 2** : deux changements en trois ans, et les achats auprès de chaque fournisseur se rattachent à celui d'alors ; un type 3 ne garderait qu'un seul prédécesseur.
+(a) **Type 1** : c'est une correction, l'ancienne valeur n'a aucune valeur historique. (b) **Type 2** : l'analyse géographique des ventes passées dépend de la ville **d'alors** (section 1.4.3). (c) **Type 2** si l'on compare les catégories dans le temps (comme dans l'exemple du livre, où la cuisine paraît 32 % trop grande), ou **type 3** si l'on veut seulement comparer « avant » et « après » ce reclassement unique. (d) **Pas dans la dimension** : un attribut qui change à chaque achat se range dans un fait (instantané périodique) ou une **mini-dimension** de tranches. (e) **Type 1 ou 2** selon que l'on veut rejouer l'historique des décisions logistiques ; à défaut d'usage précis, type 1. (f) **Type 2** : deux changements en trois ans, et les ventes de chaque période se rattachent au fournisseur d'alors ; un type 3 ne garderait qu'un seul prédécesseur.
 
 ### Corrigé 1.11
 
@@ -675,7 +675,7 @@ partition par annee : fichiers ouverts 1/3
 partition par canal_key : fichiers ouverts 1/7
 ```
 
-Le canal est ici un couple (canal de vente, mode de livraison) à sept valeurs : le partitionnement par canal ouvre **un fichier sur sept** ; celui par année **un sur trois**. On recommande de partitionner par **la colonne qui filtre le plus et dont les valeurs sont nombreuses et croissantes dans le temps** : l'**année** (ou, mieux, le mois quand la table est grande), parce qu'on ajoute des partitions sans réécrire les anciennes. Partitionner par canal multiplie les petits fichiers et n'aide qu'un filtre précis ; on laisse le **regroupement** (*clustering*) s'en charger à l'intérieur des partitions. (On n'a filtré que sur **un** des sept couples canal-mode ; un filtre sur le seul canal `Site` ouvrirait trois fichiers sur sept.)
+Le canal est ici un couple (canal de vente, mode de livraison) à sept valeurs : le partitionnement par canal ouvre **un fichier sur sept** ; celui par année **un sur trois**. On recommande de partitionner par **la colonne qui filtre presque toutes les requêtes et dont les valeurs croissent avec le temps** : l'**année** (ou, mieux, le mois quand la table est grande), parce qu'on ajoute des partitions sans réécrire les anciennes. Partitionner par canal n'aide qu'un filtre précis, et chaque nouveau chargement toucherait toutes les partitions ; on laisse le **regroupement** (*clustering*) s'en charger à l'intérieur des partitions. (On n'a filtré que sur **un** des sept couples canal-mode ; un filtre sur le seul canal `Site` ouvrirait trois fichiers sur sept.)
 
 ## Pistes des applications
 
@@ -685,12 +685,12 @@ Quelques pistes pour les « À vous » des applications.
 
 **Application 1.2 (dimensions).** Oui, c'est un problème si l'on mélange : les clés de substitution n'ont de sens que dans la table qui les a créées. Deux entrepôts qui numérotent différemment ne se joignent **que par la clé naturelle** (le code), jamais par la clé de substitution.
 
-**Application 1.3 (contrôles).** Le cinquième contrôle porte sur **chaque mois** : un écart annuel peut cacher des écarts mensuels qui se compensent. Dans le livre, l'écart maximal sur 36 mois est de 0,49 €.
+**Application 1.3 (contrôles).** Le cinquième contrôle porte sur **chaque mois** : un écart annuel peut cacher des écarts mensuels qui se compensent. Dans le livre, l'écart maximal sur 36 mois est de 0,49 \$.
 
 **Application 1.4 (frais de port).** Facturés au client, ils sont un **produit** (un revenu), rarement un chiffre d'affaires de vente ; on les range à part. Le signe de la marge nette dépend donc de la **charge réelle** payée au transporteur, qui n'est pas dans nos données. La fiche doit nommer **la direction financière** comme propriétaire.
 
 **Application 1.5 (stock).** `SUM(stock_fin_jour)` sur l'année additionne le même stock 365 fois. Le taux de rupture se calcule à partir de l'indicateur `rupture` (0/1) : `SUM(rupture) / COUNT(*)` sur la période.
 
-**Application 1.6 (type 2).** Les villes où l'écart relatif est le plus grand sont les **petites villes** : quelques déménagements pèsent beaucoup sur un petit chiffre d'affaires.
+**Application 1.6 (type 2).** Les trois villes sont L (+ 3,1 %), K (− 2,8 %) et F (− 2,0 %). Ce ne sont pas les plus grandes : dans une ville au chiffre d'affaires modeste, quelques déménagements pèsent beaucoup en pourcentage. La Ville B, avec l'écart le plus grand en dollars, n'est qu'à + 1,2 %. Ce n'est pas une règle absolue : la plus petite ville, T, n'a aucun écart en 2025.
 
 **Application 1.7 (mart).** On stocke des sommes parce que `retard_pct` ne se réagrège pas : le taux annuel est `SUM(retards) / SUM(commandes)`, et non la moyenne des taux trimestriels.

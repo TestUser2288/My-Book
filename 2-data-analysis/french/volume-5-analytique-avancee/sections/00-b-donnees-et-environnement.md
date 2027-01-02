@@ -14,18 +14,21 @@ import pandas as pd
 tables = {f[:-4]: pd.read_csv(f"donnees/{f}") for f in sorted(os.listdir("donnees")) if f.endswith(".csv") and not f.startswith("ch0")}
 ```
 
+La dernière colonne dit quels chapitres (livre ou cahier) utilisent le fichier.
+
 | Fichier | Contenu | Lignes | Usage principal |
-|---|---|---|---|
-| `clients.csv` | clients (inscription, naissance, ville, canal d'acquisition, carte de fidélité) | 6 000 | chapitres 1 et 3 |
-| `produits.csv` | catalogue (catégorie, prix, coût d'achat, fournisseur) ; **60 noms pour 120 produits** | 120 | chapitres 1, 3 et 5 |
+|--------------------------------|------------------------------------|----------------|----------------------|
+| `clients.csv` | clients (inscription, naissance, ville, canal d'acquisition, carte de fidélité) | 6 000 | chapitres 1 à 3 et 5 |
+| `produits.csv` | catalogue (catégorie, prix, coût d'achat, fournisseur) ; **60 noms pour 120 produits** | 120 | chapitres 1 à 3 et 5 |
 | `commandes.csv` | une ligne par commande (date, client, canal, livraison, code promo) | 36 395 | chapitres 1 à 3 et 5 |
-| `lignes_commande.csv` | une ligne par article de commande | 83 905 | chapitres 1, 2 et 5 |
-| `retours.csv` | lignes retournées | 5 002 | chapitres 1 et 3 |
+| `lignes_commande.csv` | une ligne par article de commande | 83 905 | chapitres 1 à 3 et 5 |
+| `retours.csv` | lignes retournées | 5 002 | chapitres 1, 3 et 5 |
 | `jours_exploitation.csv` | une ligne par jour : commandes, chiffre d'affaires, météo, promotion, publicité | 1 096 | chapitre 3 (prévision) |
-| `sessions_web.csv`, `campagnes.csv` | trafic du site (2025), dépenses publicitaires | 127 022 ; 36 | chapitre 2 |
-| `budget_reel_2025.csv`, `compte_resultat_mensuel.csv`, `bilan_annuel.csv`, `benchmark_secteur.csv` | pilotage et comptes de la boutique | 216 ; 36 ; 3 ; 12 | chapitres 2 et 5 |
-| `livraisons.csv`, `reappro_fournisseur.csv`, `stock_quotidien.csv` | logistique | 19 420 ; 1 500 ; 7 300 | chapitre 1 (types de faits) |
-| `ab_email.csv`, `ab_site.csv`, `jours_incidents.csv`, `employes*.csv`, `departs.csv` | autres jeux du volume III (non utilisés ici, présents par continuité) | — | — |
+| `livraisons.csv` | livraisons des commandes du Site et des Réseaux | 19 420 | chapitres 1, 2 et 5, projet |
+| `stock_quotidien.csv` | niveau de stock de 20 produits en 2025 | 7 300 | chapitre 1 (types de faits) |
+| `compte_resultat_mensuel.csv` | compte de résultat de la boutique | 36 | chapitre 1 (rapprochement) |
+| `sessions_web.csv`, `campagnes.csv`, `budget_reel_2025.csv`, `bilan_annuel.csv`, `benchmark_secteur.csv`, `reappro_fournisseur.csv` | trafic du site, publicité, budget, bilan, secteur, achats | 127 022 ; 36 ; 216 ; 3 ; 12 ; 1 500 | non utilisés ici, présents par continuité |
+| `ab_email.csv`, `ab_site.csv`, `jours_incidents.csv`, `employes.csv`, `employes_annees.csv`, `departs.csv` | autres jeux du volume III | — | non utilisés ici, présents par continuité |
 | `polices.csv` | **nouveau** : 30 000 contrats d'assurance automobile (âge du conducteur, zone, puissance, usage, bonus, canal) | 30 000 | chapitre 4 |
 | `expositions.csv` | police-années : exposition, prime annuelle, prime acquise | 84 875 | chapitre 4 |
 | `sinistres.csv`, `paiements.csv` | sinistres déclarés au 31/12/2025 et leurs règlements | 5 113 ; 7 093 | chapitre 4 |
@@ -66,6 +69,8 @@ Comme dans les volumes précédents, les données **simulées** embarquent leur 
 
 ## Régénérer les données
 
+Une commande reconstruit tout.
+
 ```bash noexec
 python build/donnees_a5.py        # réécrit donnees/*.csv (jeux du volume III + assureur + banque)
 ```
@@ -73,6 +78,8 @@ python build/donnees_a5.py        # réécrit donnees/*.csv (jeux du volume III 
 Les données sont identiques à chaque génération (graines fixes). La commande se lance depuis le dossier du volume.
 
 ## L'environnement
+
+Voici les outils du volume, et ce à quoi chacun sert.
 
 | Besoin | Outil | Chapitres |
 |---|---|---|
@@ -104,8 +111,8 @@ print({p: version(p) for p in ["pandas", "duckdb", "scikit-learn", "statsmodels"
 
 ## Conventions
 
-- **Monnaie et noms** : montants en euros ; villes « Ville A » à « Ville T » ; régions « Région 1 » à « Région 4 » ; aucune personne nommée (« la gérante », « la direction des risques », « le comité de crédit ») ; TVA fictive de 20 %.
-- **Dates** : la boutique est photographiée au 31 décembre 2025, comme l'assureur et la banque.
+- **Monnaie et noms** : montants en dollars ; villes « Ville A » à « Ville T » ; régions « Région 1 » à « Région 4 » ; aucune personne nommée (« la gérante », « la direction des risques », « le comité de crédit ») ; les prix de vente **comprennent** une TVA fictive de 20 % : « hors taxe » veut donc dire montant divisé par 1,2.
+- **Dates** : la boutique est photographiée au 31 décembre 2025, comme l'assureur et la banque. Quand un tableau ou un graphique est hebdomadaire, la semaine va du lundi au dimanche.
 - **Graines** : toute simulation fixe sa graine.
 - **Vérités** : quand elles existent, elles sont révélées **après** l'analyse.
 - **Cadres de règles** : quand un chapitre évoque des règles internationales (prudentielles, comptables), c'est **comme exemple d'une famille de règles** ; aucun seuil officiel n'est reproduit, aucun format réglementaire n'est imité.

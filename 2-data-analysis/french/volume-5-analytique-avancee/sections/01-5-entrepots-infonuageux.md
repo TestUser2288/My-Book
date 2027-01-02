@@ -17,7 +17,7 @@ Un entrepôt infonuagique est un entrepôt **loué** : on n'installe rien, on ne
 - **Stockage et calcul séparés.** Les données vivent dans un stockage partagé, bon marché et durable ; la puissance de calcul se **démarre, s'arrête et se dimensionne** indépendamment. Plusieurs équipes peuvent interroger les mêmes données avec des calculs différents, sans se gêner.
 - **Stockage en colonnes.** Les données sont rangées **colonne par colonne** et compressées. Une requête qui ne lit que trois colonnes sur trente ne lit que ces trois-là.
 - **Élasticité.** On peut disposer de beaucoup de puissance pour une heure, puis plus du tout. Ce qui coûtait un serveur acheté coûte une durée d'utilisation.
-- **Facturation à l'usage**, sous des formes qui varient : au volume de données **lues**, au **temps** de calcul, ou à une **capacité** réservée.
+- **Facturation à l'usage**, sous des formes qui varient : au volume de données **lues**, au **temps** de calcul, ou à une **capacité** réservée ; le stockage est en général facturé à part.
 
 ![Stockage et calcul séparés : plusieurs calculs, démarrés et arrêtés indépendamment, lisent le même stockage partagé (schéma générique, sans identité d'un produit).](figures/ch01-stockage-calcul.png)
 
@@ -54,7 +54,7 @@ print(f"CSV : {ko('ventes.csv'):.0f} ko ; Parquet : {ko('ventes.parquet'):.0f} k
 CSV : 5959 ko ; Parquet : 818 ko ; rapport : 7.3
 ```
 
-Le même contenu pèse **7,3 fois moins** en Parquet, parce que chaque colonne se compresse bien (les valeurs d'une colonne se ressemblent : un canal parmi sept, une quantité de un à cinq). Le pied du fichier dit de plus **combien d'octets occupe chaque colonne** :
+Le même contenu pèse **7,3 fois moins** en Parquet, parce que chaque colonne se compresse bien (les valeurs d'une colonne se ressemblent : un canal parmi sept, une quantité de un à quatre). Le pied du fichier dit de plus **combien d'octets occupe chaque colonne** :
 
 ```python
 m = con.df(f"""SELECT path_in_schema AS colonne, SUM(total_compressed_size) AS octets
@@ -134,6 +134,8 @@ Le tableau suivant situe les quatre services **par les idées qu'ils partagent e
 | **Organisation physique** | partitions et regroupement (*clustering*) | découpage automatique, clés de regroupement facultatives | clés de **distribution** et de **tri** | **distribution** (par hachage, tourniquet ou répliquée) |
 | **Langage** | SQL, avec des extensions propres | SQL, avec des extensions propres | SQL, très proche de PostgreSQL | SQL (famille T-SQL) |
 | **Ce qu'il faut surveiller** | le volume lu par requête | la durée pendant laquelle les calculs restent allumés | le dimensionnement du cluster, le choix des clés | la capacité réservée, le choix de la distribution |
+
+Un mot sur la dernière colonne : Microsoft propose aussi un entrepôt plus récent, dans son offre **Microsoft Fabric** (même famille de langage T-SQL, stockage et calcul séparés, tables enregistrées en fichiers Parquet), ainsi que des outils pour y migrer depuis Azure Synapse. Pour un nouveau projet, comparez les deux.
 
 ### 1.5.5 Choisir, et choisir à la bonne échelle
 

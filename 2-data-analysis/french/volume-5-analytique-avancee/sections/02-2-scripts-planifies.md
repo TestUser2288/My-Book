@@ -48,7 +48,7 @@ def pipeline(mois, cible, config=CONFIG):
     return {"fichier": f["fichier"], "insérées": inserees, "mises à jour": majs, "rejetées": len(rejets)}
 ```
 
-La règle « on prend la **dernière version livrée** du mois » est une décision de métier, écrite à un seul endroit : quand le renvoi de mars arrive, la chaîne le préfère automatiquement au premier fichier. Essayons deux fois de suite sur mars, sur un entrepôt neuf.
+Cette première version annonce son seuil de rejets mais ne l'applique pas encore : la chaîne complète de la section 2.3 le fait. La règle « on prend la **dernière version livrée** du mois » est une décision de métier, écrite à un seul endroit : quand le renvoi de mars arrive, la chaîne le préfère automatiquement au premier fichier. Essayons deux fois de suite sur mars, sur un entrepôt neuf.
 
 ```python
 ent2 = P.nouvel_entrepot()
@@ -141,7 +141,7 @@ Chaque champ accepte les mêmes écritures.
 | `*` | toutes les valeurs | `0 6 * * *` | tous les jours à 6 h |
 | `a,b` | liste | `0 6,18 * * *` | à 6 h et à 18 h |
 | `a-b` | plage | `0 6 * * 1-5` | à 6 h, du lundi au vendredi |
-| `*/n` | pas | `*/15 8-18 * * *` | toutes les 15 minutes, de 8 h à 18 h |
+| `*/n` | pas | `*/15 8-18 * * *` | toutes les 15 minutes, de 8 h à 18 h 45 |
 
 Pour comprendre, rien ne vaut l'écriture d'un petit évaluateur : une fonction qui, pour une expression et une date, donne la **prochaine échéance**. Elle tient en une vingtaine de lignes (le code est dans `build/outils_ch02.py`). Pour chaque champ, elle calcule l'ensemble des valeurs permises (`*`, listes, plages, pas) ; puis elle parcourt les jours à partir de la date donnée et renvoie la première minute qui satisfait les cinq champs. Une règle mérite d'être connue : quand le jour du mois **et** le jour de la semaine sont tous deux précisés, le cron classique déclenche si **l'un ou l'autre** convient.
 
@@ -150,7 +150,7 @@ from datetime import datetime, timedelta, timezone
 from outils_ch02 import champ_cron, prochaine_echeance
 ```
 
-Le test : à partir du mercredi 5 novembre 2025 à 10 h 17, quand se déclenchent nos quatre exemples ?
+Le test : à partir du mercredi 5 novembre 2025 à 10 h 17, quand se déclenchent quatre expressions typiques ? On affiche les deux prochaines échéances de chacune.
 
 ```python
 depuis = datetime(2025, 11, 5, 10, 17)
@@ -187,7 +187,7 @@ Les deux derniers résultats **diffèrent**, et ce n'est pas un bogue de notre �
 
 Quelques conseils d'usage, qui épargnent des soirées de dépannage.
 
-- **L'heure.** Choisissez un fuseau explicite (le plus sûr : UTC) et évitez les créneaux de la nuit du changement d'heure : à 2 h 30, certains jours n'existent pas et d'autres existent deux fois.
+- **L'heure.** Choisissez un fuseau explicite (le plus sûr : UTC) et évitez les créneaux de la nuit du changement d'heure : là où l'heure d'été existe, 2 h 30 peut ne pas exister une nuit par an, et une heure de la nuit se produit deux fois une autre nuit.
 - **La marge.** Le fichier est « livré le 3 » : planifier le chargement le 3 à 6 h, c'est parier que la livraison est faite avant. On préfère un chargement plus tardif, ou, mieux, un pipeline qui **vérifie la présence du fichier** et réessaie plus tard (section 2.3).
 - **Le propriétaire.** Chaque tâche planifiée a un nom, une personne responsable et une adresse où se plaindre. Une tâche sans propriétaire est une tâche qu'on découvrira le jour où elle casse.
 
@@ -223,7 +223,7 @@ Trois réglages d'APScheduler méritent d'être connus, car ils décident de ce 
 | Réglage | Question à laquelle il répond | Valeur prudente pour un chargement |
 |---|---|---|
 | `max_instances` | Que faire si la tâche précédente n'est pas finie quand l'échéance revient ? | `1` : on ne lance pas deux chargements en parallèle |
-| `coalesce` | Plusieurs échéances manquées (machine éteinte) : en rejouer une seule, ou toutes ? | `True` : une seule suffit, car le chargement est idempotent |
+| `coalesce` | Plusieurs échéances manquées (machine éteinte) : en rejouer une seule, ou toutes ? | `True` : une seule suffit, car le pipeline rattrape tout ce qui manque |
 | `misfire_grace_time` | De combien de temps une échéance en retard est-elle encore valable ? | quelques heures : un chargement tardif vaut mieux que pas de chargement |
 
 Vérifions le premier. Une tâche lente (une seconde) est planifiée toutes les 0,4 seconde, avec `max_instances=1`. Elle ne doit jamais tourner en double, et les échéances qui tombent pendant qu'elle travaille doivent être **refusées** (et signalées, jamais perdues en silence).
@@ -281,14 +281,14 @@ La liste est celle des sept mois de juin à décembre. Il suffit de les rejouer 
 for _, f in P.a_rattraper(ent2, DEPOT).iterrows():
     P.executer(ent2, os.path.join(DEPOT, f["fichier"]), int(f["lignes_annoncees"]), cl2, h2)
 total = ent2.execute("SELECT round(sum(montant), 2), count(*) FROM fait_ligne").fetchone()
-print("à rattraper :", len(P.a_rattraper(ent2, DEPOT)), "| lignes chargées :", total[1], "| chiffre d'affaires TTC :", fr(total[0], 2), "€")
+print("à rattraper :", len(P.a_rattraper(ent2, DEPOT)), "| lignes chargées :", total[1], "| chiffre d'affaires TTC :", fr(total[0], 2), "$")
 ```
 <!--sortie-->
 ```text
-à rattraper : 0 | lignes chargées : 29827 | chiffre d'affaires TTC : 1 324 763,72 €
+à rattraper : 0 | lignes chargées : 29827 | chiffre d'affaires TTC : 1 324 763,72 $
 ```
 
-Après rattrapage, plus rien n'est à faire, et l'entrepôt contient **exactement** les 29 827 lignes d'origine et le chiffre d'affaires du volume III (1 324 763,72 €) : les lignes orphelines, les avoirs et les doublons ont été mis en quarantaine, et le total de ce qui reste est juste, au centime. La section 2.3 revient sur ce calcul de rapprochement.
+Après rattrapage, plus rien n'est à faire, et l'entrepôt contient **exactement** les 29 827 lignes d'origine et le chiffre d'affaires du volume III (1 324 763,72 \$) : les lignes orphelines, les avoirs et les doublons ont été mis en quarantaine, et le total de ce qui reste est juste, au centime. La section 2.3 revient sur ce calcul de rapprochement.
 
 > 💡 **Intuition : planifier, c'est facile ; rattraper, c'est ce qui fait la robustesse.** Un pipeline qui ne sait que « faire le travail du jour » dépend de sa propre ponctualité. Un pipeline qui sait « faire tout ce qui manque » se moque d'avoir raté trois rendez-vous.
 

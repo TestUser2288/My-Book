@@ -1,0 +1,155 @@
+{
+ "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+ "parameters": "135 million",
+ "decoding": "greedy (deterministic)",
+ "sql": {
+  "v1": {
+   "q01": "SELECT DATE(ORDERS.DATE) AS DATE, COUNT(ORDERS.ID) AS COUNT\nFROM Orders\nJOIN Dates ON Orders.DATE = Dates.DATE\nGROUP BY DATE\nHAVING COUNT(ORDERS.ID) > 1\nORDER BY DATE;",
+   "q02": "SELECT channel_id, channel_name, channel_channel_id, channel_channel_name, channel_channel_channel_id, channel_channel_channel_channel_id, channel_channel_channel_channel_channel_id, channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_channel_;",
+   "q03": "SELECT DATE(DESC(DW_ROI_2020)) AS DESC_ROI_2020, DATE(DESC(DW_ROI_2021)) AS DESC_ROI_2021, DATE(DESC(DW_ROI_2022)) AS DESC_ROI_2022, DATE(DESC(DW_ROI_2;",
+   "q04": "SELECT AVG(order_value) AS avg_order_value\nFROM orders;",
+   "q05": "SELECT * FROM catalog WHERE product_id = 1000;",
+   "q06": "SELECT product_name, product_price, product_quantity, product_price_per_unit, product_quantity_per_unit, product_price_per_unit_per_unit, product_price_per_unit_per_unit_per_unit\nFROM product_products\nGROUP BY product_name, product_price, product_quantity, product_price_per_unit, product_quantity_per_unit, product_price_per_unit_;",
+   "q07": "SELECT shipping_fee_total\nFROM orders\nWHERE order_date > '2024-01-01'\nGROUP BY shipping_fee_total\nHAVING COUNT(*) > 1000;",
+   "q08": "SELECT order_line_id, order_date, order_status, order_date_in_date_time\nFROM orders\nGROUP BY order_line_id, order_date, order_status\nHAVING COUNT(*) > 0\nORDER BY order_date_in_date_time DESC\nLIMIT 10;",
+   "q09": "SELECT DISTINCT order_id, promo_code, promo_code_as_text, promo_code_as_money, promo_code_as_currency, promo_code_as_currency_as_money, promo_code_as_money_as_currency, promo_code_as_money_as_currency_as_money, promo_code_as_money_as_currency_as_money,;",
+   "q10": "SELECT customer_id, customer_name, order_date, order_total\nFROM customers\nWHERE order_date > 2025;",
+   "q11": "SELECT COUNT(*) FROM customers WHERE order_date > DATEADD(month, -1, DATE_SUB(NOW(), INTERVAL 1 MONTH));",
+   "q12": "SELECT AVG(delivery_time) AS avg_delivery_time, AVG(order_time) AS avg_order_time, AVG(delivery_time) AS avg_delivery_time, AVG(order_time) AS avg_order_time, AVG(delivery_time) AS avg_delivery_time, AVG(order_time) AS avg_order_time, AVG(delivery_time) AS avg_delivery_time, AVG;",
+   "q13": "SELECT DATE(DUE_DATE) AS DUE_DATE,\n         DATE(DUE_DATE) AS DUE_DATE,\n         DATE(DUE_DATE) AS DUE_DATE,\n         DATE(DUE_DATE) AS DUE_DATE,\n         DATE(DUE_DATE) AS DUE_DATE,\n         DATE(DUE_DATE) AS DUE_DATE,\n         DATE(DUE_DATE) AS D;",
+   "q14": "SELECT DATE(DUE_MONTHS) AS MONTH_MONTH, DUE_MONTHS AS MONTH, DUE_MONTHS AS YEAR, DUE_MONTHS AS YEAR_MONTH, DUE_MONTHS AS YEAR_MONTH_YEAR, DUE_MONTHS AS YEAR_MONTH_YEAR_MONTH, DUE_MONTHS AS YEAR_MONTH_YEAR;",
+   "q15": "SELECT category, SUM(quantity * purchase cost) / 1.2\nFROM sales\nGROUP BY category;",
+   "q16": "SELECT city, COUNT(order_id) as total_customers\nFROM customers\nGROUP BY city\nHAVING COUNT(order_id) > 1000;",
+   "q17": "SELECT DUMP(DQ_REvenue_2025) AS \"2025 Revenue\"\nFROM DQ_REvenue\nGROUP BY DQ_REvenue_2025\nHAVING COUNT(*) > 0\nORDER BY DQ_REvenue_2025 DESC\nLIMIT 10;",
+   "q18": "SELECT DATE(DUE_DATE) AS DUE_DATE, DATE(DUE_DATE) AS DUE_DATE, DATE(DUE_DATE) AS DUE_DATE, DATE(DUE_DATE) AS DUE_DATE, DATE(DUE_DATE) AS DUE_DATE, DATE(DUE_DATE) AS DUE_DATE, DATE(DUE_DATE) AS DUE_DATE, DATE;",
+   "q19": "SELECT AVG(order_value) AS avg_order_value\nFROM customers\nGROUP BY customers.customer_id\nHAVING AVG(order_value) > 100;",
+   "q20": "SELECT day, orders\nFROM orders\nWHERE day = 1\nORDER BY day;"
+  },
+  "v2": {
+   "q01": "SELECT COUNT(*) FROM orders;",
+   "q02": "SELECT channel\nFROM orders\nWHERE order_date > DATEADD(month, -1, 2024)\nAND order_date < DATEADD(month, 1, 2024)\nAND order_date > DATEADD(month, 1, 2023)\nAND order_date < DATEADD(month, 1, 2023)\nAND order_date > DATEADD(month;",
+   "q03": "SELECT revenue\nFROM orders\nWHERE order_date > DATE_SUB(NOW(), INTERVAL 30 DAY);",
+   "q04": "SELECT AVG(order_value) AS avg_order_value\nFROM orders\nGROUP BY order_id;",
+   "q05": "SELECT COUNT(*) FROM orders;",
+   "q06": "SELECT product_id, product_name, channel, channel_name, channel_price, channel_channel, channel_unit_price, channel_unit_price, channel_unit_price, channel_unit_price, channel_unit_price, channel_unit_price, channel_unit_price, channel_unit_price, channel_unit_price, channel_unit_price, channel_unit_price, channel_unit_price, channel_unit_price,;",
+   "q07": "SELECT total_shipping_fee\nFROM orders\nWHERE order_date > DATE_SUB(NOW(), INTERVAL 24 HANDSHIP);",
+   "q08": "SELECT order_lines.line_id, order_lines.order_date, order_lines.channel, order_lines.delivery_mode, order_lines.channel, order_lines.delivery_mode, order_lines.reason, order_lines.refund_amount, order_lines.return_date, order_lines.return_reason, order_lines.return_amount, order_lines.refund_amount, order_lines.return_date,;",
+   "q09": "SELECT promo_code, (100 - (100 * 0.2)) / 100 AS percentage\nFROM orders\nGROUP BY promo_code;",
+   "q10": "SELECT COUNT(*) as customers_count\nFROM orders\nGROUP BY customers_id;",
+   "q11": "SELECT COUNT(*)\nFROM orders\nWHERE order_id = 1;",
+   "q12": "SELECT\n  c.order_date,\n  c.order_time,\n  c.customer_id,\n  c.channel,\n  c.delivery_mode,\n  c.channel,\n  c.delivery_mode,\n  c.channel,\n  c.channel,\n  c.channel,\n  c.channel,\n  c.channel,\n  c.channel,\n  c.channel,\n  c.channel,\n  c.channel,\n  c.channel,\n  c.channel,;",
+   "q13": "SELECT\n  customer_id,\n  customer_name,\n  customer_email,\n  customer_city,\n  customer_launch_date,\n  customer_channel,\n  customer_delivery_mode,\n  customer_delivery_date,\n  customer_payment_date,\n  customer_payment_amount,\n  customer_payment_reason,\n  customer_payment_date,\n  customer_payment_amount,\n  customer_payment_reason,\n  customer_payment_amount,\n  customer_payment_;",
+   "q14": "SELECT\n  order_date,\n  order_time,\n  customer_id,\n  order_time,\n  channel,\n  channel_name,\n  channel_name,\n  channel_price,\n  channel_price_per_unit,\n  channel_price,\n  channel_price_per_unit,\n  channel_price,\n  channel_price_per_unit,\n  channel_price,\n  channel_price_per_unit,\n  channel_price,\n  channel_price_per;",
+   "q15": "SELECT category, margin, quantity, purchase_cost, shipping_fee, promo_code, shipping_fee, promo_code, shipping_fee, promo_code, shipping_fee, promo_code, promo_fee, promo_code, promo_fee, promo_code, promo_fee, promo_code, promo_fee, promo_code, promo_fee, promo_code, promo_fee;",
+   "q16": "SELECT city, customer_id, channel, channel_name, channel_description, channel_price, channel_channel, channel_channel_price, channel_channel_description, channel_channel_price, channel_channel_description, channel_channel_price, channel_channel_description, channel_channel_price, channel_channel_description, channel_channel_price, channel_channel_description, channel_channel_price, channel_channel_description, channel_channel_;",
+   "q17": "SELECT revenue_2025_as_percentage_of_2024_as_percentage_of_2024\nFROM orders\nWHERE order_date > 2024_order_date AND order_date < 2025_order_date;",
+   "q18": "SELECT DATE(order_date) AS order_date, COUNT(order_id) AS number_of_delivered_delays, COUNT(order_id) AS number_of_delivered_delays_late\nFROM orders\nGROUP BY order_id;",
+   "q19": "SELECT avg_order_value\nFROM orders\nGROUP BY order_id\nHAVING COUNT(*) > 1;",
+   "q20": "SELECT order_id, order_date, channel, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_name, channel_;"
+  },
+  "v3": {
+   "q01": "SELECT COUNT(*) FROM orders WHERE order_date >= DATE '2024-01-01' AND order_date < DATE '2025-01-01';",
+   "q02": "SELECT channel, COUNT(*) AS r FROM orders WHERE order_date >= DATE '2024-01-01' AND order_date < DATE '2025-01-01';",
+   "q03": "SELECT COUNT(*) AS n FROM orders WHERE order_date >= DATE '2023-01-01' AND order_date < DATE '2024-01-01';",
+   "q04": "SELECT AVG(order_value) AS avg_order_value\nFROM orders\nGROUP BY order_id;",
+   "q05": "SELECT COUNT(*) FROM orders WHERE order_date >= DATE '2023-01-01' AND order_date < DATE '2024-01-01';",
+   "q06": "SELECT product_id, product_name, revenue FROM orders WHERE order_date >= DATE '2024-01-01' AND order_date < DATE '2025-01-01';",
+   "q07": "SELECT COUNT(*) AS n FROM orders WHERE order_date >= DATE '2024-01-01' AND order_date < DATE '2025-01-01';",
+   "q08": "SELECT p.name, COUNT(*) AS rp FROM order_lines l JOIN products p USING (product_id) GROUP BY p.name;",
+   "q09": "SELECT p.promo_code, COUNT(*) AS p_percentage, SUM(p.amount) / COUNT(*) AS p_percentage_with_two_decimals;",
+   "q10": "SELECT COUNT(*) FROM orders WHERE order_date >= DATE '2025-01-01' AND order_date < DATE '2026-01-01';",
+   "q11": "SELECT COUNT(*) AS n FROM orders WHERE order_date > DATE '2023-01-01' AND order_date < DATE '2024-01-01';",
+   "q12": "SELECT AVG(delivery_time) AS avg_delivery_time, AVG(return_time) AS avg_return_time, AVG(ship_time) AS avg_ship_time, AVG(return_amount) AS avg_return_amount, AVG(return_amount) AS avg_return_amount, AVG(ship_amount) AS avg_ship_amount, AVG(return_amount) AS avg_return_amount, AVG;",
+   "q13": "SELECT d.delivery_rate, COUNT(*) AS lng FROM orders l JOIN deliveries d USING (order_id) GROUP BY d.delivery_id;",
+   "q14": "SELECT COUNT(*) AS month_revenue, sum(p.amount) AS month_revenue;",
+   "q15": "SELECT category, SUM(p.amount) AS gm, COUNT(*) AS n FROM orders l JOIN products p USING (product_id) GROUP BY category;",
+   "q16": "SELECT c.city, COUNT(*) AS n FROM orders l JOIN products p USING (product_id) GROUP BY c.city;",
+   "q17": "SELECT COUNT(*) AS percent_revenue, (100 - 2025) / 2025 * 100 AS percent_revenue;",
+   "q18": "SELECT DATE_FORMAT(d.delivery_date, '%Y-%m-%d') AS d_date, COUNT(*) AS d_num_deliveries\nFROM orders o JOIN deliveries d ON o.order_id = d.order_id AND o.delivery_date BETWEEN DATE_FORMAT(d.delivery_date, '%Y-%m-%d') AND DATE_FORMAT(d.delivery_date, '%Y-%m-%;",
+   "q19": "SELECT AVG(order_value) FROM orders WHERE customer_id = 100000 AND loyalty_card IS NULL;",
+   "q20": "SELECT day_of_week, COUNT(*) AS day_of_week, COUNT(*) AS day_of_week_count\nFROM orders\nGROUP BY day_of_week;"
+  }
+ },
+ "tokens": [
+  {
+   "name": "schema_ddl",
+   "text": "CREATE TABLE orders (\n  order_id INTEGER,\n  order_date DATE,\n  order_time TIME,\n  customer_id INTEGER,\n  channel VARCHAR,\n  delivery_mode VARCHAR,\n  promo_code VARCHAR,\n  shipping_fee DOUBLE\n);\nCREATE TABLE order_lines (\n  line_id INTEGER,\n  order_id INTEGER,\n  product_id INTEGER,\n  quantity INTEGER,\n  unit_price DOUBLE,\n  discount_pct DOUBLE,\n  amount DOUBLE\n);\nCREATE TABLE products (\n  product_id INTEGER,\n  product_name VARCHAR,\n  category VARCHAR,\n  selling_price DOUBLE,\n  purchase_cost DOUBLE,\n  supplier VARCHAR,\n  launch_date DATE\n);\nCREATE TABLE customers (\n  customer_id INTEGER,\n  signup_date DATE,\n  birth_year INTEGER,\n  city VARCHAR,\n  acquisition_channel VARCHAR,\n  loyalty_card INTEGER,\n  valid_email INTEGER,\n  marketing_consent INTEGER\n);\nCREATE TABLE deliveries (\n  order_id INTEGER,\n  order_date DATE,\n  channel VARCHAR,\n  delivery_mode VARCHAR,\n  carrier VARCHAR,\n  ship_date DATE,\n  delivery_date DATE,\n  promised_days INTEGER,\n  damaged INTEGER,\n  late INTEGER\n);\nCREATE TABLE returns (\n  return_id INTEGER,\n  line_id INTEGER,\n  return_date DATE,\n  reason VARCHAR,\n  refund_amount DOUBLE\n);",
+   "characters": 1116,
+   "tokens": 352
+  },
+  {
+   "name": "schema_descriptions",
+   "text": "CREATE TABLE orders (\n  order_id INTEGER,  -- order identifier\n  order_date DATE,  -- day of the order\n  order_time TIME,  -- time of the order\n  customer_id INTEGER,  -- customer (customers.customer_id)\n  channel VARCHAR,  -- Shop, Website, or Social\n  delivery_mode VARCHAR,  -- Home delivery, Pickup point, or Store pickup\n  promo_code VARCHAR,  -- code used; NULL if none\n  shipping_fee DOUBLE  -- shipping fee charged, ONE value per ORDER (not per line)\n);\nCREATE TABLE order_lines (\n  line_id INTEGER,  -- line identifier\n  order_id INTEGER,  -- orders.order_id\n  product_id INTEGER,  -- products.product_id\n  quantity INTEGER,  -- quantity\n  unit_price DOUBLE,  -- unit price with tax\n  discount_pct DOUBLE,  -- discount in %\n  amount DOUBLE  -- amount of the line with tax, after discount; revenue = sum of the amounts\n);\nCREATE TABLE products (\n  product_id INTEGER,  -- product identifier (120)\n  product_name VARCHAR,  -- name: WARNING, 60 names for 120 products\n  category VARCHAR,  -- 6 categories\n  selling_price DOUBLE,  -- selling price with tax\n  purchase_cost DOUBLE,  -- purchase cost before tax\n  supplier VARCHAR,  -- supplier\n  launch_date DATE  -- launch date\n);\nCREATE TABLE customers (\n  customer_id INTEGER,  -- identifier\n  signup_date DATE,  -- signup\n  birth_year INTEGER,  -- year of birth\n  city VARCHAR,  -- City A ... City T\n  acquisition_channel VARCHAR,  -- acquisition channel\n  loyalty_card INTEGER,  -- 1 if loyalty card, otherwise 0\n  valid_email INTEGER,  -- 0/1\n  marketing_consent INTEGER  -- 0/1\n);\nCREATE TABLE deliveries (\n  order_id INTEGER,  -- orders.order_id (Website and Social orders only)\n  order_date DATE,  -- day of the order\n  channel VARCHAR,  -- channel\n  delivery_mode VARCHAR,  -- mode\n  carrier VARCHAR,  -- Carrier A, B, or C\n  ship_date DATE,  -- shipping\n  delivery_date DATE,  -- delivery\n  promised_days INTEGER,  -- promised lead time in days\n  damaged INTEGER,  -- 0/1\n  late INTEGER  -- 1 if delivered after the promised lead time\n);\nCREATE TABLE returns (\n  return_id INTEGER,  -- identifier\n  line_id INTEGER,  -- order_lines.line_id\n  return_date DATE,  -- date\n  reason VARCHAR,  -- reason for the return\n  refund_amount DOUBLE  -- amount refunded\n);",
+   "characters": 2223,
+   "tokens": 661
+  },
+  {
+   "name": "csv_rows",
+   "text": "1,1,24,1,33.9,0,33.9\n2,1,10,1,49.9,0,49.9\n3,2,87,2,12.5,10,22.5\n",
+   "characters": 64,
+   "tokens": 64
+  },
+  {
+   "name": "sentence",
+   "text": "December revenue is up 12.4% compared with December 2024.",
+   "characters": 57,
+   "tokens": 19
+  },
+  {
+   "name": "query",
+   "text": "SELECT category, COUNT(*) FROM products GROUP BY category;",
+   "characters": 58,
+   "tokens": 14
+  }
+ ],
+ "logits": {
+  "prompt_start": "Revenue in December has",
+  "tokens": [
+   " been",
+   " increased",
+   " risen",
+   " grown",
+   " a",
+   " remained",
+   " fallen",
+   " decreased",
+   " declined",
+   " shown",
+   " exceeded",
+   " the"
+  ],
+  "scores": [
+   25.125,
+   24.25,
+   23.125,
+   23.0,
+   22.875,
+   22.625,
+   22.5,
+   22.5,
+   22.375,
+   22.375,
+   22.125,
+   22.0
+  ]
+ },
+ "comment": {
+  "facts": {
+   "month": "December 2025",
+   "revenue": 183845,
+   "orders": 1853,
+   "average_order_value": 99.2,
+   "revenue_vs_previous_month_pct": 27.8,
+   "revenue_vs_previous_year_pct": 16.9,
+   "orders_vs_previous_year_pct": 9.6,
+   "top_category": "Décor",
+   "top_category_share_pct": 33.1,
+   "late_deliveries_pct": 54.0
+  },
+  "text": "The owner of the company has been in business for 10 years.\n\nWhat is the month of the owner's business?"
+ },
+ "csv_rows": {
+  "prompt": "customer,order_date,channel,amount\n12,2024-03-02,Website,38.50\n",
+  "text": "12,2024-03-02,Website,38.50\n12,2024-03-02,Website,38.50\n12,2024-03-02,Website,38.50\n12,2024-03-"
+ }
+}

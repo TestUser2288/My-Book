@@ -13,25 +13,27 @@ Un lundi de novembre, vous êtes en congé. Un collègue prend le relais, de bon
 chemin = os.path.join(DEPOT, "commandes_2025-10.csv")
 recu = pd.read_csv(chemin)
 print("lignes dans le fichier livré :", len(recu))
-print("chiffre d'affaires du fichier :", fr(recu["montant"].sum(), 0), "€")
-print("chiffre d'affaires réel d'octobre :", fr(VERITE["par_mois"]["2025-10"]["total_original"], 0), "€")
+print("chiffre d'affaires du fichier :", fr(recu["montant"].sum(), 0), "$")
+print("chiffre d'affaires réel d'octobre :", fr(VERITE["par_mois"]["2025-10"]["total_original"], 0), "$")
 print("écart :", fr((recu["montant"].sum() / VERITE["par_mois"]["2025-10"]["total_original"] - 1) * 100, 1, True), "%")
 ```
 <!--sortie-->
 ```text
 lignes dans le fichier livré : 2249
-chiffre d'affaires du fichier : 102 601 €
-chiffre d'affaires réel d'octobre : 120 064 €
+chiffre d'affaires du fichier : 102 601 $
+chiffre d'affaires réel d'octobre : 120 064 $
 écart : −14,5 %
 ```
 
-Le fichier s'est **interrompu en route** : il manque environ une ligne sur sept, donc près de quinze pour cent du chiffre d'affaires. L'exportateur annonçait pourtant 2 645 lignes, mais personne ne l'a comparé à ce qu'il a reçu. La gérante a décidé, pendant trois semaines, avec un chiffre d'octobre trop faible de près de 17 500 €. Aucune faute de calcul : un **processus** qui ne contrôle rien et qui dépend d'une personne.
+Le fichier s'est **interrompu en route** : il manque environ une ligne sur sept, donc près de quinze pour cent du chiffre d'affaires. L'exportateur annonçait pourtant 2 645 lignes, mais personne ne l'a comparé à ce qu'il a reçu. La gérante a décidé, pendant trois semaines, avec un chiffre d'octobre trop faible de près de 17 500 \$. Aucune faute de calcul : un **processus** qui ne contrôle rien et qui dépend d'une personne.
 
 > 💡 **Intuition.** Ce n'est pas la personne en congé qui a failli, c'est la chaîne. Une chaîne manuelle repose sur le regard de quelqu'un qui « sent » que quelque chose cloche ; un programme n'a que les contrôles qu'on lui a écrits. L'automatisation n'est donc pas « faire plus vite » : c'est **écrire ce que le regard faisait sans le dire**.
 
 Ce chapitre construit, pas à pas, la chaîne qui aurait évité cela. Elle lit les fichiers qui arrivent, les contrôle, met de côté ce qui est douteux, charge le reste dans un entrepôt sans jamais le charger deux fois, s'exécute à heure fixe, raconte ce qu'elle fait dans un journal, prévient quand elle échoue, et envoie le rapport. Chaque pièce est simple. Le travail est de les faire tenir ensemble.
 
 ## Le chemin de ce chapitre
+
+Chaque section part d'une question que l'on pose vraiment.
 
 | Section | La question de départ | Ce que vous saurez faire |
 |---|---|---|
@@ -48,7 +50,7 @@ Les sections 2.1 à 2.3 forment le parcours essentiel et se lisent dans l'ordre.
 
 > 📦 **Données du chapitre.** Un **dépôt** de fichiers livrés par le système de commandes de la boutique, dans `donnees/ch02-depot/`, et deux référentiels du volume III (`clients.csv`, `produits.csv`). Tout est **simulé**, avec une graine fixe (script `build/outils_ch02.py`).
 
-Le dépôt contient un fichier par mois de 2025 (`commandes_2025-01.csv` à `commandes_2025-12.csv`), une ligne par **ligne de commande** (identifiant de ligne et de commande, date, client, canal, produit, quantité, montant TTC), et un **manifeste** qui indique, pour chaque fichier, sa date de livraison et le nombre de lignes que l'exportateur dit avoir écrites. Le total des lignes d'origine est celui du volume III : 29 827 lignes, 12 946 commandes, 1 324 764 € de chiffre d'affaires TTC en 2025.
+Le dépôt contient un fichier par mois de 2025 (`commandes_2025-01.csv` à `commandes_2025-12.csv`), une ligne par **ligne de commande** (identifiant de ligne et de commande, date, client, canal, produit, quantité, montant TTC), et un **manifeste** qui indique, pour chaque fichier, sa date de livraison et le nombre de lignes que l'exportateur dit avoir écrites. Le total des lignes d'origine est celui du volume III : 29 827 lignes, 12 946 commandes, 1 324 764 \$ de chiffre d'affaires TTC en 2025.
 
 Trois mois ont été livrés **deux fois** : un premier fichier défectueux, puis un renvoi avec le suffixe `_v2`.
 
@@ -103,7 +105,7 @@ Un dernier mot sur le vocabulaire. On dit **ELT** quand l'ordre des deux derniè
 
 ### 2.1.2 Extraire : lire ce qui arrive, sans le modifier
 
-L'extraction est le geste le plus ingrat et celui qui provoque le plus de pannes. La règle est simple : **lire tout en texte**, ne rien interpréter à ce stade. C'est pandas lui-même qui interprète trop vite : il lit « 03/04/2025 » comme il peut, il transforme un identifiant avec un zéro initial en nombre, il devine une colonne de montants et se trompe sur une virgule. Si on lit en texte, tout est possible ensuite, et rien n'est perdu.
+L'extraction est le geste le plus ingrat et celui qui provoque le plus de pannes. La règle est simple : **lire tout en texte**, ne rien interpréter à ce stade. Les outils interprètent trop vite : si on lui demande des dates, pandas lit « 03/04/2025 » comme il peut (3 avril ou 4 mars ?) ; par défaut, il transforme un identifiant avec un zéro initial en nombre, et il laisse en texte une colonne de montants à cause d'une virgule. Si on lit en texte, tout est possible ensuite, et rien n'est perdu.
 
 Voici la fonction qui lit un fichier du dépôt. Elle essaie l'UTF-8, retombe sur l'ancien encodage `cp1252` quand le fichier n'est pas de l'UTF-8, et refuse un fichier vide.
 
@@ -130,7 +132,7 @@ commandes_2025-09.csv     0       2522         [fichier vide]
 commandes_2025-10.csv  2249       2645                     []
 ```
 
-Trois fichiers sortent du lot : celui de mai, dont la colonne des montants s'appelle autrement ; celui de septembre, **vide** ; celui d'octobre, **tronqué** (le même que dans l'introduction). Quant au fichier d'août, il est lu sans erreur, et il faut pourtant s'en méfier : il est en `cp1252`, et un mauvais décodage ne lève aucune erreur, il produit des caractères étranges.
+Trois fichiers sortent du lot : celui de mai, dont la colonne des montants s'appelle autrement ; celui de septembre, **vide** ; celui d'octobre, **tronqué** (le même que dans l'introduction). Quant au fichier d'août, il est lu sans erreur, et il faut pourtant s'en méfier : il est en `cp1252`, et un mauvais décodage ne lève souvent aucune erreur, il produit des caractères étranges.
 
 ```python
 print(list(lire_brut(os.path.join(DEPOT, "commandes_2025-08.csv"))["canal"].unique()))
@@ -159,9 +161,9 @@ Voici notre contrat, qui tient en un tableau.
 | `canal` | texte | `Boutique`, `Site` ou `Réseaux` |
 | `id_produit` | entier | non vide |
 | `quantite` | entier | non vide |
-| `montant` | nombre | montant TTC de la ligne, **positif** (les avoirs passent par un autre circuit) |
+| `montant` | nombre | montant TTC de la ligne, **jamais négatif** (les avoirs passent par un autre circuit) |
 
-Une livraison qui n'a pas les bonnes colonnes **s'arrête** : il est inutile de deviner. Une livraison qui a les bonnes colonnes mais contient quelques lignes incorrectes **continue**, et les lignes incorrectes sont mises de côté avec leur motif. Voici d'abord la partie « colonnes », qui sait aussi reconnaître l'ancien nom d'une colonne renommée.
+Une livraison qui n'a pas les bonnes colonnes **s'arrête** : il est inutile de deviner. Une livraison qui a les bonnes colonnes mais contient quelques lignes incorrectes **continue**, et les lignes incorrectes sont mises de côté avec leur motif. Voici d'abord la partie « colonnes », qui sait aussi reconnaître l'autre nom d'une colonne renommée.
 
 ```python
 ALIAS = {"total_ligne": "montant"}
@@ -228,13 +230,13 @@ Une fois les lignes valides en main, il faut les écrire dans l'entrepôt. Il y 
 
 Les dimensions de notre entrepôt sont petites (6 000 clients, 120 produits) : on les recharge en entier à chaque exécution. Les faits (près de 30 000 lignes cette année, bien davantage en pratique) se chargent par incréments.
 
-Pour un incrément, il faut un moyen de savoir « ce qui est nouveau ». La méthode la plus répandue est le **filigrane** (*watermark*) : on retient la plus grande date déjà chargée et on ne prend que les lignes plus récentes. C'est simple, c'est tentant, et c'est exactement ce qui aurait gardé le **mauvais montant de mars**. Calculons ce que le filigrane aurait laissé passer quand le fichier corrigé arrive.
+Pour un incrément, il faut un moyen de savoir « ce qui est nouveau ». La méthode la plus répandue est le **filigrane** (*watermark*) : on retient la plus grande date déjà chargée et on ne prend que les lignes plus récentes. C'est simple, c'est tentant, et c'est exactement ce qui aurait gardé les **mauvais montants de mars**. Calculons ce que le filigrane aurait laissé passer quand le fichier corrigé arrive.
 
 ```text
 filigrane : 2025-03-31 | lignes du renvoi retenues par le filigrane : 0 sur 2023
 ```
 
-Le fichier corrigé de mars concerne des **dates passées** : aucune de ses lignes n'est plus récente que le filigrane, donc aucune n'est chargée, et le montant erroné reste dans l'entrepôt. Le filigrane de date convient à des données qui **ne changent jamais après coup** (des événements). Dès qu'une source corrige ses livraisons, il faut une autre stratégie : charger par **lot** (le fichier livré) et **fusionner sur la clé naturelle**.
+Le fichier corrigé de mars concerne des **dates passées** : aucune de ses lignes n'est plus récente que le filigrane, donc aucune n'est chargée, et les montants erronés restent dans l'entrepôt. Le filigrane de date convient à des données qui **ne changent jamais après coup** (des événements). Dès qu'une source corrige ses livraisons, il faut une autre stratégie : charger par **lot** (le fichier livré) et **fusionner sur la clé naturelle**.
 
 ### 2.1.5 L'idempotence : relancer sans danger
 
@@ -254,7 +256,7 @@ def charger_ajout(con, v, fichier):
 La fusion, elle, est celle du module `P.charger` : une seule instruction SQL, `INSERT OR REPLACE`, qui s'appuie sur la clé primaire déclarée sur `id_ligne`. Rejouons l'histoire du premier trimestre : trois livraisons, la relance accidentelle de mars (le planificateur a redémarré), puis le fichier corrigé.
 
 ```text
-          étape  ajout simple (€)  fusion (€)
+          étape  ajout simple ($)  fusion ($)
 1       janvier          89178.95    89178.95
 2       février         161821.39   161821.39
 3          mars         256012.48   256012.48
@@ -265,7 +267,7 @@ La fusion, elle, est celle du module `P.charger` : une seule instruction SQL, `I
 
 ![Le chiffre d'affaires TTC chargé après chacune des cinq livraisons du premier trimestre, par un ajout simple (orange) et par une fusion sur la clé (bleu). Le trait pointillé est le vrai total du trimestre. La fusion corrige le mauvais montant de mars quand le fichier corrigé arrive ; l'ajout compte les ventes de mars en double, puis en triple exemplaire.](figures/ch02-idempotence.png)
 
-Le résultat est sans appel. Après la relance de mars, l'ajout simple a **doublé** les ventes du mois ; après le fichier corrigé, il en garde **trois exemplaires**, avec un total qui n'a plus rien à voir avec la réalité. La fusion, elle, reste stable à la relance et **se corrige** quand le renvoi arrive : elle retombe sur le vrai total du trimestre, soit 251 609 €.
+Le résultat est sans appel. Après la relance de mars, l'ajout simple a **doublé** les ventes du mois ; après le fichier corrigé, il en garde **trois exemplaires**, avec un total qui n'a plus rien à voir avec la réalité. La fusion, elle, reste stable à la relance et **se corrige** quand le renvoi arrive : elle retombe sur le vrai total du trimestre, soit 251 609 \$.
 
 On peut transformer cette propriété en test, que l'on garde dans la chaîne : une **empreinte** de l'état de la table, calculée avant et après une exécution répétée.
 
@@ -317,7 +319,7 @@ print(entrepot.execute("SELECT * FROM mart_ca_mensuel WHERE mois = '2025-03' ORD
 On ne fait pas confiance à un calcul tant qu'un autre outil ne l'a pas confirmé. Recalculons le même mart avec pandas, à partir des lignes de l'entrepôt, et comparons.
 
 ```text
-écart maximal entre SQL et pandas : 0,00 € sur 9 cellules
+écart maximal entre SQL et pandas : 0,00 $ sur 9 cellules
 ```
 
 > 🧭 **En pratique : ETL ou ELT ?** Pour des fichiers de quelques mégaoctets, la distinction est académique. Elle compte quand les volumes dépassent la mémoire d'un poste (on veut alors calculer là où sont les données) et quand plusieurs équipes réutilisent les mêmes tables (la logique SQL vit alors dans l'entrepôt, versionnée, testée, partagée : voir les modèles de la section 2.4).
@@ -375,7 +377,7 @@ def pipeline(mois, cible, config=CONFIG):
     return {"fichier": f["fichier"], "insérées": inserees, "mises à jour": majs, "rejetées": len(rejets)}
 ```
 
-La règle « on prend la **dernière version livrée** du mois » est une décision de métier, écrite à un seul endroit : quand le renvoi de mars arrive, la chaîne le préfère automatiquement au premier fichier. Essayons deux fois de suite sur mars, sur un entrepôt neuf.
+Cette première version annonce son seuil de rejets mais ne l'applique pas encore : la chaîne complète de la section 2.3 le fait. La règle « on prend la **dernière version livrée** du mois » est une décision de métier, écrite à un seul endroit : quand le renvoi de mars arrive, la chaîne le préfère automatiquement au premier fichier. Essayons deux fois de suite sur mars, sur un entrepôt neuf.
 
 ```python
 ent2 = P.nouvel_entrepot()
@@ -461,12 +463,12 @@ Chaque champ accepte les mêmes écritures.
 | `*` | toutes les valeurs | `0 6 * * *` | tous les jours à 6 h |
 | `a,b` | liste | `0 6,18 * * *` | à 6 h et à 18 h |
 | `a-b` | plage | `0 6 * * 1-5` | à 6 h, du lundi au vendredi |
-| `*/n` | pas | `*/15 8-18 * * *` | toutes les 15 minutes, de 8 h à 18 h |
+| `*/n` | pas | `*/15 8-18 * * *` | toutes les 15 minutes, de 8 h à 18 h 45 |
 
 Pour comprendre, rien ne vaut l'écriture d'un petit évaluateur : une fonction qui, pour une expression et une date, donne la **prochaine échéance**. Elle tient en une vingtaine de lignes (le code est dans `build/outils_ch02.py`). Pour chaque champ, elle calcule l'ensemble des valeurs permises (`*`, listes, plages, pas) ; puis elle parcourt les jours à partir de la date donnée et renvoie la première minute qui satisfait les cinq champs. Une règle mérite d'être connue : quand le jour du mois **et** le jour de la semaine sont tous deux précisés, le cron classique déclenche si **l'un ou l'autre** convient.
 
 
-Le test : à partir du mercredi 5 novembre 2025 à 10 h 17, quand se déclenchent nos quatre exemples ?
+Le test : à partir du mercredi 5 novembre 2025 à 10 h 17, quand se déclenchent quatre expressions typiques ? On affiche les deux prochaines échéances de chacune.
 
 ```python
 depuis = datetime(2025, 11, 5, 10, 17)
@@ -503,7 +505,7 @@ Les deux derniers résultats **diffèrent**, et ce n'est pas un bogue de notre �
 
 Quelques conseils d'usage, qui épargnent des soirées de dépannage.
 
-- **L'heure.** Choisissez un fuseau explicite (le plus sûr : UTC) et évitez les créneaux de la nuit du changement d'heure : à 2 h 30, certains jours n'existent pas et d'autres existent deux fois.
+- **L'heure.** Choisissez un fuseau explicite (le plus sûr : UTC) et évitez les créneaux de la nuit du changement d'heure : là où l'heure d'été existe, 2 h 30 peut ne pas exister une nuit par an, et une heure de la nuit se produit deux fois une autre nuit.
 - **La marge.** Le fichier est « livré le 3 » : planifier le chargement le 3 à 6 h, c'est parier que la livraison est faite avant. On préfère un chargement plus tardif, ou, mieux, un pipeline qui **vérifie la présence du fichier** et réessaie plus tard (section 2.3).
 - **Le propriétaire.** Chaque tâche planifiée a un nom, une personne responsable et une adresse où se plaindre. Une tâche sans propriétaire est une tâche qu'on découvrira le jour où elle casse.
 
@@ -539,7 +541,7 @@ Trois réglages d'APScheduler méritent d'être connus, car ils décident de ce 
 | Réglage | Question à laquelle il répond | Valeur prudente pour un chargement |
 |---|---|---|
 | `max_instances` | Que faire si la tâche précédente n'est pas finie quand l'échéance revient ? | `1` : on ne lance pas deux chargements en parallèle |
-| `coalesce` | Plusieurs échéances manquées (machine éteinte) : en rejouer une seule, ou toutes ? | `True` : une seule suffit, car le chargement est idempotent |
+| `coalesce` | Plusieurs échéances manquées (machine éteinte) : en rejouer une seule, ou toutes ? | `True` : une seule suffit, car le pipeline rattrape tout ce qui manque |
 | `misfire_grace_time` | De combien de temps une échéance en retard est-elle encore valable ? | quelques heures : un chargement tardif vaut mieux que pas de chargement |
 
 Vérifions le premier. Une tâche lente (une seconde) est planifiée toutes les 0,4 seconde, avec `max_instances=1`. Elle ne doit jamais tourner en double, et les échéances qui tombent pendant qu'elle travaille doivent être **refusées** (et signalées, jamais perdues en silence).
@@ -578,10 +580,10 @@ print(P.a_rattraper(ent2, DEPOT)[["mois", "fichier"]].to_string(index=False))
 La liste est celle des sept mois de juin à décembre. Il suffit de les rejouer : comme le chargement est idempotent, on n'a pas à se demander si l'un d'eux avait été **partiellement** chargé.
 
 ```text
-à rattraper : 0 | lignes chargées : 29827 | chiffre d'affaires TTC : 1 324 763,72 €
+à rattraper : 0 | lignes chargées : 29827 | chiffre d'affaires TTC : 1 324 763,72 $
 ```
 
-Après rattrapage, plus rien n'est à faire, et l'entrepôt contient **exactement** les 29 827 lignes d'origine et le chiffre d'affaires du volume III (1 324 763,72 €) : les lignes orphelines, les avoirs et les doublons ont été mis en quarantaine, et le total de ce qui reste est juste, au centime. La section 2.3 revient sur ce calcul de rapprochement.
+Après rattrapage, plus rien n'est à faire, et l'entrepôt contient **exactement** les 29 827 lignes d'origine et le chiffre d'affaires du volume III (1 324 763,72 \$) : les lignes orphelines, les avoirs et les doublons ont été mis en quarantaine, et le total de ce qui reste est juste, au centime. La section 2.3 revient sur ce calcul de rapprochement.
 
 > 💡 **Intuition : planifier, c'est facile ; rattraper, c'est ce qui fait la robustesse.** Un pipeline qui ne sait que « faire le travail du jour » dépend de sa propre ponctualité. Un pipeline qui sait « faire tout ce qui manque » se moque d'avoir raté trois rendez-vous.
 
@@ -663,7 +665,7 @@ statut  exécutions
 SUCCES          13
 ```
 
-Sur les quinze livraisons, **deux ont échoué** : le fichier vide de septembre et le fichier tronqué d'octobre. Dans les deux cas, **rien n'a été écrit** dans l'entrepôt, et les renvois du 9 octobre et du 6 novembre ont ensuite été chargés normalement. C'est ce que le collègue en congé de l'introduction aurait voulu : un échec **visible et sans conséquence** plutôt qu'un chiffre faux.
+Sur les quinze livraisons, **deux ont échoué** : le fichier vide de septembre et le fichier tronqué d'octobre. Dans les deux cas, **rien n'a été écrit** dans l'entrepôt, et les renvois du 9 octobre et du 6 novembre ont ensuite été chargés normalement. C'est ce qui a manqué au collègue qui vous remplaçait dans l'introduction : un échec **visible et sans conséquence** plutôt qu'un chiffre faux.
 
 ### 2.3.2 Le journal : raconter ce qu'on fait
 
@@ -719,7 +721,7 @@ print("\n".join(flux.getvalue().splitlines()[-2:]))
 {"niveau": "ERROR", "mois": "2025-09", "message": "commandes_2025-09.csv est vide"}
 ```
 
-Pour que les sorties de ce livre soient **identiques à chaque exécution**, les journaux de notre pipeline utilisent une **horloge factice** qui avance de trois secondes à chaque lecture (et saute à la date de livraison de chaque fichier). Dans la réalité, ce serait l'heure du système. Voici ce que le journal de l'année a écrit autour de l'échec d'octobre.
+Pour que les sorties de ce livre soient **identiques à chaque exécution**, les journaux de notre pipeline utilisent une **horloge factice** qui avance de trois secondes à chaque lecture (et saute à la date de livraison de chaque fichier). Dans la réalité, ce serait l'heure du système. Voici ce que le journal de l'année a écrit autour des deux échecs, en septembre et en octobre.
 
 ```python
 extrait = [l for l in tampon.getvalue().splitlines() if "2025-10-03" <= l[:10] <= "2025-11-06"]
@@ -738,7 +740,7 @@ print("\n".join(extrait))
 ```
 
 
-![Le journal du pipeline autour de l'échec du fichier d'octobre : le premier fichier est refusé car il contient 2 249 lignes pour 2 645 annoncées, puis le renvoi du 6 novembre est chargé normalement. Capture réelle d'un journal généré localement, rendu en HTML (le niveau est écrit en toutes lettres et en couleur).](figures/ch02-journal.png)
+![Le journal du pipeline autour des deux échecs : le fichier vide de septembre, puis le premier fichier d'octobre, refusé car il contient 2 249 lignes pour 2 645 annoncées ; les renvois du 9 octobre et du 6 novembre sont chargés normalement. Capture réelle d'un journal généré localement, rendu en HTML (le niveau est écrit en toutes lettres et en couleur).](figures/ch02-journal.png)
 
 Un bon message de journal répond à quatre questions : **quoi** (quelle étape, quel fichier), **combien** (nombres de lignes lues, chargées, rejetées), **avec quel résultat** et, en cas d'erreur, **pourquoi**. Il ne contient **jamais** de secret (mot de passe, clé d'accès) ni de donnée personnelle (adresse e-mail, nom d'un client) : un journal circule bien plus que la base.
 
@@ -836,17 +838,17 @@ dix lignes perdues : {'lignes conservées': False, 'montants conservés': False}
 
 Le second contrôle est le plus précieux : il **ne dépend d'aucune règle de gestion**. Il dit seulement « tout ce qui est entré est ressorti, quelque part », et il attrape une catégorie entière d'erreurs (jointures qui perdent ou multiplient des lignes, filtres trop gourmands) que les règles ligne à ligne ne voient pas.
 
-Reste le dernier contrôle du tableau, qui ne regarde plus le fichier mais **une autre source** : le total de l'entrepôt doit retrouver celui de la base des commandes du volume III, qui est un système indépendant du dépôt (volume II, section 3.3 sur la réconciliation).
+Reste le dernier contrôle du tableau, qui ne regarde plus le fichier mais **une autre source** : le total de l'entrepôt doit retrouver celui de la base des commandes du volume III, qui joue ici le rôle d'un système indépendant du dépôt (volume II, section 3.3 sur la réconciliation).
 
 ```python
 c25 = pd.read_csv(os.path.join(os.environ["DONNEES"], "commandes.csv")).query("date_commande >= '2025-01-01'")
 base_ca = pd.read_csv(os.path.join(os.environ["DONNEES"], "lignes_commande.csv")).merge(c25[["id_commande"]])["montant"].sum()
 entrepot_ca = ent3.execute("SELECT sum(montant) FROM fait_ligne").fetchone()[0]
-print("base :", fr(base_ca, 2), "€ | entrepôt :", fr(entrepot_ca, 2), "€ | écart :", fr(entrepot_ca - base_ca, 2), "€ | état identique à celui du rattrapage :", P.empreinte(ent3) == P.empreinte(ent2))
+print("base :", fr(base_ca, 2), "$ | entrepôt :", fr(entrepot_ca, 2), "$ | écart :", fr(entrepot_ca - base_ca, 2), "$ | état identique à celui du rattrapage :", P.empreinte(ent3) == P.empreinte(ent2))
 ```
 <!--sortie-->
 ```text
-base : 1 324 763,72 € | entrepôt : 1 324 763,72 € | écart : 0,00 € | état identique à celui du rattrapage : True
+base : 1 324 763,72 $ | entrepôt : 1 324 763,72 $ | écart : 0,00 $ | état identique à celui du rattrapage : True
 ```
 
 L'écart est nul : l'entrepôt retrouve le chiffre d'affaires de la base, **au centime**, malgré un fichier tronqué, un fichier vide, des doublons et des erreurs de saisie. Et l'état obtenu en rejouant l'histoire dans l'ordre d'arrivée est **identique**, empreinte comprise, à celui du rattrapage de la section 2.2.5, qui n'avait chargé que la dernière version de chaque mois : c'est l'idempotence qui l'assure.
@@ -941,6 +943,8 @@ print([m for _, m in P.evaluer_alertes(ent3, "2026-02-20") if m.startswith("aucu
 ['aucun chargement réussi depuis plus de 35 jours']
 ```
 
+Cette règle doit tourner **ailleurs que dans le planificateur qu'elle surveille** (une autre machine, un service de surveillance) : un planificateur arrêté ne la lancerait pas non plus.
+
 > 🧭 **En pratique : quelques règles pour des alertes qui servent.**
 > - **Un propriétaire** par alerte (une personne ou un groupe), et un message qui dit **ce qui s'est passé, depuis quand, et quoi faire** en premier.
 > - **Pas de répétition** : une alerte déjà envoyée n'est pas renvoyée chaque jour ; on la renvoie si elle change de gravité.
@@ -977,6 +981,8 @@ Notre pipeline tient dans un script, un cron et une table des exécutions. C'est
 
 ### 2.4.1 Ce que cron ne sait pas faire
 
+cron lance une commande à une heure donnée, et c'est tout. Le tableau compare ce qu'il vous laisse écrire à ce qu'apporte un outil d'orchestration.
+
 | Besoin | cron + script | Outil d'orchestration |
 |---|---|---|
 | **Dépendances** entre tâches (la tâche C attend A **et** B) | à écrire à la main | déclarées dans un graphe, respectées par le planificateur |
@@ -991,16 +997,17 @@ La contrepartie est réelle : un orchestrateur est un **système de plus à inst
 
 ### 2.4.2 Airflow : planifier et superviser des graphes de tâches
 
-**Apache Airflow** est un orchestrateur libre. On y décrit un **DAG** (le graphe orienté acyclique de la section 2.2.1) en Python : chaque nœud est une **tâche**, créée à partir d'un **opérateur** (exécuter une fonction Python, une commande, une requête SQL…), et les dépendances s'écrivent avec un opérateur `>>`. Le planificateur lance les exécutions selon un calendrier, un serveur web montre l'état de chaque tâche pour chaque date, et chaque exécution est associée à une **date logique** : on peut donc demander au système de rejouer les dates passées (*catchup*, *backfill*).
+**Apache Airflow** est un orchestrateur libre. On y décrit un **DAG** (le graphe orienté acyclique de la section 2.2.1) en Python : chaque nœud est une **tâche**, créée à partir d'un **opérateur** (exécuter une fonction Python, une commande, une requête SQL…), et les dépendances s'écrivent avec un opérateur `>>`. Le planificateur lance les exécutions selon un calendrier, une interface web montre l'état de chaque tâche pour chaque date, et chaque exécution est associée à une **date logique** : on peut donc demander au système de rejouer les dates passées (*catchup*, *backfill*).
 
-Voici l'allure d'un DAG pour notre chaîne. **Ce code n'est pas exécuté ici** et la syntaxe (en particulier le paramètre de calendrier) varie selon la version : il sert à montrer la forme, pas à être recopié.
+Voici l'allure d'un DAG pour notre chaîne, dans le style d'Airflow 3. **Ce code n'est pas exécuté ici** et la syntaxe (en particulier les imports et le paramètre de calendrier) varie selon la version : il sert à montrer la forme, pas à être recopié.
 
 ```python
-from airflow import DAG
-from airflow.operators.python import PythonOperator
 from datetime import datetime
+from airflow.sdk import DAG
+from airflow.providers.standard.operators.python import PythonOperator
 
-with DAG("commandes_mensuelles", start_date=datetime(2025, 1, 1), schedule="0 6 3 * *", catchup=True, max_active_runs=1) as dag:
+with DAG("commandes_mensuelles", start_date=datetime(2025, 1, 1), schedule="0 6 3 * *",
+         catchup=True, max_active_runs=1) as dag:
     extraire = PythonOperator(task_id="extraire", python_callable=extraire_fichier)
     transformer = PythonOperator(task_id="transformer", python_callable=transformer_lignes)
     charger = PythonOperator(task_id="charger", python_callable=charger_entrepot, retries=3)
@@ -1008,7 +1015,7 @@ with DAG("commandes_mensuelles", start_date=datetime(2025, 1, 1), schedule="0 6 
     extraire >> transformer >> charger >> controler
 ```
 
-Retrouvez, dans ces lignes, des notions de la section 2.2 : l'expression cron (`schedule`), l'exécution unique à la fois (`max_active_runs`), le rattrapage (`catchup`), les reprises (`retries`) et le graphe de dépendances (`>>`). Ce que l'outil apporte, ce n'est pas une idée nouvelle : c'est la **tuyauterie** (interface, historique, reprise ciblée, alertes) qu'on aurait dû écrire. Ce qu'il ne fait **pas** : il n'écrit pas les tâches, et un DAG dont les tâches ne sont pas idempotentes se rejoue mal avec Airflow comme sans lui.
+Retrouvez, dans ces lignes, des notions de la section 2.2 : l'expression cron (`schedule`), l'exécution unique à la fois (`max_active_runs`), le rattrapage (`catchup`, à demander explicitement : il est désactivé par défaut depuis Airflow 3), les reprises (`retries`) et le graphe de dépendances (`>>`). Ce que l'outil apporte, ce n'est pas une idée nouvelle : c'est la **tuyauterie** (interface, historique, reprise ciblée, alertes) qu'on aurait dû écrire. Ce qu'il ne fait **pas** : il n'écrit pas les tâches, et un DAG dont les tâches ne sont pas idempotentes se rejoue mal avec Airflow comme sans lui.
 
 ### 2.4.3 dbt : la transformation en SQL, testée et documentée
 
@@ -1030,7 +1037,7 @@ models:
   - name: ca_mois
     columns:
       - name: ca_ttc
-        tests: [not_null]
+        data_tests: [not_null]      # s'écrivait « tests: » avant dbt 1.8
 ```
 
 Les modèles peuvent être matérialisés en **vue** (calculée à la lecture), en **table** (recalculée à chaque exécution), ou en table **incrémentale** (on n'ajoute que les nouvelles lignes). Ce dernier mode retrouve **exactement** le piège de la section 2.1.4 : s'il se fonde sur « les lignes plus récentes que la dernière date chargée », il rate les **corrections** de lignes anciennes, et les équipes ajoutent en pratique une fenêtre de recouvrement ou une clé de fusion. Un outil ne vous dispense pas de comprendre le problème qu'il résout.
@@ -1129,6 +1136,8 @@ Les modèles corrects passent (zéro ligne en défaut), le modèle fautif échou
 
 ### 2.4.7 Choisir
 
+Il n'y a pas de meilleur outil, seulement un outil adapté à une situation. En voici quatre, courantes.
+
 | Votre situation | Raisonnable |
 |---|---|
 | Un ou deux pipelines, un petit entrepôt, vous seul | un script, cron ou APScheduler, une table des exécutions (ce chapitre) |
@@ -1183,7 +1192,7 @@ def lire_ca(html):
     zone = BeautifulSoup(html, "html.parser").select_one("#ca-jour .valeur")
     if zone is None:
         raise LookupError("zone « chiffre d'affaires du jour » introuvable : la page a-t-elle changé ?")
-    return float(zone.text.replace(" ", "").replace("€", "").replace(",", "."))
+    return float(zone.text.replace(" ", "").replace("$", "").replace(",", "."))
 ```
 
 
@@ -1192,13 +1201,13 @@ Voici ce qui se passe quand l'éditeur de l'application **refond la page** : le 
 ```python
 for nom, page in (("page d'origine", page_v1), ("page refondue", page_v2)):
     try:
-        print(nom, ":", fr(lire_ca(page), 2), "€")
+        print(nom, ":", fr(lire_ca(page), 2), "$")
     except LookupError as e:
         print(nom, ": ÉCHEC,", e)
 ```
 <!--sortie-->
 ```text
-page d'origine : 4 523,80 €
+page d'origine : 4 523,80 $
 page refondue : ÉCHEC, zone « chiffre d'affaires du jour » introuvable : la page a-t-elle changé ?
 ```
 
@@ -1226,13 +1235,13 @@ robot d'interface                24             18,0        jamais
 
 ![Heures cumulées, sur quatre ans, de la tâche manuelle (gris), d'un robot d'interface (orange) et d'un chargement par fichier ou API (bleu), avec les hypothèses de ce paragraphe. Le robot coûte toujours plus que de continuer à la main : son entretien dépasse le temps qu'il fait gagner ; le chargement par fichier rembourse sa construction en un peu plus d'un an.](figures/ch02-cout-automatisation.png)
 
-Avec ces hypothèses, le robot **ne rembourse jamais** : son entretien (dix-huit heures par an) dépasse le temps qu'il fait gagner (dix-sept heures). Le chargement par fichier ou API rembourse sa construction en un peu plus d'un an. Les hypothèses sont **fragiles**, et c'est justement la leçon : si le robot casse deux fois par an au lieu de six, le calcul s'inverse. Avant de construire, demandez-vous donc *combien de fois l'application change par an* et *combien coûte un arrêt*, pas seulement combien de minutes la tâche prend.
+Avec ces hypothèses, le robot **ne rembourse jamais** : son entretien (dix-huit heures par an) dépasse le temps qu'il fait gagner (dix-sept heures). Le chargement par fichier ou API rembourse sa construction en un peu plus d'un an. Les hypothèses sont **fragiles**, et c'est justement la leçon : si le robot casse deux fois par an au lieu de six, il se rembourse en deux ans environ. Avant de construire, demandez-vous donc *combien de fois l'application change par an* et *combien coûte un arrêt*, pas seulement combien de minutes la tâche prend.
 
 ### 2.5.5 Gouverner ses robots
 
 Un robot est un **utilisateur** de l'entreprise, souvent plus actif que les autres, qui ne se plaint jamais. Il demande une gouvernance précise.
 
-- **Une identité à lui**, avec les **droits minimaux** nécessaires, jamais le compte d'une personne : quand la personne part, le robot continuerait de tourner sous un compte désactivé, ou pire, avec des droits qu'elle n'aurait plus dû avoir.
+- **Une identité à lui**, avec les **droits minimaux** nécessaires, jamais le compte d'une personne : si la personne part, le robot s'arrête le jour où son compte est fermé ou, pire, continue de tourner avec des droits que plus personne ne devrait avoir.
 - **Des secrets dans un coffre**, pas dans le flux, pas dans le journal (section 2.6.3).
 - **Un propriétaire nommé** et un **responsable métier** : qui répond quand il casse, qui accepte qu'il change.
 - **Un journal complet** et, en cas d'échec, une **capture de l'écran** : sans elle, on devine ce que le robot « voyait ».
@@ -1258,7 +1267,7 @@ Un robot est un **utilisateur** de l'entreprise, souvent plus actif que les autr
 
 Une **API** (*application programming interface*) est une porte d'entrée faite pour les programmes : au lieu de télécharger un fichier à la main, on envoie une **requête** à une adresse, on reçoit une **réponse**, le plus souvent en JSON. Trois idées suffisent pour commencer.
 
-1. **Une requête a une adresse, des paramètres et une identité.** Ici : `GET /colis?curseur=c0&taille=500`, avec une **clé** envoyée dans un en-tête (`Authorization: Bearer …`) qui dit qui demande.
+1. **Une requête a une adresse, des paramètres et une identité.** Ici : `GET /colis`, avec les paramètres `curseur=c0` et `taille=500`, et une **clé** envoyée dans un en-tête (`Authorization: Bearer …`) qui dit qui demande.
 2. **Une réponse a un code qui dit comment ça s'est passé**, avant même son contenu.
 3. **Une API limite ce qu'on peut lui demander** : volume par page, nombre de requêtes par minute, droit d'accès.
 
@@ -1267,7 +1276,7 @@ Une **API** (*application programming interface*) est une porte d'entrée faite 
 | **200** | réussi | lire la réponse |
 | **401** / **403** | pas identifié / pas autorisé | s'arrêter : la clé est absente, expirée ou insuffisante |
 | **404** | introuvable | s'arrêter : l'adresse ou l'identifiant est faux |
-| **429** | trop de demandes | attendre (l'en-tête `Retry-After` indique combien), puis réessayer |
+| **429** | trop de demandes | attendre (l'en-tête `Retry-After` indique combien, en secondes ou par une date), puis réessayer |
 | **500**, **502**, **503** | panne côté service | réessayer avec attente, quelques fois seulement |
 
 Notre service fictif est celui d'un **transporteur** : il renvoie les colis de 2025 (date d'expédition, date de livraison, délai promis, retard). Pour que les exemples soient reproductibles, il est **programmé** pour tomber en panne : sa septième requête reçoit une erreur 500 et la dixième une erreur 429. Voici d'abord ce que répond le service à une requête **sans clé**, puis avec la clé de démonstration.
@@ -1297,7 +1306,7 @@ def obtenir(session, adresse, params, dormir=time.sleep):
         if r.status_code not in (429, 500, 502, 503):
             r.raise_for_status()
             return r.json()
-        dormir(float(r.headers.get("Retry-After", 2 ** essai)))
+        dormir(float(r.headers.get("Retry-After", 2 ** essai)))      # notre service répond en secondes
     raise RuntimeError("trop d'échecs sur la page " + params["curseur"])
 ```
 
@@ -1375,11 +1384,11 @@ Le rapport existe, il faut le faire parvenir. Un message électronique se constr
 Préparons le contenu : le chiffre d'affaires de novembre par canal, comparé à octobre, calculé sur l'entrepôt de la section 2.3.
 
 ```text
-   Canal Novembre (€ TTC) Octobre (€ TTC) Variation
+   Canal Novembre ($ TTC) Octobre ($ TTC) Variation
 Boutique           60 587          51 321   +18,1 %
  Réseaux           18 454          12 208   +51,2 %
     Site           64 851          56 535   +14,7 % 
-total novembre : 143 892 € | octobre : 120 064 €
+total novembre : 143 892 $ | octobre : 120 064 $
 ```
 
 On en fait un message : texte, version HTML, et le détail en pièce jointe.
@@ -1390,8 +1399,8 @@ from email.message import EmailMessage
 note = "Chiffres calculés sur les lignes contrôlées ; 25 lignes en double écartées en novembre (quarantaine)."
 msg = EmailMessage()
 msg["From"], msg["To"], msg["Reply-To"] = "rapports@boutique.example", "gerante@boutique.example", "analyste@boutique.example"
-msg["Subject"] = f"Chiffre d'affaires de novembre 2025 : {fr(total_nov / 1000, 0)} k€ TTC"
-msg.set_content(f"Novembre : {fr(total_nov, 0)} € TTC, contre {fr(total_oct, 0)} € en octobre.\n{note}\nLe détail est en pièce jointe.")
+msg["Subject"] = f"Chiffre d'affaires de novembre 2025 : {fr(total_nov / 1000, 0)} k$ TTC"
+msg.set_content(f"Novembre : {fr(total_nov, 0)} $ TTC, contre {fr(total_oct, 0)} $ en octobre.\n{note}\nLe détail est en pièce jointe.")
 msg.add_alternative(P.rapport_html(rapport, "Chiffre d'affaires de novembre 2025", note), subtype="html")
 msg.add_attachment(ca.to_csv(index=False), subtype="csv", filename="ca_novembre_2025.csv")
 ```
@@ -1410,7 +1419,7 @@ def envoyer(message, hote="127.0.0.1", port=20130, simuler=False):
 Essayons dans l'ordre : la simulation, l'envoi au serveur de test, puis l'envoi quand **personne n'écoute** (la panne passagère de la section 2.3.6, avec trois essais).
 
 ```text
-[simulation] « Chiffre d'affaires de novembre 2025 : 144 k€ TTC » à gerante@boutique.example
+[simulation] « Chiffre d'affaires de novembre 2025 : 144 k$ TTC » à gerante@boutique.example
 envoyé
 serveur injoignable après 3 essais : ConnectionRefusedError
 ```
@@ -1426,7 +1435,7 @@ print("pièce jointe :", pj.get_filename(), "| contenu identique à l'original :
 ```
 <!--sortie-->
 ```text
-objet : Chiffre d'affaires de novembre 2025 : 144 k€ TTC | à : gerante@boutique.example | parties : ['text/plain', 'text/html', 'text/csv']
+objet : Chiffre d'affaires de novembre 2025 : 144 k$ TTC | à : gerante@boutique.example | parties : ['text/plain', 'text/html', 'text/csv']
 pièce jointe : ca_novembre_2025.csv | contenu identique à l'original : True
 ```
 
@@ -1436,8 +1445,9 @@ pièce jointe : ca_novembre_2025.csv | contenu identique à l'original : True
 Pour envoyer **pour de vrai**, il faut en plus se connecter à un serveur SMTP de l'entreprise, chiffrer la connexion et s'identifier, avec des identifiants qui sont, eux aussi, des **secrets** lus dans l'environnement. **Non exécuté ici**, l'allure du code :
 
 ```python
+import ssl
 with smtplib.SMTP("smtp.entreprise.example", 587) as serveur:
-    serveur.starttls()
+    serveur.starttls(context=ssl.create_default_context())      # chiffre, et vérifie le certificat du serveur
     serveur.login(secret("SMTP_UTILISATEUR"), secret("SMTP_MOT_DE_PASSE"))
     serveur.send_message(msg)
 ```
@@ -1462,7 +1472,7 @@ Envoyer est facile ; envoyer **bien** demande quelques décisions que l'on prend
 > ✅ **À retenir.**
 > - Une API se lit avec une **adresse**, une **identité** et des **codes de réponse** ; on **suit les curseurs** de pagination et on **rapproche** le nombre de lignes lues du total annoncé.
 > - On **réessaie** les 429 et les 500 (attente, limite d'essais, respect de `Retry-After`), jamais les 401 ni les 404.
-> - Un **secret** vit dans l'environnement ou un coffre : jamais dans le code, jamais dans le journal ; il échoue **tôt et clairement** quand il manque.
+> - Un **secret** vit dans l'environnement ou un coffre : jamais dans le code, jamais dans le journal ; son absence doit provoquer un échec **immédiat et clair**.
 > - Un e-mail se construit en **en-têtes, corps (texte et HTML) et pièces jointes** ; on le **relit** pour vérifier ce qui est parti, et on offre une **simulation**.
 > - La diffusion est une décision : **qui, quand (après les contrôles), quoi (le minimum), quelle version, qui répond, qui lit**.
 
@@ -1489,7 +1499,7 @@ Les fichiers du dépôt avaient été piégés dès la génération (script `bui
 
 | Défaut programmé | Détecté ou traité par | Résultat |
 |---|---|---|
-| **Mars** : 12 montants multipliés par 10 dans le premier fichier (4 404 € en trop) | le renvoi du 14 avril, chargé **par fusion** | les 12 montants sont corrigés ; aucun doublon |
+| **Mars** : 12 montants multipliés par 10 dans le premier fichier (4 404 \$ en trop) | le renvoi du 14 avril, chargé **par fusion** | les 12 montants sont corrigés ; aucun doublon |
 | **Mai** : la colonne des montants s'appelle `total_ligne` | le contrat (alias écrit) | chargé normalement |
 | **Juillet** : dates en `JJ/MM/AAAA` | le contrat (format toléré, écrit) | chargé normalement |
 | **Août** : fichier en `cp1252` | la lecture avec repli, puis la liste des canaux connus | chargé normalement |
@@ -1498,9 +1508,9 @@ Les fichiers du dépôt avaient été piégés dès la génération (script `bui
 | **Novembre** : 25 lignes en double exact | la quarantaine (« doublon exact ») | 25 lignes écartées, **alerte « attention »** (0,7 % de rejets) |
 | **18 lignes orphelines** (client absent du référentiel) | la quarantaine (« client inconnu ») | 18 lignes écartées ; chacune peut être réintégrée après correction du référentiel |
 | **9 montants négatifs** (avoirs) | la quarantaine (« montant négatif ») | 9 lignes écartées |
-| **Total** | rapprochement avec la base du volume III | **1 324 763,72 €**, au centime, et un état **identique** que l'on rejoue l'histoire ou qu'on rattrape les derniers fichiers |
+| **Total** | rapprochement avec la base du volume III | **1 324 763,72 \$**, au centime, et un état **identique** que l'on rejoue l'histoire ou qu'on rattrape les derniers fichiers |
 
-La chaîne a retrouvé tout ce qui avait été injecté, sans en inventer. Retenez la méthode plus que les nombres : on **programme** les défauts, on **écrit** ce que l'on s'attend à trouver, et on compare. C'est ainsi qu'on teste un pipeline : sur des cas où l'on connaît la réponse.
+La chaîne a retrouvé tout ce qui avait été injecté, sans en inventer. Une remarque honnête : rien, dans le pipeline lui-même, n'avait remarqué les montants de mars. Avant l'arrivée du renvoi, l'entrepôt comptait 4 404 \$ de trop, et seul un rapprochement avec une autre source aurait pu le montrer. Retenez la méthode plus que les nombres : on **programme** les défauts, on **écrit** ce que l'on s'attend à trouver, et on compare. C'est ainsi qu'on teste un pipeline : sur des cas où l'on connaît la réponse.
 
 ### Les pièges du chapitre
 

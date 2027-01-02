@@ -6,7 +6,7 @@
 
 Une **API** (*application programming interface*) est une porte d'entrée faite pour les programmes : au lieu de télécharger un fichier à la main, on envoie une **requête** à une adresse, on reçoit une **réponse**, le plus souvent en JSON. Trois idées suffisent pour commencer.
 
-1. **Une requête a une adresse, des paramètres et une identité.** Ici : `GET /colis?curseur=c0&taille=500`, avec une **clé** envoyée dans un en-tête (`Authorization: Bearer …`) qui dit qui demande.
+1. **Une requête a une adresse, des paramètres et une identité.** Ici : `GET /colis`, avec les paramètres `curseur=c0` et `taille=500`, et une **clé** envoyée dans un en-tête (`Authorization: Bearer …`) qui dit qui demande.
 2. **Une réponse a un code qui dit comment ça s'est passé**, avant même son contenu.
 3. **Une API limite ce qu'on peut lui demander** : volume par page, nombre de requêtes par minute, droit d'accès.
 
@@ -15,7 +15,7 @@ Une **API** (*application programming interface*) est une porte d'entrée faite 
 | **200** | réussi | lire la réponse |
 | **401** / **403** | pas identifié / pas autorisé | s'arrêter : la clé est absente, expirée ou insuffisante |
 | **404** | introuvable | s'arrêter : l'adresse ou l'identifiant est faux |
-| **429** | trop de demandes | attendre (l'en-tête `Retry-After` indique combien), puis réessayer |
+| **429** | trop de demandes | attendre (l'en-tête `Retry-After` indique combien, en secondes ou par une date), puis réessayer |
 | **500**, **502**, **503** | panne côté service | réessayer avec attente, quelques fois seulement |
 
 Notre service fictif est celui d'un **transporteur** : il renvoie les colis de 2025 (date d'expédition, date de livraison, délai promis, retard). Pour que les exemples soient reproductibles, il est **programmé** pour tomber en panne : sa septième requête reçoit une erreur 500 et la dixième une erreur 429. Voici d'abord ce que répond le service à une requête **sans clé**, puis avec la clé de démonstration.
@@ -58,7 +58,7 @@ def obtenir(session, adresse, params, dormir=time.sleep):
         if r.status_code not in (429, 500, 502, 503):
             r.raise_for_status()
             return r.json()
-        dormir(float(r.headers.get("Retry-After", 2 ** essai)))
+        dormir(float(r.headers.get("Retry-After", 2 ** essai)))      # notre service répond en secondes
     raise RuntimeError("trop d'échecs sur la page " + params["curseur"])
 ```
 
@@ -160,16 +160,16 @@ ca = ent3.execute("""SELECT canal, round(sum(montant) FILTER (WHERE strftime(dat
                      FROM fait_ligne GROUP BY canal ORDER BY canal""").df()
 ca["variation"] = (ca["nov"] / ca["octo"] - 1) * 100
 total_nov, total_oct = ca["nov"].sum(), ca["octo"].sum()
-rapport = pd.DataFrame({"Canal": ca["canal"], "Novembre (€ TTC)": ca["nov"].map(lambda x: fr(x, 0)), "Octobre (€ TTC)": ca["octo"].map(lambda x: fr(x, 0)), "Variation": ca["variation"].map(lambda x: fr(x, 1, True) + " %")})
-print(rapport.to_string(index=False), "\ntotal novembre :", fr(total_nov, 0), "€ | octobre :", fr(total_oct, 0), "€")
+rapport = pd.DataFrame({"Canal": ca["canal"], "Novembre ($ TTC)": ca["nov"].map(lambda x: fr(x, 0)), "Octobre ($ TTC)": ca["octo"].map(lambda x: fr(x, 0)), "Variation": ca["variation"].map(lambda x: fr(x, 1, True) + " %")})
+print(rapport.to_string(index=False), "\ntotal novembre :", fr(total_nov, 0), "$ | octobre :", fr(total_oct, 0), "$")
 ```
 <!--sortie-->
 ```text
-   Canal Novembre (€ TTC) Octobre (€ TTC) Variation
+   Canal Novembre ($ TTC) Octobre ($ TTC) Variation
 Boutique           60 587          51 321   +18,1 %
  Réseaux           18 454          12 208   +51,2 %
     Site           64 851          56 535   +14,7 % 
-total novembre : 143 892 € | octobre : 120 064 €
+total novembre : 143 892 $ | octobre : 120 064 $
 ```
 
 On en fait un message : texte, version HTML, et le détail en pièce jointe.
@@ -180,8 +180,8 @@ from email.message import EmailMessage
 note = "Chiffres calculés sur les lignes contrôlées ; 25 lignes en double écartées en novembre (quarantaine)."
 msg = EmailMessage()
 msg["From"], msg["To"], msg["Reply-To"] = "rapports@boutique.example", "gerante@boutique.example", "analyste@boutique.example"
-msg["Subject"] = f"Chiffre d'affaires de novembre 2025 : {fr(total_nov / 1000, 0)} k€ TTC"
-msg.set_content(f"Novembre : {fr(total_nov, 0)} € TTC, contre {fr(total_oct, 0)} € en octobre.\n{note}\nLe détail est en pièce jointe.")
+msg["Subject"] = f"Chiffre d'affaires de novembre 2025 : {fr(total_nov / 1000, 0)} k$ TTC"
+msg.set_content(f"Novembre : {fr(total_nov, 0)} $ TTC, contre {fr(total_oct, 0)} $ en octobre.\n{note}\nLe détail est en pièce jointe.")
 msg.add_alternative(P.rapport_html(rapport, "Chiffre d'affaires de novembre 2025", note), subtype="html")
 msg.add_attachment(ca.to_csv(index=False), subtype="csv", filename="ca_novembre_2025.csv")
 ```
@@ -210,7 +210,7 @@ except ConnectionError as e:
 ```
 <!--sortie-->
 ```text
-[simulation] « Chiffre d'affaires de novembre 2025 : 144 k€ TTC » à gerante@boutique.example
+[simulation] « Chiffre d'affaires de novembre 2025 : 144 k$ TTC » à gerante@boutique.example
 envoyé
 serveur injoignable après 3 essais : ConnectionRefusedError
 ```
@@ -226,7 +226,7 @@ print("pièce jointe :", pj.get_filename(), "| contenu identique à l'original :
 ```
 <!--sortie-->
 ```text
-objet : Chiffre d'affaires de novembre 2025 : 144 k€ TTC | à : gerante@boutique.example | parties : ['text/plain', 'text/html', 'text/csv']
+objet : Chiffre d'affaires de novembre 2025 : 144 k$ TTC | à : gerante@boutique.example | parties : ['text/plain', 'text/html', 'text/csv']
 pièce jointe : ca_novembre_2025.csv | contenu identique à l'original : True
 ```
 
@@ -242,8 +242,9 @@ if os.environ.get("REGENERER_CAPTURES") == "1":
 Pour envoyer **pour de vrai**, il faut en plus se connecter à un serveur SMTP de l'entreprise, chiffrer la connexion et s'identifier, avec des identifiants qui sont, eux aussi, des **secrets** lus dans l'environnement. **Non exécuté ici**, l'allure du code :
 
 ```python noexec
+import ssl
 with smtplib.SMTP("smtp.entreprise.example", 587) as serveur:
-    serveur.starttls()
+    serveur.starttls(context=ssl.create_default_context())      # chiffre, et vérifie le certificat du serveur
     serveur.login(secret("SMTP_UTILISATEUR"), secret("SMTP_MOT_DE_PASSE"))
     serveur.send_message(msg)
 ```
@@ -268,7 +269,7 @@ Envoyer est facile ; envoyer **bien** demande quelques décisions que l'on prend
 > ✅ **À retenir.**
 > - Une API se lit avec une **adresse**, une **identité** et des **codes de réponse** ; on **suit les curseurs** de pagination et on **rapproche** le nombre de lignes lues du total annoncé.
 > - On **réessaie** les 429 et les 500 (attente, limite d'essais, respect de `Retry-After`), jamais les 401 ni les 404.
-> - Un **secret** vit dans l'environnement ou un coffre : jamais dans le code, jamais dans le journal ; il échoue **tôt et clairement** quand il manque.
+> - Un **secret** vit dans l'environnement ou un coffre : jamais dans le code, jamais dans le journal ; son absence doit provoquer un échec **immédiat et clair**.
 > - Un e-mail se construit en **en-têtes, corps (texte et HTML) et pièces jointes** ; on le **relit** pour vérifier ce qui est parti, et on offre une **simulation**.
 > - La diffusion est une décision : **qui, quand (après les contrôles), quoi (le minimum), quelle version, qui répond, qui lit**.
 

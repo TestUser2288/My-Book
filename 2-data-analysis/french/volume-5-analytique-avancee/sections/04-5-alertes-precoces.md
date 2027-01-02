@@ -37,7 +37,7 @@ avant
 jamais          0.71          0.10                   0.13
 ```
 
-Les prêts qui ne font jamais défaut ont, en moyenne, 0,71 jour de retard, 0,10 incident et 13 % de découvert utilisé. Six mois avant le défaut, les **jours de retard** n'ont pas bougé (0,6), mais les **incidents** sont déjà 6,7 fois plus nombreux (0,67) et le **découvert** utilisé est à 34 % : les signaux avancés se détachent **dès le sixième mois**. À 4 mois, un retard d'environ 9 jours apparaît ; à 2 mois, 30 jours ; à 1 mois, 52 jours. Le retard est donc un **signal tardif**, alors que les incidents et le découvert donnent **plusieurs mois d'avance**.
+Les prêts qui ne font jamais défaut ont, en moyenne, 0,71 jour de retard, 0,10 incident et 13 % de découvert utilisé. Six mois avant le défaut, les **jours de retard** n'ont pas bougé (0,6), mais les **incidents** sont déjà 6,7 fois plus nombreux (0,67) et le **découvert** utilisé est à 34 % : les signaux avancés se détachent **dès le sixième mois**. À 4 mois, un retard d'environ 9 jours apparaît ; à 2 mois, 30 jours ; à 1 mois, 52 jours. Le retard est donc un **signal tardif**, alors que les incidents et le découvert donnent **plusieurs mois d'avance**. (À la ligne 0, incidents et découvert retombent à leur niveau ordinaire : c'est un artefact du simulateur, qui ne fabrique pas ces signaux le mois du défaut.)
 
 ### 4.5.3 Construire l'alerte sans tricher
 
@@ -45,9 +45,11 @@ Il s'agit de **prédire** ; trois règles évitent les erreurs classiques.
 
 1. **Une ligne par prêt et par mois, avec uniquement ce que l'on sait ce mois-là.** Pour un prêt au mois *t*, les variables sont calculées à partir des lignes **jusqu'à *t* inclus** (les retards de *t*, le découvert moyen sur trois mois, la variation de découvert sur trois mois, les incidents sur trois mois). Utiliser le futur (même par inadvertance, par exemple une moyenne de découvert calculée sur tout l'historique du prêt, défaut compris) donnerait un modèle magnifique en test et inutilisable en vie réelle.
 2. **Une cible claire.** Nous fixons un **horizon de six mois** : la cible vaut 1 si le prêt fait défaut dans les six mois qui suivent (et n'est pas déjà en défaut), 0 sinon. On ne garde que les mois dont l'horizon est **entièrement observé** (jusqu'en juin 2025), sinon un défaut survenu en décembre 2025 serait compté comme absent pour un prêt observé en octobre.
-3. **Une séparation dans le temps.** On apprend sur **2023** et l'on teste sur **2024 et le premier semestre 2025**, comme on le ferait vraiment : le modèle n'a pas vu la période sur laquelle on le juge.
+3. **Une séparation dans le temps.** On apprend sur **2023** et l'on teste sur **2024 et le premier semestre 2025**, comme on le ferait vraiment : aucune ligne de la période de test ne sert à l'apprentissage.
 
 Le modèle est une **régression logistique** simple (volume III, chapitre 3), sur des variables centrées et réduites.
+
+> 🧭 **Une fuite discrète, et comment la vérifier.** Pour un prêt observé en décembre 2023, la cible à six mois n'est connue qu'en **juin 2024** : au 1ᵉʳ janvier 2024, une partie de nos étiquettes n'existait pas encore. En toute rigueur, il faut laisser un intervalle égal à l'horizon et arrêter l'apprentissage en juin 2023. Nous avons refait le calcul ainsi : pour 100 dossiers par mois, la précision (88 %) et le rappel (54 %) donnés plus bas ne changent pas. Faites toujours cette vérification : ailleurs, l'écart peut être grand.
 
 ```python
 m, tr, te, coef = O.modele_alerte(d)
@@ -68,7 +70,7 @@ Dans la table d'apprentissage, **2,6 %** des lignes sont des cas positifs : la c
 
 ### 4.5.4 Évaluer au regard de la charge du comité
 
-Un comité de crédit ne peut pas examiner tous les prêts : il examine, par exemple, **les cent dossiers les mieux notés chaque mois**. On évalue donc l'alerte **sous cette contrainte**.
+Un comité de crédit ne peut pas examiner tous les prêts : il examine, par exemple, **les cent dossiers les plus risqués selon le score d'alerte, chaque mois**. On évalue donc l'alerte **sous cette contrainte**.
 
 - La **précision** est la part des dossiers examinés qui font vraiment défaut dans les six mois (combien de temps le comité perd-il ?).
 - Le **rappel** est la part de **tous les défauts à venir** qui figurent parmi les dossiers examinés (combien de défauts rate-t-il ?).
@@ -105,15 +107,23 @@ précision : 60,8 % | rappel : 24,8 %
 
 ```python hide
 O.fig_alertes(d)
+from sklearn.linear_model import LogisticRegression
+b_ = O.instantanes(d)
+tr_ = b_[b_["mois"].between("2023-01-01", "2023-06-01")]
+mu_, sd_ = tr_[O.CARACT].mean(), tr_[O.CARACT].std()
+te_ = te.copy()
+te_["score"] = LogisticRegression(max_iter=1000).fit((tr_[O.CARACT] - mu_) / sd_, tr_["y"]).predict_proba((te[O.CARACT] - mu_) / sd_)[:, 1]
+print("charge égale :", O.evaluer_topk(te, (68,)).round(3).to_dict("records"), "| apprentissage arrêté en juin 2023 :", O.evaluer_topk(te_, (100,)).round(3).to_dict("records"))
 ```
 <!--sortie-->
 ```text
 figure : ch04-alertes.png
+charge égale : [{'precision': 0.993, 'rappel': 0.422}] | apprentissage arrêté en juin 2023 : [{'precision': 0.88, 'rappel': 0.542}]
 ```
 
 ![À gauche, précision et rappel de l'alerte selon le nombre de prêts examinés chaque mois, comparés à la règle « déjà 30 jours de retard ». À droite, nombre de mois entre la première alerte et le défaut.](figures/ch04-alertes.png)
 
-Avec un comité qui examine **100 dossiers par mois**, 88 % des dossiers examinés font défaut dans les six mois (la précision) et l'on attrape 54 % des défauts à venir (le rappel). La **règle de référence**, « examiner tout prêt qui a déjà 30 jours de retard ou plus », sélectionne en moyenne 68 prêts par mois, avec une précision de 61 % et un rappel de 25 % : **l'alerte attrape plus de deux fois plus de défauts avec une charge comparable**. Si l'on retire les prêts déjà en retard, la tâche est plus difficile : la précision à 100 dossiers tombe à 58 % et le rappel à 48 %, mais elle reste **utile**, car ces prêts sont ceux que personne ne regarde encore.
+Avec un comité qui examine **100 dossiers par mois**, 88 % des dossiers examinés font défaut dans les six mois (la précision) et l'on attrape 54 % des défauts à venir (le rappel). La **règle de référence**, « examiner tout prêt qui a déjà 30 jours de retard ou plus », sélectionne en moyenne 68 prêts par mois, avec une précision de 61 % et un rappel de 25 % : l'alerte attrape deux fois plus de défauts, avec une charge un peu plus lourde. **Même à charge égale** (68 dossiers), elle l'emporte nettement : 99 % de précision et 42 % de rappel. Si l'on retire les prêts déjà en retard, la tâche est plus difficile : la précision à 100 dossiers tombe à 58 % et le rappel à 48 %, mais elle reste **utile**, car ces prêts sont ceux que personne ne regarde encore.
 
 Deux enseignements de la figure. D'abord, **précision et rappel s'opposent** : plus on examine de dossiers, plus on attrape de défauts (le rappel monte de 16 % à 69 % entre 25 et 400 dossiers) mais plus la proportion de vrais cas baisse (de 100 % à 28 %). Le **choix de k est une décision de gestion**, pas de statistique : il dépend du temps du comité et du coût d'une alerte inutile (un client contacté à tort, une relation abîmée). Ensuite, le rappel plafonne à **69 %**, pas à 100 %.
 
@@ -121,7 +131,7 @@ Deux enseignements de la figure. D'abord, **précision et rappel s'opposent** : 
 
 Pour les prêts qui font défaut et qui ont été signalés par l'alerte (top 100 d'un mois), on mesure le **nombre de mois entre la première alerte et le défaut**. La médiane est de **4 mois** : un comité averti dispose en général de quatre mois pour agir (rencontrer l'emprunteur, renégocier l'échéancier, demander une garantie), ce qui est précieux.
 
-Pourquoi le rappel plafonne-t-il à 69 % ? Parce que **29 % des défauts sont brutaux** : le prêt passe de « à jour » à « défaut » sans signal préalable (fraude, décès, faillite soudaine d'un client). Nous le savons parce que le simulateur le programme ; dans la vie réelle, la part de défauts brutaux se **découvre** après coup, en examinant ce que les prêts défaillants montraient auparavant. Aucune alerte basée sur les comportements ne peut les anticiper : **un plafond de rappel est une propriété du problème**, pas du modèle.
+Pourquoi le rappel plafonne-t-il à 69 % ? Parce que **29 % des défauts sont brutaux** : le prêt passe de « à jour » à « défaut » sans signal préalable (fraude, décès, faillite soudaine d'un client). Nous le savons parce que le simulateur le programme (22 % des défauts chez les particuliers, 42 % chez les professionnels) ; dans la vie réelle, la part de défauts brutaux se **découvre** après coup, en examinant ce que les prêts défaillants montraient auparavant. Aucune alerte basée sur les comportements ne peut les anticiper : **un plafond de rappel est une propriété du problème**, pas du modèle.
 
 ```python hide
 vp = d["vp"]

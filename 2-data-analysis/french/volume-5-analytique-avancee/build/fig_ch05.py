@@ -143,7 +143,7 @@ def fig_synth(reel, jeux, nom="ch05-synthetique.png"):
     ax.hist(reel["montant"].clip(upper=400), bins=bins, density=True, color=MUET, alpha=0.55, label="réel")
     for (nom_j, df), c in zip(jeux.items(), (BLEU, ORANGE)):
         ax.hist(df["montant"].clip(upper=400), bins=bins, density=True, histtype="step", color=c, lw=1.8, label=nom_j)
-    ax.set_title("montant d'une ligne (€)", fontsize=10, loc="left")
+    ax.set_title("montant d'une ligne ($, plafonné à 400)", fontsize=10, loc="left")
     ax.legend(fontsize=8)
     ax.set_yticks([])
     ax = axes[1]
@@ -151,7 +151,7 @@ def fig_synth(reel, jeux, nom="ch05-synthetique.png"):
     ax.hist(pr, bins=np.linspace(0, 150, 61), density=True, color=MUET, alpha=0.55)
     for (nom_j, df), c in zip(jeux.items(), (BLEU, ORANGE)):
         ax.hist(df["prix_unitaire"], bins=np.linspace(0, 150, 61), density=True, histtype="step", color=c, lw=1.8)
-    ax.set_title("prix unitaire (€)", fontsize=10, loc="left")
+    ax.set_title("prix unitaire ($)", fontsize=10, loc="left")
     ax.set_yticks([])
     ax = axes[2]
     m = np.arange(1, 13)

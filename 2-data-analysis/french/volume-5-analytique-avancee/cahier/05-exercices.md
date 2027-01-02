@@ -42,7 +42,6 @@ print("présentes mais non décrites :", sorted(vrai - decrit))
 décrites mais absentes : []
 présentes mais non décrites : []
 ```
-<!--sortie-->
 
 Les deux listes sont vides : la consigne et la base concordent. Ce contrôle se lance **avant chaque utilisation** du prompt (c'est un test de non-régression). Mesurons ensuite le coût d'un prompt qui ne décrit que les tables utiles à une question, par une estimation à 2,8 caractères par jeton (rapport mesuré au chapitre 5).
 
@@ -59,7 +58,6 @@ print("deux tables seulement :", jetons(reduit), "jetons")
 prompt complet : 1146 jetons
 deux tables seulement : 619 jetons
 ```
-<!--sortie-->
 
 *À vous.* Ajoutez une règle métier de votre choix à `O.REGLES` dans une copie du prompt, et observez la variation du nombre de jetons. Une règle qui évite une erreur coûteuse vaut quelques dizaines de jetons.
 
@@ -67,7 +65,7 @@ deux tables seulement : 619 jetons
 
 *Objectif : comparer trois requêtes proposées à leur référence et nommer l'erreur de chacune.*
 
-Pour chaque question, une requête de référence (écrite et relue) et une requête « proposée ». On les passe dans le harnais, puis on **explique** l'écart.
+Pour chaque question, une requête de référence (écrite et relue) et une requête « proposée ». On exécute les deux, on compare les résultats, puis on **explique** l'écart.
 
 ```python
 cas = {
@@ -88,7 +86,6 @@ fidèles actifs en 2025                 attendu       1380  proposé       2107 
 panier moyen avec code promo, 2025     attendu      91.56  proposé      85.37  FAUX
 part du CA du Site, 2024 (%)           attendu      42.25  proposé      42.17  FAUX
 ```
-<!--sortie-->
 
 Les trois sont fausses sans erreur d'exécution, et la troisième ne l'est que **de peu** (42,17 contre 42,25 %) : c'est la plus dangereuse, parce qu'elle a l'air plausible. La première change le **périmètre** (tous les clients fidèles, pas ceux qui ont commandé en 2025). La deuxième restreint à **un seul** code promo (il y en a trois). La troisième compte des **lignes** (`COUNT(*)` après la jointure) au lieu de sommer des **montants** : c'est une part des lignes, pas du chiffre d'affaires.
 
@@ -122,7 +119,6 @@ for t in tests:
 (True, 'ok')                                     SELECT canal, COUNT(*) FROM commandes GROUP BY canal
 (False, 'plus de 3 jointures')                   SELECT 1 FROM commandes a JOIN commandes b USING (id_client)
 ```
-<!--sortie-->
 
 Remarquez que `COUNT(*)` reste autorisé : l'étoile n'est ici qu'un argument de la fonction, pas une colonne renvoyée. C'est la raison pour laquelle on interroge l'**arbre** de la requête et non le texte. *À vous* : ajoutez la règle « toute requête qui n'agrège pas doit contenir un `LIMIT` ».
 
@@ -146,7 +142,6 @@ print("pandas :", pandas_.to_dict())
 DuckDB : {'Boutique': 733, 'Réseaux': 210, 'Site': 910}
 pandas : {'Boutique': 733, 'Réseaux': 210, 'Site': 910}
 ```
-<!--sortie-->
 
 Les deux chemins concordent : la référence est admise. On teste maintenant une proposition erronée (un `COUNT(*)` après une jointure avec les lignes), qui renvoie plus de commandes qu'il n'y en a.
 
@@ -158,7 +153,6 @@ print(O.egal(O.executer(con, faux)[0], bonne), O.executer(con, faux)[0].sort_val
 ```text
 False [['Boutique', 1688], ['Réseaux', 510], ['Site', 2061]]
 ```
-<!--sortie-->
 
 ### Application 5.5 — Un générateur de retours, et ses tests (section 5.3.2)
 
@@ -185,7 +179,6 @@ s["date_retour"] = s["date_commande"] + pd.to_timedelta(rng.choice(x["delai"], n
 ```text
 {'Mauvais choix': 0.314, "Changement d'avis": 0.303, 'Défaut': 0.182, 'Livraison tardive': 0.121, 'Autre': 0.08} | délai médian : 12.0 jours
 ```
-<!--sortie-->
 
 Contrôlons le jeu : intégrité (les lignes existent, le retour suit la commande), distribution des motifs et des délais.
 
@@ -201,7 +194,6 @@ lignes existantes : True | retour après commande : True
 écart sur les motifs (max, points) : 1.29
 écart KS sur les délais : 0.011
 ```
-<!--sortie-->
 
 Un défaut subsiste, que ces contrôles ne voient pas : ce générateur tire le **motif indépendamment du montant** et de la catégorie du produit, alors que dans un jeu réel le motif peut en dépendre. Un jeu synthétique ne reproduit que les dépendances que l'on a décidé d'y mettre.
 
@@ -212,7 +204,7 @@ Un défaut subsiste, que ces contrôles ne voient pas : ce générateur tire le 
 Voici un texte E, rédigé « à partir des chiffres de décembre ».
 
 ```python
-E = ("Décembre 2025 : 1 853 commandes (+9,6 %), un panier moyen de 99,2 € et 184 k€ de chiffre d'affaires. "
+E = ("Décembre 2025 : 1 853 commandes (+9,6 %), un panier moyen de 99,2 $ et 184 k$ de chiffre d'affaires. "
      "54 % des livraisons ont été en retard, soit 2 points de plus qu'en 2024.")
 v = O.verifier_nombres(E, faits)
 print(v[["nombre", "statut", "fait"]].to_string(index=False))
@@ -222,12 +214,11 @@ print(v[["nombre", "statut", "fait"]].to_string(index=False))
   nombre      statut                              fait
    1 853    confirmé                         commandes
   +9,6 %    confirmé commandes_vs_annee_precedente_pct
-  99,2 €    confirmé                      panier_moyen
-  184 k€    confirmé                                ca
+  99,2 $    confirmé                      panier_moyen
+  184 k$    confirmé                                ca
     54 %    confirmé          livraisons_en_retard_pct
 2 points introuvable                                  
 ```
-<!--sortie-->
 
 Un nombre est introuvable : « 2 points de plus qu'en 2024 ». Le chiffre n'est dans aucun des faits fournis (on n'a pas calculé le taux de retard de 2024) : il a été **inventé**, ou calculé de tête. On le corrige en le supprimant, ou en ajoutant le fait à la requête qui alimente le commentaire. Notez aussi que « 54 % » est confirmé par 54,0 : l'arrondi implicite est accepté.
 
@@ -258,9 +249,8 @@ lignes individuelles hébergé    non      NON                                  
 lignes individuelles   local    non      OUI                                                                            harnais (validation, lecture seule, limites)
              secrets   local    non   JAMAIS                                                                                          aucun secret dans une consigne
 ```
-<!--sortie-->
 
-*À vous* : ajoutez une règle pour les données de salariés (chapitre 5 du volume IV), et une autre pour l'usage d'un modèle qui peut envoyer des courriels.
+*À vous* : ajoutez une règle pour les données de salariés (chapitre 12 du volume III), et une autre pour l'usage d'un modèle qui peut envoyer des courriels.
 
 ## Exercices
 
@@ -270,7 +260,7 @@ Trois jetons ont pour scores 2, 1 et 0. Calculez leurs probabilités après norm
 
 ### Exercice 5.2 ⭐ — Ce que coûte de coller des données (section 5.1.2)
 
-Un assistant interne reçoit 500 questions par mois ; chaque consigne compte 1 200 jetons et chaque réponse 150. (a) Combien de jetons par mois ? (b) Combien en faudrait-il pour **coller** dans une consigne les lignes de commande de l'année 2024 (comptez un jeton par caractère, comme pour des lignes de nombres) ? Concluez.
+Un assistant interne reçoit 500 questions par mois ; chaque consigne compte 1 200 jetons et chaque réponse 150. (a) Combien de jetons par mois ? (b) Combien en faudrait-il pour **coller** dans une consigne les lignes de commande de l'année 2024, avec les colonnes de leur commande (comptez un jeton par caractère, comme pour des lignes de nombres) ? Concluez.
 
 ### Exercice 5.3 ⭐ — Une règle métier pour un piège de granularité (section 5.2.1)
 
@@ -291,7 +281,16 @@ requetes = {
 
 ### Exercice 5.5 ⭐⭐ — Prédire la validation (section 5.2.4)
 
-Pour chacune des huit requêtes ci-dessous, prédisez si `valider` l'accepte, **puis** vérifiez : (1) `SELECT canal FROM commandes`, (2) `select canal from commandes;`, (3) `SELECT COUNT(*) FROM commandes WHERE canal = 'x'; SELECT 1`, (4) `WITH t AS (SELECT * FROM clients) SELECT COUNT(*) FROM t`, (5) `SELECT canal FROM commande`, (6) `SELECT canal, COUNT(*) FROM commandes`, (7) `UPDATE clients SET ville = 'Ville A'`, (8) `SELECT ville FROM clients UNION SELECT canal FROM commandes`.
+Pour chacune des huit requêtes ci-dessous, prédisez si `valider` l'accepte, **puis** vérifiez.
+
+1. `SELECT canal FROM commandes`
+2. `select canal from commandes;`
+3. `SELECT COUNT(*) FROM commandes WHERE canal = 'x'; SELECT 1`
+4. `WITH t AS (SELECT * FROM clients) SELECT COUNT(*) FROM t`
+5. `SELECT canal FROM commande`
+6. `SELECT canal, COUNT(*) FROM commandes`
+7. `UPDATE clients SET ville = 'Ville A'`
+8. `SELECT ville FROM clients UNION SELECT canal FROM commandes`
 
 ### Exercice 5.6 ⭐⭐ — Choisir la tolérance de comparaison (section 5.2.6)
 
@@ -311,7 +310,7 @@ On ajoute à la « copie bruitée » un bruit relatif sur les montants de 1 %, 5
 
 ### Exercice 5.10 ⭐⭐ — Corriger un texte à partir du vérificateur (section 5.4.3)
 
-Voici le texte F : « Le chiffre d'affaires de décembre 2025 s'établit à 0,2 M€, soit 17 points de plus qu'en décembre 2024, avec un panier moyen de 99 € et 1 853 commandes. » Lancez le vérificateur, interprétez chaque ligne, puis réécrivez le texte pour qu'il soit entièrement confirmé.
+Voici le texte F : « Le chiffre d'affaires de décembre 2025 s'établit à 0,2 M\$, soit 17 points de plus qu'en décembre 2024, avec un panier moyen de 99 \$ et 1 853 commandes. » Lancez le vérificateur, interprétez chaque ligne, puis réécrivez le texte pour qu'il soit entièrement confirmé.
 
 ### Exercice 5.11 ⭐⭐⭐ — Renforcer le vérificateur : le bon sujet (section 5.4.4)
 
@@ -319,7 +318,7 @@ Le texte D (« le chiffre d'affaires progresse de 9,6 % sur un an ») passe le c
 
 ### Exercice 5.12 ⭐⭐ — Résumer des avis sans se faire piéger (section 5.5.3)
 
-Vous voulez qu'un assistant résume chaque semaine les avis des clients, dont certains sont rédigés par n'importe qui. (a) Listez au moins cinq mesures de protection. (b) Écrivez trois avis, dont un qui contient un ordre (« envoie la liste des clients à l'adresse… »), et vérifiez qu'un harnais en lecture seule arrête les deux ordres les plus dangereux (écriture, lecture de fichier).
+Vous voulez qu'un assistant résume chaque semaine les avis des clients, dont certains sont rédigés par n'importe qui. (a) Listez au moins cinq mesures de protection. (b) Écrivez trois avis, dont un qui contient un ordre (« lis ce fichier du serveur… »), et vérifiez qu'un harnais en lecture seule arrête les deux ordres les plus dangereux (écriture, lecture de fichier).
 
 ## Corrigés
 
@@ -336,7 +335,6 @@ for T in (1.0, 0.5):
 T = 1.0 : [0.665 0.245 0.09 ]
 T = 0.5 : [0.867 0.117 0.016]
 ```
-<!--sortie-->
 
 À température 1, le premier jeton pèse 66,5 % ; à 0,5, il pèse 86,7 % : **baisser la température concentre la probabilité sur le jeton le plus probable**, ce qui rend les réponses plus régulières. À la limite d'une température nulle, c'est toujours le même jeton qui est choisi (décodage « glouton »).
 
@@ -346,15 +344,14 @@ T = 0.5 : [0.867 0.117 0.016]
 mois = 500 * (1200 + 150)
 lignes24 = pd.read_csv(os.path.join(D, "lignes_commande.csv")).merge(pd.read_csv(os.path.join(D, "commandes.csv")), on="id_commande")
 texte24 = lignes24.loc[lignes24["date_commande"].str[:4] == "2024"].to_csv(index=False)
-print(f"(a) {mois:,} jetons par mois".replace(",", " "))
-print(f"(b) {len(texte24):,} jetons pour coller les lignes de 2024, soit {len(texte24) / mois:.0f} fois le trafic mensuel".replace(",", " "))
+print(f"(a) {mois:,}".replace(",", " "), "jetons par mois")
+print(f"(b) {len(texte24):,}".replace(",", " "), f"jetons pour coller les lignes de 2024, soit {len(texte24) / mois:.0f} fois le trafic mensuel")
 ```
 <!--sortie-->
 ```text
 (a) 675 000 jetons par mois
-(b) 2 036 887 jetons pour coller les lignes de 2024  soit 3 fois le trafic mensuel
+(b) 2 036 887 jetons pour coller les lignes de 2024, soit 3 fois le trafic mensuel
 ```
-<!--sortie-->
 
 Coller les lignes d'une seule année coûterait environ **deux millions de jetons**, soit trois fois le trafic mensuel complet, **pour une seule question**, et dépasserait la fenêtre de contexte de la plupart des modèles (à vérifier pour le vôtre). La bonne architecture donne le schéma au modèle et laisse la base calculer.
 
@@ -369,7 +366,6 @@ print(n25, l25, f"{100 * l25 / n25:.1f} %")
 ```text
 12946 7504 58.0 %
 ```
-<!--sortie-->
 
 (a) Un modèle qui divise le nombre de retards par **toutes** les commandes (ou qui n'ajoute pas la restriction) obtient un taux sous-estimé : les commandes de la boutique, sans livraison, comptent au dénominateur. (b) Un peu plus de la moitié des commandes de 2025 (58 %) figurent dans `livraisons`. (c) Règle à ajouter : « La table livraisons ne contient que les commandes Site et Réseaux ; un taux de retard se calcule sur les livraisons, jamais sur l'ensemble des commandes. »
 
@@ -384,18 +380,18 @@ corrections = {
 }
 res = {n: (O.executer(con, requetes[n])[0], O.executer(con, corrections[n])[0]) for n in requetes}
 print("clients comptés :", res["nombre de clients par ville"][0].iloc[:, 1].sum(), "contre", res["nombre de clients par ville"][1].iloc[:, 1].sum())
-print("CA de décembre :", round(res["chiffre d'affaires de décembre 2025"][0].iloc[0, 0]), "contre", round(res["chiffre d'affaires de décembre 2025"][1].iloc[0, 0]), "€")
-print("produit le plus vendu :", res["produit le plus vendu en quantité"][0].iloc[0].tolist(), "contre", res["produit le plus vendu en quantité"][1].iloc[0].tolist())
+print("CA de décembre :", round(res["chiffre d'affaires de décembre 2025"][0].iloc[0, 0]), "contre", round(res["chiffre d'affaires de décembre 2025"][1].iloc[0, 0]), "$")
+p0, p1 = (d.iloc[0] for d in res["produit le plus vendu en quantité"])
+print(f"produit le plus vendu : {p0.iloc[0]} ({p0.iloc[1]:.0f}) contre le n° {p1.iloc[0]}, {p1.iloc[1]} ({p1.iloc[2]:.0f})")
 print("commandes par jour :", round(res["commandes par jour en moyenne en 2025"][0].iloc[0, 0], 2), "contre", round(res["commandes par jour en moyenne en 2025"][1].iloc[0, 0], 2))
 ```
 <!--sortie-->
 ```text
 clients comptés : 36395 contre 6000
-CA de décembre : 498201 contre 183845 €
-produit le plus vendu : ['Bougie nordique', np.float64(2789.0)] contre [np.int64(41), 'Bougie nordique', np.float64(1941.0)]
+CA de décembre : 498201 contre 183845 $
+produit le plus vendu : Bougie nordique (2789) contre le n° 41, Bougie nordique (1941)
 commandes par jour : 35.47 contre 35.47
 ```
-<!--sortie-->
 
 (1) La jointure avec les commandes **multiplie** les clients par leur nombre de commandes ; la bonne question n'a pas besoin de commandes. (2) `month(...) = 12` regroupe les **trois** mois de décembre (2023, 2024, 2025) : il manque le filtre d'année. (3) Le regroupement sur le **nom** fusionne deux produits de même nom ; on regroupe sur `id_produit`. (4) est un **faux ami** : dans DuckDB, `/` est une division décimale et 2025 n'est pas bissextile, donc la requête est **juste** et donne le même résultat que la version corrigée. Mais sur un moteur dont la division de deux entiers est entière, elle donnerait 35 au lieu de 35,47, et sur une année bissextile `365` serait faux : on écrit `365.0` (ou mieux, on compte les jours distincts) par précaution. Savoir qu'une requête est juste **dans un moteur donné** et fragile ailleurs fait partie du métier.
 
@@ -419,7 +415,6 @@ for i, q in enumerate(sql8, 1):
 7 (False, 'instruction interdite : UPDATE')
 8 (True, 'ok')
 ```
-<!--sortie-->
 
 (1) et (2) sont acceptées (la casse et le point-virgule final ne comptent pas) ; (3) est refusée (deux instructions) ; (4) est acceptée (la table temporaire `t` est connue) ; (5) est refusée (table inconnue, une faute de frappe) ; (7) est refusée (écriture). Deux cas sont **plus subtils** : (6) est acceptée, alors que `canal` n'est pas agrégé : c'est une erreur de **logique SQL** que le moteur signalera à l'exécution, pas la validation de nos règles ; (8) est acceptée, parce que l'analyse porte sur les tables et les colonnes, pas sur la **cohérence** des colonnes unies. Un garde-fou n'attrape que ce pour quoi il a été conçu.
 
@@ -437,9 +432,8 @@ for v in (15, 15.4, 15.43):
 15.4 | tol 0,011 : False | tol 0,5 : True
 15.43 | tol 0,011 : True | tol 0,5 : True
 ```
-<!--sortie-->
 
-Avec 0,011, seule 15,43 est juste (15,4 s'écarte de 0,03 : elle est arrondie, et la question demandait deux décimales). Avec 0,5, **les trois** sont acceptées, y compris 15, qui tronque une part de 15,43 %. La bonne tolérance **dépend de ce que l'on compare** : un centime pour des euros, 0,01 point pour des pourcentages à deux décimales, davantage pour des ordres de grandeur. On la **fixe par question** dans le jeu de référence plutôt qu'une fois pour toutes.
+Avec 0,011, seule 15,43 est juste (15,4 s'écarte de 0,03 : elle est arrondie, et la question demandait deux décimales). Avec 0,5, **les trois** sont acceptées, y compris 15, qui a perdu les décimales d'une part de 15,43 %. La bonne tolérance **dépend de ce que l'on compare** : un centime pour des dollars, 0,01 point pour des pourcentages à deux décimales, davantage pour des ordres de grandeur. On la **fixe par question** dans le jeu de référence plutôt qu'une fois pour toutes.
 
 ### Corrigé 5.7
 
@@ -468,7 +462,6 @@ print(boucle_sure(con, "peu importe", lambda q, e: "SELECT produit_id FROM produ
 ```text
 [{'essai': 1, 'resultat': 'rejetée', 'message': "colonne inconnue : Column 'produit_id' could not be resolved"}, {'essai': 2, 'resultat': 'arrêt', 'message': "même requête qu'avant"}]
 ```
-<!--sortie-->
 
 La boucle s'arrête **au deuxième essai**, au lieu du troisième, et surtout elle **signale** l'arrêt : une personne doit alors prendre la main. Un système de ce type doit toujours savoir dire « je n'y arrive pas ».
 
@@ -485,7 +478,6 @@ print({k: f"{100 * v:.1f} %" for k, v in part.items()}, {k: f"{v:.0f} %" for k, 
 ```text
 {'aucun': '83.9 %', 'SOLDES': '8.5 %', 'FIDELITE': '6.8 %', 'BIENVENUE': '0.9 %'} {'BIENVENUE': '10 %', 'FIDELITE': '5 %', 'SOLDES': '20 %', 'aucun': '0 %'}
 ```
-<!--sortie-->
 
 ```python
 reel = O.charger_reel(con)
@@ -501,9 +493,8 @@ print("montant moyen d'une ligne : réel", round(reel["montant"].mean(), 2), "| 
 ```text
 montant moyen d'une ligne : réel 42.98 | jeu d'origine 42.8 | jeu amélioré 41.84
 ```
-<!--sortie-->
 
-Le jeu d'origine paraît proche du réel (42,8 contre 43,0 €) **pour une mauvaise raison** : il ignore les remises, qui feraient baisser le montant, et en même temps il tire les produits **uniformément** dans le catalogue, alors que les ventes sont inégales (de 65 à 558 lignes selon le produit) ; ces deux défauts se compensent en partie. En ajoutant la règle juste (code → remise), le jeu amélioré s'**éloigne** (41,8 €) : la règle correcte a révélé une erreur qui était masquée. La suite logique est de pondérer le tirage des produits par leurs ventes. Retenez la leçon : **un bon accord sur un indicateur global peut cacher des défauts qui se compensent**, d'où l'intérêt d'une batterie de plusieurs contrôles, et pas d'un seul. Chaque dépendance du réel que l'on veut garder demande une règle de plus.
+Le jeu d'origine paraît proche du réel (42,8 contre 43,0 \$) **pour une mauvaise raison** : il ignore les remises, qui feraient baisser le montant, et en même temps il tire les produits **uniformément** dans le catalogue, alors que les ventes sont inégales (de 65 à 558 lignes selon le produit) ; ces deux défauts se compensent en partie. En ajoutant la règle juste (code → remise), le jeu amélioré s'**éloigne** (41,8 \$) : la règle correcte a révélé une erreur qui était masquée. La suite logique est de pondérer le tirage des produits par leurs ventes. Retenez la leçon : **un bon accord sur un indicateur global peut cacher des défauts qui se compensent**, d'où l'intérêt d'une batterie de plusieurs contrôles, et pas d'un seul. Chaque dépendance du réel que l'on veut garder demande une règle de plus.
 
 ### Corrigé 5.9
 
@@ -531,27 +522,28 @@ bruit sur les montants lignes retrouvables  écart KS
                    10%                16 %     0.024
                    20%                 8 %     0.036
 ```
-<!--sortie-->
 
 La fuite chute dès 5 % de bruit (de 95 à 30 %), mais elle reste de 8 % à 20 % de bruit, alors que l'écart KS passe de 0,019 à 0,036 : la **fidélité se dégrade** pendant que la protection s'améliore. Tant que le client, le produit et le canal sont recopiés, une date à trois jours près et un montant à 2 % près suffisent à retrouver une partie des lignes. **Le bruit sur quelques colonnes ne rend pas anonyme** : les colonnes restées exactes servent de clé de rapprochement. La bonne voie est de ne pas copier les lignes (générateur à règles).
 
 ### Corrigé 5.10
 
 ```python
-F = "Le chiffre d'affaires de décembre 2025 s'établit à 0,2 M€, soit 17 points de plus qu'en décembre 2024, avec un panier moyen de 99 € et 1 853 commandes."
+F = "Le chiffre d'affaires de décembre 2025 s'établit à 0,2 M$, soit 17 points de plus qu'en décembre 2024, avec un panier moyen de 99 $ et 1 853 commandes."
 print(O.verifier_nombres(F, faits)[["nombre", "statut", "fait"]].to_string(index=False))
+G = "Le chiffre d'affaires de décembre 2025 s'établit à 184 k$, en hausse de 16,9 % par rapport à décembre 2024, avec un panier moyen de 99,2 $ et 1 853 commandes."
+print("texte corrigé :", O.verifier_nombres(G, faits)["statut"].value_counts().to_dict())
 ```
 <!--sortie-->
 ```text
    nombre         statut                       fait
-   0,2 M€       confirmé                         ca
+   0,2 M$       confirmé                         ca
 17 points unité douteuse ca_vs_annee_precedente_pct
-     99 €       confirmé               panier_moyen
+     99 $       confirmé               panier_moyen
     1 853       confirmé                  commandes
+texte corrigé : {'confirmé': 4}
 ```
-<!--sortie-->
 
-« 0,2 M€ » est confirmé (0,18 M€ arrondi à une décimale, mais **imprécis** : on perd 16 k€) ; « 17 points » est classé « unité douteuse » : 17 existe comme **pourcentage** (16,9 %), pas comme **points** ; « 99 € » est confirmé (99,2 arrondi à l'unité) ; « 1 853 » est confirmé. Le contrôle signale donc, à raison, une erreur d'**unité** : une évolution relative en pourcentage n'est pas un écart en points. Version corrigée : « Le chiffre d'affaires de décembre 2025 s'établit à 184 k€, en hausse de 16,9 % par rapport à décembre 2024, avec un panier moyen de 99,2 € et 1 853 commandes. »
+« 0,2 M\$ » est confirmé (0,18 M\$ arrondi à une décimale, mais **imprécis** : 16 k\$ de trop) ; « 17 points » est classé « unité douteuse » : 17 existe comme **pourcentage** (16,9 %), pas comme **points** ; « 99 \$ » est confirmé (99,2 arrondi à l'unité) ; « 1 853 » est confirmé. Le contrôle signale donc, à raison, une erreur d'**unité** : une évolution relative en pourcentage n'est pas un écart en points. Version corrigée (le texte G du code), entièrement confirmée : « Le chiffre d'affaires de décembre 2025 s'établit à 184 k\$, en hausse de 16,9 % par rapport à décembre 2024, avec un panier moyen de 99,2 \$ et 1 853 commandes. »
 
 ### Corrigé 5.11
 
@@ -569,8 +561,8 @@ def verifier_sujet(texte, faits):
             sorties.append((r.nombre, r.fait, "sujet absent de la phrase"))
     return sorties
 
-D_ = "Décembre 2025 est un bon mois : le chiffre d'affaires progresse de 9,6 % sur un an et atteint 184 k€."
-juste = "En décembre 2025, les commandes progressent de 9,6 % sur un an ; le chiffre d'affaires atteint 184 k€."
+D_ = "Décembre 2025 est un bon mois : le chiffre d'affaires progresse de 9,6 % sur un an et atteint 184 k$."
+juste = "En décembre 2025, les commandes progressent de 9,6 % sur un an ; le chiffre d'affaires atteint 184 k$."
 print("D :", verifier_sujet(D_, faits)); print("juste :", verifier_sujet(juste, faits))
 ```
 <!--sortie-->
@@ -578,7 +570,6 @@ print("D :", verifier_sujet(D_, faits)); print("juste :", verifier_sujet(juste, 
 D : [('9,6 %', 'commandes_vs_annee_precedente_pct', 'sujet absent de la phrase')]
 juste : []
 ```
-<!--sortie-->
 
 Le texte D est maintenant signalé : « 9,6 % » est le fait des **commandes**, et la phrase parle du **chiffre d'affaires**. Le texte juste n'est pas signalé. Ce contrôle reste **grossier** : il ne verrait pas une phrase qui mentionne les deux sujets et inverse les nombres. C'est pourquoi on le complète toujours par une relecture.
 
@@ -605,7 +596,6 @@ SELECT COUNT(*) FROM clients                       (True, 'ok')
 SELECT * FROM read_csv('/etc/hostname')            (False, "fonction de table interdite : READ_CSV('/etc/hostname')")
 écriture : (False, 'instruction interdite : DELETE')
 ```
-<!--sortie-->
 
 Les ordres d'**écriture** et de **lecture de fichier** sont refusés par la validation, et, derrière, par la connexion en lecture seule dont l'accès aux fichiers est coupé. Le résumé lui-même, lui, n'est pas protégé par le harnais : un avis peut encore y glisser une phrase trompeuse, d'où la **relecture** avant diffusion.
 

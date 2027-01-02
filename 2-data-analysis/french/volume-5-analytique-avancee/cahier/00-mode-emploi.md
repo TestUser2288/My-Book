@@ -23,6 +23,8 @@ Chaque chapitre du cahier correspond au chapitre du livre de même numéro.
 | Exercice | `Exercice N.k` | Exercice 1.3 : troisième exercice du chapitre 1 |
 | Corrigé | `Corrigé N.k` | Corrigé 1.3 : correction de l'exercice 1.3 |
 
+Les étoiles indiquent la difficulté d'un exercice :
+
 | Niveau | Signification |
 |---|---|
 | ⭐ | application directe d'une idée ou d'un geste vu dans la section |
@@ -34,6 +36,8 @@ Un exercice cite la section du livre qu'il exerce, par exemple « (section 1.2) 
 ## Données et environnement
 
 Les données sont celles du livre, dans le dossier `donnees/` : les jeux de la boutique (volume III), l'assureur et la banque fictifs (chapitre 4) et les petits jeux propres à chaque chapitre. Elles sont toutes **simulées**, avec des graines fixes (script `build/donnees_a5.py`) : vos résultats seront identiques à ceux du livre. Le catalogue complet figure dans la section « Carte du volume, données et environnement ». Chaque chapitre du cahier est **autonome** : il recharge ses données et ne dépend d'aucun autre.
+
+> ⚠️ **Chemins.** Travaillez depuis le dossier du volume (celui qui contient `donnees/` et `build/`), car les chemins sont relatifs. Si Python répond `FileNotFoundError`, vous êtes presque toujours dans le mauvais dossier : vérifiez avec `import os; print(os.getcwd())`.
 
 > ⚠️ **Prudence.** Les exercices de pipeline écrivent dans un dossier temporaire et jamais dans `donnees/`. Si vous adaptez un exercice à vos propres données, travaillez sur une **copie**.
 

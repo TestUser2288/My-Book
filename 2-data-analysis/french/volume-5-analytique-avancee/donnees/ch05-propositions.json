@@ -35,7 +35,7 @@
   },
   "q09": {
    "sql": "SELECT CAST(COUNT(code_promo) * 100 / COUNT(*) AS INTEGER) FROM commandes WHERE year(date_commande) = 2025",
-   "nature": "division entière"
+   "nature": "conversion en entier"
   },
   "q10": {
    "sql": "SELECT COUNT(DISTINCT id_client FROM commandes WHERE year(date_commande) = 2025",

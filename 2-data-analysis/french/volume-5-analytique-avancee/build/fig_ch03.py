@@ -56,8 +56,8 @@ def fig_quatre_questions():
     fig, ax = plt.subplots(figsize=(10.4, 3.7))
     ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
     noms = [("Descriptif", "Que s'est-il passé ?", "« 963 commandes\nen janvier 2025 »", BLEU),
-            ("Diagnostic", "Pourquoi ?", "« la promotion explique\n+19 % de commandes »", "#256abf"),
-            ("Prédictif", "Que va-t-il se passer ?", "« environ 1 014 commandes\nen janvier 2026 »", VIOLET),
+            ("Diagnostic", "Pourquoi ?", "« la promotion\najoute environ 19 %\nde commandes »", "#256abf"),
+            ("Prédictif", "Que va-t-il se passer ?", "« environ 1 014\ncommandes\nen janvier 2026 »", VIOLET),
             ("Prescriptif", "Que faire ?", "« contactez ces clients,\npas ceux-là »", "#c4430f")]
     w, gap = 0.21, 0.045
     for i, (t, q, ex, c) in enumerate(noms):
@@ -136,7 +136,7 @@ def fig_calendrier():
 
 
 NOMS_VARS = {"nb_12m": "commandes sur 12 mois", "nb_3m": "commandes sur 3 mois", "recence": "jours depuis la dernière commande", "rythme": "commandes par mois\nd'ancienneté",
-             "nb_cats": "catégories achetées", "montant_12m": "montant sur 12 mois (€)", "panier": "panier moyen (€)", "part_site": "part des achats sur le Site",
+             "nb_cats": "catégories achetées", "montant_12m": "montant sur 12 mois ($)", "panier": "panier moyen ($)", "part_site": "part des achats sur le Site",
              "taux_retour": "taux de retour", "fidelite": "carte de fidélité"}
 
 
@@ -202,7 +202,8 @@ def fig_calibration_gain(y, p, p_ref, tab_cal, parts=None):
     o = np.argsort(-p, kind="stable"); k20 = int(0.2 * n); g20 = np.cumsum(np.asarray(y)[o])[k20 - 1] / np.sum(y)
     ax.plot([0.2, 0.2], [0, g20], color=ENCRE2, lw=0.9, ls=":"); ax.plot([0, 0.2], [g20, g20], color=ENCRE2, lw=0.9, ls=":")
     ax.text(0.23, 0.10, f"20 % contactés :\n{vir(g20 * 100)} % des acheteurs", fontsize=9, color=ENCRE)
-    ax.text(0.62, 0.50, "modèle", color=BLEU, fontsize=9.5, fontweight="bold"); ax.text(0.62, 0.31, "récence seule", color=ORANGE, fontsize=9.5, fontweight="bold")
+    ax.text(0.33, 0.62, "modèle", color=BLEU, fontsize=9.5, fontweight="bold", ha="right")
+    ax.annotate("récence seule", xy=(0.45, 0.593), xytext=(0.62, 0.42), color=ORANGE, fontsize=9.5, fontweight="bold", arrowprops=dict(arrowstyle="-", color=ORANGE, lw=0.8))
     ax.text(0.80, 0.66, "au hasard", color=MUET, fontsize=9, rotation=40)
     ax.set_xlim(0, 1); ax.set_ylim(0, 1.02)
     ax.set_xlabel("part des clients contactés (scores décroissants)"); ax.set_ylabel("part des acheteurs captés")
@@ -219,7 +220,7 @@ def fig_fuite(a_hon, a_fuite, a_ref):
     for i, v in enumerate(vals[::-1]):
         ax.text(v + 0.006, i, vir(v, 3), va="center", fontsize=10, color=ENCRE)
     ax.set_xlim(0.5, 0.86); ax.grid(axis="y", visible=False)
-    ax.set_xlabel("AUC sur la coupure de test")
+    ax.set_xlabel("AUC sur la coupure de test (l'axe part de 0,5 : le hasard)")
     ax.set_title("Une variable calculée après la coupure « améliore » l'AUC de 0,07", loc="left", fontsize=10.5)
     save(fig, "ch03-fuite.png")
 
@@ -235,14 +236,14 @@ def fig_seuil(p, marge, cout, effet_rel, effet_abs):
     ax.axhline(0, color=MUET, lw=0.8)
     i2 = int(np.argmax(h2))
     ax.plot([part[i2]], [h2[i2]], marker="o", color=BLEU, ms=7)
-    ax.text(part[i2] + 0.03, h2[i2] + 90, f"maximum : {vir(part[i2] * 100)} % contactés,\n{vir(h2[i2])} € de marge attendue", color=BLEU, fontsize=9.5, va="bottom")
-    ax.annotate("hypothèse B : +10 % de la probabilité\n(la marge dépend du score)", xy=(0.72, h2[int(0.72 * len(o))]), xytext=(0.48, -1100), color=BLEU, fontsize=9.5, ha="left", va="center",
+    ax.text(part[i2] + 0.03, h2[i2] + 90, f"maximum : {vir(part[i2] * 100)} % contactés,\n{vir(h2[i2])} $ de marge attendue", color=BLEU, fontsize=9.5, va="bottom")
+    ax.annotate("hypothèse B : +10 % de la probabilité\n(la marge dépend du score)", xy=(0.72, h2[int(0.72 * len(o))]), xytext=(0.64, 480), color=BLEU, fontsize=9.5, ha="left", va="center",
                 arrowprops=dict(arrowstyle="-", color=BLEU, lw=0.8))
     ax.annotate("hypothèse A : +3 points pour tout le monde\n(on perd de l'argent partout)", xy=(0.30, h1[int(0.30 * len(o))]), xytext=(0.40, -2350), color=ROUGE, fontsize=9.5, ha="left", va="center",
                 arrowprops=dict(arrowstyle="-", color=ROUGE, lw=0.8))
     ax.set_ylim(-2800, 1150)
     ax.set_xlim(0, 1)
-    ax.set_xlabel("part des clients contactés (scores décroissants)"); ax.set_ylabel("marge cumulée attendue (€)")
+    ax.set_xlabel("part des clients contactés (scores décroissants)"); ax.set_ylabel("marge cumulée attendue ($)")
     ax.set_title("Le meilleur seuil dépend de l'effet de la campagne, que le modèle ne donne pas", loc="left", fontsize=10.5)
     save(fig, "ch03-seuil-cout.png")
 
@@ -254,9 +255,9 @@ def fig_derive(tab):
     ax.plot(x, tab["prévu_fixe"] * 100, color=ROUGE, lw=1.8, marker="s", ms=5)
     ax.plot(x, tab["prévu_saison"] * 100, color=BLEU, lw=1.8, marker="^", ms=6)
     ax.set_xticks(x); ax.set_xticklabels(tab["etiquette"], fontsize=9)
-    ax.text(x[-1] + 0.1, tab["observé"].iloc[-1] * 100 + 1.2, "observé", color=ENCRE, fontsize=9.5, fontweight="bold")
-    ax.text(x[-1] + 0.1, tab["prévu_fixe"].iloc[-1] * 100 - 0.5, "modèle figé", color=ROUGE, fontsize=9.5, fontweight="bold")
-    ax.text(x[-1] + 0.1, tab["prévu_saison"].iloc[-1] * 100 + 2.6, "avec la saison", color=BLEU, fontsize=9.5, fontweight="bold")
+    ax.text(x[-1] + 0.1, tab["observé"].iloc[-1] * 100 - 0.3, "observé", color=ENCRE, fontsize=9.5, fontweight="bold", va="center")
+    ax.text(x[-1] + 0.1, tab["prévu_fixe"].iloc[-1] * 100, "modèle figé", color=ROUGE, fontsize=9.5, fontweight="bold", va="center")
+    ax.text(x[-1] + 0.1, tab["prévu_saison"].iloc[-1] * 100 + 0.3, "avec la saison", color=BLEU, fontsize=9.5, fontweight="bold", va="center")
     for i, a in enumerate(tab["auc"]):
         ax.text(i, 31.5, f"AUC {vir(a, 2)}", ha="center", fontsize=8.8, color=MUET)
     ax.set_ylim(30, 57); ax.set_xlim(-0.3, len(tab) - 1 + 1.0)
@@ -276,7 +277,7 @@ def fig_classement(R, opt):
     ax.set_yticks(y); ax.set_yticklabels(lab, fontsize=9)
     ax.set_xlim(0.700, 0.745); ax.grid(axis="y", visible=False)
     ax.text(0.7005, y[1], "●  validation temporelle\n    (moyenne ± écart-type des plis)", color=BLEU, fontsize=8.5, va="center")
-    ax.text(0.7005, y[3], "◆  test : coupure jamais vue", color=ORANGE, fontsize=8.5, va="center")
+    ax.text(0.7005, y[3], "◆  test : coupure mise de côté", color=ORANGE, fontsize=8.5, va="center")
     ax.set_xlabel("AUC")
     ax.set_title("Les huit premiers sont à égalité", loc="left", fontsize=10.5)
     ax = axes[1]

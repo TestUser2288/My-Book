@@ -4,9 +4,11 @@
 
 Ce court chapitre fixe l'essentiel du volume, chapitre par chapitre, puis les idées qui les relient. Le **projet du volume** (un pipeline de reporting automatisé qui alimente un tableau de bord, avec un garde-fou qui empêche de publier un chiffre faux) et une **auto-évaluation** de quarante questions se trouvent dans le cahier d'exercices.
 
-> 📒 **Pour s'entraîner.** Cahier, projet du volume et auto-évaluation : dix étapes, de la fiche de cadrage à la passation, des exercices sur la plausibilité, le verrou et le message d'alerte, puis quarante questions avec corrigés.
+> 📒 **Pour s'entraîner.** Cahier, projet du volume et auto-évaluation : une fiche de cadrage puis neuf étapes, jusqu'à la passation, des exercices sur la plausibilité, le verrou et le message d'alerte, puis quarante questions avec corrigés.
 
 ## Les points clés, chapitre par chapitre
+
+Voici ce qu'il faut retenir de chaque chapitre, et du projet.
 
 | Chapitre | Ce que vous devez emporter |
 |---|---|
@@ -31,4 +33,4 @@ Ce court chapitre fixe l'essentiel du volume, chapitre par chapitre, puis les id
 
 Vous savez maintenant **modéliser un entrepôt, automatiser un flux de données de façon fiable, construire une prévision honnête, analyser un portefeuille de risque et encadrer un assistant fondé sur un modèle de langage**. Ce volume clôt la série. Pour continuer à vous entraîner, reprenez le projet avec une autre décision (les ruptures de stock, ou le suivi de l'assureur du chapitre 4) et refaites le pipeline avec son garde-fou.
 
-> ✅ **À retenir, tout simplement.** Un système de reporting vaut ce que vaut sa **réaction à l'imprévu** : s'il se tait, s'il prévient et s'il se laisse relancer, vous pouvez partir en congé.
+> ✅ **À retenir, tout simplement.** Un système de reporting vaut ce que vaut sa **réaction à l'imprévu** : s'il se tait plutôt que de mentir, s'il prévient et s'il se laisse relancer, vous pouvez partir en congé.

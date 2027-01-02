@@ -266,15 +266,15 @@ def faits_mensuels(con, annee=2025, mois=12):
             "part_categorie_leader_pct": round(100 * float(cat.iloc[0, 1]) / ca, 1), "livraisons_en_retard_pct": round(float(ret), 1)}
 
 
-NOMBRE = re.compile(r"(?<![\w.])([+\-−–]?)(\d{1,3}(?:[  ]\d{3})+|\d+)(?:,(\d+))?\s*(%|k€|M€|€|points?)?")
+NOMBRE = re.compile(r"(?<![\w.])([+\-−–]?)(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:,(\d+))?\s*(%|k\$|M\$|\$|points?)?")
 
 
 def extraire_nombres(texte):
-    """Tous les nombres d'un texte français (« 1 325 k€ », « −3,4 % », « 12 »), avec leur unité, leur position et leur précision (décimales écrites)."""
+    """Tous les nombres d'un texte français (« 1 325 k$ », « −3,4 % », « 12 »), avec leur unité, leur position et leur précision (décimales écrites)."""
     out = []
     for m in NOMBRE.finditer(texte):
         signe, ent, dec, unite = m.groups()
-        v = float(ent.replace(" ", "").replace(" ", "") + ("." + dec if dec else ""))
+        v = float(re.sub(r"\s", "", ent) + ("." + dec if dec else ""))
         if signe in ("-", "−", "–"):
             v = -v
         out.append({"texte": m.group(0).strip(), "valeur": v, "unite": unite or "", "decimales": len(dec) if dec else 0, "debut": m.start(), "fin": m.end(), "signe": bool(signe)})
@@ -282,15 +282,15 @@ def extraire_nombres(texte):
 
 
 def valeurs_autorisees(faits):
-    """Les valeurs qu'un texte a le droit de citer, avec leur unité : les faits, leurs conversions évidentes (€ → k€ → M€) et leurs valeurs absolues."""
+    """Les valeurs qu'un texte a le droit de citer, avec leur unité : les faits, leurs conversions évidentes ($ → k$ → M$) et leurs valeurs absolues."""
     ok = []
     for cle, v in faits.items():
         if isinstance(v, (int, float)):
-            u = "%" if cle.endswith("pct") else ("€" if cle in ("ca", "panier_moyen") else "")
+            u = "%" if cle.endswith("pct") else ("$" if cle in ("ca", "panier_moyen") else "")
             ok.append((cle, float(v), u))
-            if u == "€" and cle == "ca":
-                ok.append((cle, v / 1000, "k€"))
-                ok.append((cle, v / 1e6, "M€"))
+            if u == "$" and cle == "ca":
+                ok.append((cle, v / 1000, "k$"))
+                ok.append((cle, v / 1e6, "M$"))
             if u == "%":
                 ok.append((cle, abs(float(v)), "%"))
     return ok
@@ -321,20 +321,22 @@ def verifier_nombres(texte, faits, annees=(2024, 2025, 2026)):
 
 
 MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
-MOTS_HAUSSE = ("hausse", "augment", "progress", "croît", "croit", "gagne", "monte", "mieux")
+MOTS_HAUSSE = ("hausse", "augment", "progress", "croît", "croit", "gagne", "monte", "grimpe", "mieux")
 MOTS_BAISSE = ("baisse", "recul", "diminu", "perd", "chute", "repli", "moins bien")
 
 
 def verifier_directions(texte, faits):
-    """Contrôle les phrases qui citent une évolution : le sens écrit (hausse/baisse) doit être celui du fait. Une phrase par fait, repérée par un mot-clé."""
+    """Contrôle les phrases qui citent une évolution : le sens écrit (hausse/baisse) doit être celui du fait. Le premier mot de sens de la phrase
+    compte ; un fait par phrase, repéré par un mot-clé."""
     cles = {"ca_vs_mois_precedent_pct": ("novembre", "mois précédent"), "ca_vs_annee_precedente_pct": ("décembre 2024", "an dernier", "année précédente", "2024"),
             "commandes_vs_annee_precedente_pct": ("commandes",)}
     res = []
     for ph in re.split(r"(?<=[.!?])\s+", texte):
         bas = ph.lower()
-        sens = "hausse" if any(m in bas for m in MOTS_HAUSSE) else ("baisse" if any(m in bas for m in MOTS_BAISSE) else None)
-        if sens is None:
+        trouves = [(bas.find(m), s) for s, mots in (("hausse", MOTS_HAUSSE), ("baisse", MOTS_BAISSE)) for m in mots if m in bas]
+        if not trouves:
             continue
+        sens = min(trouves)[1]
         for cle, mots in cles.items():
             if cle in faits and any(m in bas for m in mots) and (cle != "commandes_vs_annee_precedente_pct" or "commandes" in bas):
                 reel = "hausse" if faits[cle] > 0 else "baisse"
@@ -440,9 +442,9 @@ def batterie(synth, reel, produits_ids):
 # ------------------------------------------------------------------------------------------------ enregistrement des sorties du petit modèle local (facultatif)
 def regenerer_sorties():
     """Régénère `donnees/ch05-sorties-modele.json` avec SmolLM2-135M-Instruct (hors ligne, glouton, déterministe). Demande `HF_HOME` vers le cache local des modèles."""
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")                         # avant l'import : la bibliothèque le lit en se chargeant
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    os.environ.setdefault("HF_HUB_OFFLINE", "1")
     nom = "HuggingFaceTB/SmolLM2-135M-Instruct"
     tok, mod = AutoTokenizer.from_pretrained(nom), AutoModelForCausalLM.from_pretrained(nom)
     mod.eval()
@@ -467,7 +469,7 @@ def regenerer_sorties():
               "phrase": "Le chiffre d'affaires de décembre progresse de 12,4 % par rapport à décembre 2024.", "requete": "SELECT canal, SUM(montant) FROM lignes_commande GROUP BY canal;"}
     for k, t in textes.items():
         sortie["tokens"].append({"nom": k, "texte": t, "caracteres": len(t), "jetons": len(tok(t).input_ids)})
-    # probabilités du jeton suivant à plusieurs températures
+    # scores du jeton suivant (les probabilités à plusieurs températures en sont déduites)
     amorce = "Le chiffre d'affaires de décembre a"
     ids = tok(amorce, return_tensors="pt").input_ids
     with torch.no_grad():

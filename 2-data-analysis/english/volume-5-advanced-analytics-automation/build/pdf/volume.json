@@ -1,0 +1,46 @@
+{
+ "series": "Series 2 — Volume V",
+ "name": "Advanced Analytics and Automation",
+ "lineA": "Data warehouses\\,\\textperiodcentered\\ ETL\\,\\textperiodcentered\\ Prediction",
+ "lineB": "Risk and insurance\\,\\textperiodcentered\\ Automated pipelines",
+ "footer": "From one-off analyses to reproducible systems,\\\\ with a fictional shop, insurer and bank.",
+ "title": "DATA ANALYST",
+ "author": "Series 2: Data Analyst",
+ "subtitle": "Volume V: Advanced Analytics and Automation — From one-off analyses to reproducible systems",
+ "book": {
+  "folder": "sections",
+  "source": "book/volume-5-advanced-analytics-automation-complete.md",
+  "out": "book/volume-5-advanced-analytics-automation.pdf",
+  "start_heading": "# Introduction",
+  "titles": {
+   "00": "00-introduction",
+   "01": "chapter-1-warehouses-modeling",
+   "02": "chapter-2-etl-automation",
+   "03": "chapter-3-predictive-analytics",
+   "04": "chapter-4-risk-insurance",
+   "05": "chapter-5-llms-analysis",
+   "10": "closing-key-points"
+  }
+ },
+ "workbook": {
+  "folder": "workbook",
+  "source": "book/workbook-volume-5-complete.md",
+  "out": "book/workbook-volume-5.pdf",
+  "start_heading": "# How to use this workbook",
+  "series": "Series 2 — Volume V",
+  "name": "Exercises and Applications Workbook",
+  "lineA": "Solved exercises\\,\\textperiodcentered\\ Guided applications\\,\\textperiodcentered\\ Project",
+  "lineB": "Companion to Volume V: Advanced Analytics and Automation",
+  "footer": "To be used with the book: each chapter points here\\\\ for practice.",
+  "subtitle": "Exercises and applications workbook for Volume V: Advanced Analytics and Automation",
+  "titles": {
+   "00": "workbook-00-how-to-use",
+   "01": "workbook-chapter-1",
+   "02": "workbook-chapter-2",
+   "03": "workbook-chapter-3",
+   "04": "workbook-chapter-4",
+   "05": "workbook-chapter-5",
+   "10": "workbook-project-and-self-assessment"
+  }
+ }
+}

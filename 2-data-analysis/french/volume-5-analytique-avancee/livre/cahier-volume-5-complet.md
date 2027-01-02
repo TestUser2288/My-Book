@@ -23,6 +23,8 @@ Chaque chapitre du cahier correspond au chapitre du livre de même numéro.
 | Exercice | `Exercice N.k` | Exercice 1.3 : troisième exercice du chapitre 1 |
 | Corrigé | `Corrigé N.k` | Corrigé 1.3 : correction de l'exercice 1.3 |
 
+Les étoiles indiquent la difficulté d'un exercice :
+
 | Niveau | Signification |
 |---|---|
 | ⭐ | application directe d'une idée ou d'un geste vu dans la section |
@@ -34,6 +36,8 @@ Un exercice cite la section du livre qu'il exerce, par exemple « (section 1.2) 
 ## Données et environnement
 
 Les données sont celles du livre, dans le dossier `donnees/` : les jeux de la boutique (volume III), l'assureur et la banque fictifs (chapitre 4) et les petits jeux propres à chaque chapitre. Elles sont toutes **simulées**, avec des graines fixes (script `build/donnees_a5.py`) : vos résultats seront identiques à ceux du livre. Le catalogue complet figure dans la section « Carte du volume, données et environnement ». Chaque chapitre du cahier est **autonome** : il recharge ses données et ne dépend d'aucun autre.
+
+> ⚠️ **Chemins.** Travaillez depuis le dossier du volume (celui qui contient `donnees/` et `build/`), car les chemins sont relatifs. Si Python répond `FileNotFoundError`, vous êtes presque toujours dans le mauvais dossier : vérifiez avec `import os; print(os.getcwd())`.
 
 > ⚠️ **Prudence.** Les exercices de pipeline écrivent dans un dossier temporaire et jamais dans `donnees/`. Si vous adaptez un exercice à vos propres données, travaillez sur une **copie**.
 
@@ -107,7 +111,7 @@ SELECT (SELECT ROUND(SUM(montant_rembourse) / 1.2) FROM src.retours WHERE year(d
 fiche = pd.DataFrame([
     ("chiffre d'affaires", "somme des montants des lignes de commande / 1,2", "dwh.fait_ventes.montant_ht",
      "remises accordées sur la ligne", "frais de port, retours, TVA", "direction financière"),
-    ("retours", "somme des montants remboursés / 1,2, à la date du retour", "dwh.fait_retours", "—", "—", "service client"),
+    ("retours", "somme des montants remboursés / 1,2, à la date du retour", "dwh.fait_retours.montant_rembourse", "—", "—", "service client"),
 ], columns=["indicateur", "formule", "colonne", "inclus", "exclus", "propriétaire"])
 print(fiche.set_index("indicateur").T.to_string())
 ```
@@ -115,7 +119,7 @@ print(fiche.set_index("indicateur").T.to_string())
 ```text
 indicateur                                 chiffre d'affaires                                                   retours
 formule       somme des montants des lignes de commande / 1,2  somme des montants remboursés / 1,2, à la date du retour
-colonne                            dwh.fait_ventes.montant_ht                                          dwh.fait_retours
+colonne                            dwh.fait_ventes.montant_ht                        dwh.fait_retours.montant_rembourse
 inclus                         remises accordées sur la ligne                                                         —
 exclus                            frais de port, retours, TVA                                                         —
 propriétaire                             direction financière                                            service client
@@ -197,7 +201,7 @@ con.executescript("CREATE TABLE tp.dim_produit_cassee AS SELECT * FROM dwh.dim_p
 print(controles(dim_produit="tp.dim_produit_cassee").to_string())
 perdu = con.df("""SELECT COUNT(*) AS lignes, ROUND(SUM(f.montant_ttc)) AS ttc FROM dwh.fait_ventes f
                   LEFT JOIN tp.dim_produit_cassee p USING (produit_key) WHERE p.produit_key IS NULL""").iloc[0]
-print(f"{int(perdu['lignes'])} lignes ({perdu['ttc']:,.0f} € TTC) n'ont plus de produit".replace(",", " "))
+print(f"{int(perdu['lignes'])} lignes ({perdu['ttc']:,.0f} $ TTC) n'ont plus de produit".replace(",", " "))
 ```
 <!--sortie-->
 ```text
@@ -205,10 +209,10 @@ effectifs identiques     True
 total TTC identique      True
 aucune clé orpheline    False
 grain tenu               True
-1774 lignes (69 550 € TTC) n'ont plus de produit
+1774 lignes (69 550 $ TTC) n'ont plus de produit
 ```
 
-**À vous.** Ajoutez un cinquième contrôle : **le total hors taxe de l'étoile retrouve le chiffre d'affaires du compte de résultat à un euro près** (table `src.compte_resultat`, colonne `ca_ht`). Sur quel chiffre porte-t-il : celui de chaque mois, ou celui de l'année ?
+**À vous.** Ajoutez un cinquième contrôle : **le total hors taxe de l'étoile retrouve le chiffre d'affaires du compte de résultat à un dollar près** (table `src.compte_resultat`, colonne `ca_ht`). Sur quel chiffre porte-t-il : celui de chaque mois, ou celui de l'année ?
 
 > 📒 Ce travail prépare les **exercices 1.4, 1.8** et le chapitre 2 (les contrôles deviennent une étape du chargement).
 
@@ -345,7 +349,7 @@ JOIN (SELECT id_client, ville FROM src.hist_clients WHERE courant = 1) c USING (
   83905          83905                               4.4
 ```
 
-**À vous.** Pour 2025 seulement, calculez le chiffre d'affaires par ville en type 1 puis en type 2 (`tp.fait_ventes_hist`, colonne `annee`) et listez les trois villes où l'écart relatif est le plus grand. Ces villes sont-elles les plus grandes ? (Piste : l'écart relatif frappe les petites villes.)
+**À vous.** Pour 2025 seulement, calculez le chiffre d'affaires par ville en type 1 puis en type 2 (`tp.fait_ventes_hist`, colonne `annee`) et listez les trois villes où l'écart relatif est le plus grand. Ces villes sont-elles les plus grandes ? (Piste : comparez l'écart en dollars et l'écart en pourcentage.)
 
 > 📒 Ce travail prépare les **exercices 1.10 et 1.11**.
 
@@ -403,7 +407,7 @@ Pour chacune des six demandes suivantes, dites si elle relève de l'**exploitati
 
 Voici trois lignes d'un classeur à plat de la logistique :
 
-| livraison | date d'expédition | transporteur | ville de livraison | poids (kg) | coût du transport (€) |
+| livraison | date d'expédition | transporteur | ville de livraison | poids (kg) | coût du transport (\$) |
 |---|---|---|---|---|---|
 | 1 | 3 janv. | Transporteur A | Ville B | 1,2 | 4,10 |
 | 2 | 3 janv. | Transporteur C | Ville A | 0,8 | 3,60 |
@@ -443,7 +447,7 @@ Pour chacune des tables `fait_retours`, `fait_livraisons` et `fait_stock` : écr
 
 ### Exercice 1.6 ⭐⭐ — Additif ou non ? (section 1.3.2)
 
-(a) Classez en additive, semi-additive ou non additive : la quantité vendue, le prix moyen d'un produit, le nombre de clients actifs, le stock en fin de jour, le taux de retour, la marge en euros, le délai moyen de livraison. (b) Calculez, par canal de vente, le **taux de retour 2025** (retours remboursés rapportés au chiffre d'affaires, en pourcentage) de deux façons : en divisant des sommes, puis en moyennant les taux mensuels. Laquelle est juste ?
+(a) Classez en additive, semi-additive ou non additive : la quantité vendue, le prix moyen d'un produit, le nombre de clients actifs, le stock en fin de jour, le taux de retour, la marge en dollars, le délai moyen de livraison. (b) Calculez, par canal de vente, le **taux de retour 2025** (retours remboursés rapportés au chiffre d'affaires, en pourcentage) de deux façons : en divisant des sommes, puis en moyennant les taux mensuels. Laquelle est juste ?
 
 ### Exercice 1.7 ⭐⭐ — Répartir autrement (section 1.3.3)
 
@@ -467,7 +471,7 @@ Sur une copie de la dimension historisée des produits (créée à partir de `ch
 
 ### Exercice 1.12 ⭐⭐ — Quelle clé de partition ? (section 1.5.3)
 
-On veut alimenter un tableau de bord qui filtre presque toujours sur **l'année** puis sur le **canal**. Écrivez la table de faits en Parquet **partitionnée par année**, puis **partitionnée par canal** (`canal_key`), et comptez les fichiers ouverts pour la requête « chiffre d'affaires 2025, canal Site ». Laquelle des deux clés de partition recommandez-vous, et pourquoi ?
+On veut alimenter un tableau de bord qui filtre presque toujours sur **l'année** puis sur le **canal**. Écrivez la table de faits en Parquet **partitionnée par année**, puis **partitionnée par canal** (`canal_key`), et comptez les fichiers ouverts pour la requête « chiffre d'affaires 2025, livraisons à domicile du site » (un seul `canal_key`). Laquelle des deux clés de partition recommandez-vous, et pourquoi ?
 
 ## Corrigés
 
@@ -515,11 +519,11 @@ x = x[x["date_commande"].str[:4] == "2025"].assign(trimestre=lambda t: (t["date_
 pdv = x.groupby(["trimestre", "canal"])["montant"].sum() / 1.2
 sqlv = con.df("""SELECT d.trimestre, ca.canal, SUM(v.montant_ht) AS ca_ht FROM dwh.fait_ventes v JOIN dwh.dim_date d USING (date_key)
                  JOIN dwh.dim_canal ca USING (canal_key) WHERE d.annee = 2025 GROUP BY 1, 2""").set_index(["trimestre", "canal"])["ca_ht"]
-print(len(pdv), "chiffres comparés ; écart maximal SQL / pandas :", round((pdv - sqlv).abs().max(), 6), "€")
+print(len(pdv), "chiffres comparés ; écart maximal SQL / pandas :", round((pdv - sqlv).abs().max(), 6), "$")
 ```
 <!--sortie-->
 ```text
-12 chiffres comparés ; écart maximal SQL / pandas : 0.0 €
+12 chiffres comparés ; écart maximal SQL / pandas : 0.0 $
 ```
 
 Les douze chiffres coïncident.
@@ -538,12 +542,12 @@ Cinq défauts au moins, et le chiffre faux qu'ils fabriquent :
 Illustration du défaut 1, en trois lignes :
 
 ```python
-print("frais de port, somme de la colonne :", round(mauvaise["frais_port_commande"].sum()), "€ ; vrai total :",
-      round(con.df("SELECT SUM(frais_port) AS t FROM src.commandes")["t"][0]), "€")
+print("frais de port, somme de la colonne :", round(mauvaise["frais_port_commande"].sum()), "$ ; vrai total :",
+      round(con.df("SELECT SUM(frais_port) AS t FROM src.commandes")["t"][0]), "$")
 ```
 <!--sortie-->
 ```text
-frais de port, somme de la colonne : 75458 € ; vrai total : 46085 €
+frais de port, somme de la colonne : 75458 $ ; vrai total : 46085 $
 ```
 
 ### Corrigé 1.5
@@ -565,7 +569,7 @@ SELECT (SELECT COUNT(*) = COUNT(DISTINCT id_retour) FROM dwh.fait_retours) AS re
 
 ### Corrigé 1.6
 
-(a) Quantité vendue : **additive**. Prix moyen d'un produit : **non additive** (recalculée par somme / somme). Nombre de clients actifs : **non additive** (un client actif sur deux mois n'est compté qu'une fois). Stock en fin de jour : **semi-additive** (additive entre produits, pas dans le temps). Taux de retour : **non additive** (rapport de sommes). Marge en euros : **additive**. Délai moyen de livraison : **non additive** (somme des délais / nombre de livraisons).
+(a) Quantité vendue : **additive**. Prix moyen d'un produit : **non additive** (recalculée par somme / somme). Nombre de clients actifs : **non additive** (un client actif sur deux mois n'est compté qu'une fois). Stock en fin de jour : **semi-additive** (additive entre produits, pas dans le temps). Taux de retour : **non additive** (rapport de sommes). Marge en dollars : **additive**. Délai moyen de livraison : **non additive** (somme des délais / nombre de livraisons).
 
 (b) Les deux calculs par canal :
 
@@ -589,7 +593,7 @@ Réseaux              6.66                  6.81
 Site                 9.03                  9.11
 ```
 
-Le calcul **juste** est celui qui divise des **sommes** : il donne à chaque mois le poids de son chiffre d'affaires. La moyenne des taux mensuels donne autant de poids à janvier (creux) qu'à décembre (pic). L'écart est ici faible (de 0,04 à 0,15 point) parce que les taux varient peu d'un mois à l'autre ; il est **systématique**, et il deviendrait grand avec un taux qui varie beaucoup ou des volumes très inégaux.
+Le calcul **juste** est celui qui divise des **sommes** : il donne à chaque mois le poids de son chiffre d'affaires. La moyenne des taux mensuels donne autant de poids à février (creux) qu'à décembre (pic). L'écart est ici faible (de 0,04 à 0,15 point) parce que les taux varient peu d'un mois à l'autre ; il va dans le même sens pour les trois canaux, et il deviendrait grand avec un taux qui varie beaucoup en même temps que les volumes.
 
 ### Corrigé 1.7
 
@@ -615,7 +619,7 @@ Papeterie         9474.0       7198.0
 totaux : 46084.6 et 46084.6
 ```
 
-Les deux répartitions retrouvent le **même total**, mais déplacent des frais entre catégories : les articles bon marché en reçoivent plus quand on répartit **par quantité** (la papeterie : 9 474 € contre 7 198 € au prorata du montant), les articles plus chers en reçoivent moins (la cuisine : 7 820 € contre 8 816 €). Pour une **marge par produit**, on préfère le **montant** si les frais suivent la valeur (une assurance), la **quantité** s'ils suivent le volume manipulé. Le choix est une **règle de gestion** à faire valider, et à écrire dans la définition.
+Les deux répartitions retrouvent le **même total**, mais déplacent des frais entre catégories : les articles bon marché en reçoivent plus quand on répartit **par quantité** (la papeterie : 9 474 \$ contre 7 198 \$ au prorata du montant), les articles plus chers en reçoivent moins (la cuisine : 7 820 \$ contre 8 816 \$). Le jardin, catégorie la plus chère, bouge pourtant à peine (6 293 \$ contre 6 191 \$) : ses gros articles portent la commande au-delà de 80 \$, où le port est gratuit ; seuls ses petits articles supportent des frais. Pour une **marge par produit**, on préfère le **montant** si les frais suivent la valeur (une assurance), la **quantité** s'ils suivent le volume manipulé. Le choix est une **règle de gestion** à faire valider, et à écrire dans la définition.
 
 ### Corrigé 1.8
 
@@ -668,11 +672,11 @@ Décoration 45956.0      3591.0           30.0             540
  Papeterie 10206.0       577.0           33.0             360
 ```
 
-Chaque fait est **agrégé à la catégorie d'abord**, puis les trois résultats sont joints : aucune ligne n'est multipliée. Le contrôle : le chiffre d'affaires de chaque catégorie est celui que donne la requête sur `fait_ventes` seul. (Seules les catégories qui figurent dans le suivi de stock apparaissent : la jointure interne entre `s` et `v` les restreint, et c'est un choix à documenter.)
+Chaque fait est **agrégé à la catégorie d'abord**, puis les trois résultats sont joints : aucune ligne n'est multipliée. Le contrôle : le chiffre d'affaires de chaque catégorie est celui que donne la requête sur `fait_ventes` seul. (Seules les catégories qui figurent dans le suivi de stock apparaissent : la jointure interne entre `s` et `v` les restreint, et c'est un choix à documenter. Attention aussi à la lecture : le suivi de stock ne couvre que **20 produits sur 120**, alors que le chiffre d'affaires et les retours portent sur toute la catégorie.)
 
 ### Corrigé 1.10
 
-(a) **Type 1** : c'est une correction, l'ancienne valeur n'a aucune valeur historique. (b) **Type 2** : l'analyse géographique des ventes passées dépend de la ville **d'alors** (section 1.4.3). (c) **Type 2** si l'on compare les catégories dans le temps (comme dans l'exemple du livre, où la cuisine paraît 32 % trop grande), ou **type 3** si l'on veut seulement comparer « avant » et « après » ce reclassement unique. (d) **Pas dans la dimension** : un attribut qui change à chaque achat se range dans un fait (instantané périodique) ou une **mini-dimension** de tranches. (e) **Type 1 ou 2** selon que l'on veut rejouer l'historique des décisions logistiques ; à défaut d'usage précis, type 1. (f) **Type 2** : deux changements en trois ans, et les achats auprès de chaque fournisseur se rattachent à celui d'alors ; un type 3 ne garderait qu'un seul prédécesseur.
+(a) **Type 1** : c'est une correction, l'ancienne valeur n'a aucune valeur historique. (b) **Type 2** : l'analyse géographique des ventes passées dépend de la ville **d'alors** (section 1.4.3). (c) **Type 2** si l'on compare les catégories dans le temps (comme dans l'exemple du livre, où la cuisine paraît 32 % trop grande), ou **type 3** si l'on veut seulement comparer « avant » et « après » ce reclassement unique. (d) **Pas dans la dimension** : un attribut qui change à chaque achat se range dans un fait (instantané périodique) ou une **mini-dimension** de tranches. (e) **Type 1 ou 2** selon que l'on veut rejouer l'historique des décisions logistiques ; à défaut d'usage précis, type 1. (f) **Type 2** : deux changements en trois ans, et les ventes de chaque période se rattachent au fournisseur d'alors ; un type 3 ne garderait qu'un seul prédécesseur.
 
 ### Corrigé 1.11
 
@@ -721,7 +725,7 @@ partition par annee : fichiers ouverts 1/3
 partition par canal_key : fichiers ouverts 1/7
 ```
 
-Le canal est ici un couple (canal de vente, mode de livraison) à sept valeurs : le partitionnement par canal ouvre **un fichier sur sept** ; celui par année **un sur trois**. On recommande de partitionner par **la colonne qui filtre le plus et dont les valeurs sont nombreuses et croissantes dans le temps** : l'**année** (ou, mieux, le mois quand la table est grande), parce qu'on ajoute des partitions sans réécrire les anciennes. Partitionner par canal multiplie les petits fichiers et n'aide qu'un filtre précis ; on laisse le **regroupement** (*clustering*) s'en charger à l'intérieur des partitions. (On n'a filtré que sur **un** des sept couples canal-mode ; un filtre sur le seul canal `Site` ouvrirait trois fichiers sur sept.)
+Le canal est ici un couple (canal de vente, mode de livraison) à sept valeurs : le partitionnement par canal ouvre **un fichier sur sept** ; celui par année **un sur trois**. On recommande de partitionner par **la colonne qui filtre presque toutes les requêtes et dont les valeurs croissent avec le temps** : l'**année** (ou, mieux, le mois quand la table est grande), parce qu'on ajoute des partitions sans réécrire les anciennes. Partitionner par canal n'aide qu'un filtre précis, et chaque nouveau chargement toucherait toutes les partitions ; on laisse le **regroupement** (*clustering*) s'en charger à l'intérieur des partitions. (On n'a filtré que sur **un** des sept couples canal-mode ; un filtre sur le seul canal `Site` ouvrirait trois fichiers sur sept.)
 
 ## Pistes des applications
 
@@ -731,13 +735,13 @@ Quelques pistes pour les « À vous » des applications.
 
 **Application 1.2 (dimensions).** Oui, c'est un problème si l'on mélange : les clés de substitution n'ont de sens que dans la table qui les a créées. Deux entrepôts qui numérotent différemment ne se joignent **que par la clé naturelle** (le code), jamais par la clé de substitution.
 
-**Application 1.3 (contrôles).** Le cinquième contrôle porte sur **chaque mois** : un écart annuel peut cacher des écarts mensuels qui se compensent. Dans le livre, l'écart maximal sur 36 mois est de 0,49 €.
+**Application 1.3 (contrôles).** Le cinquième contrôle porte sur **chaque mois** : un écart annuel peut cacher des écarts mensuels qui se compensent. Dans le livre, l'écart maximal sur 36 mois est de 0,49 \$.
 
 **Application 1.4 (frais de port).** Facturés au client, ils sont un **produit** (un revenu), rarement un chiffre d'affaires de vente ; on les range à part. Le signe de la marge nette dépend donc de la **charge réelle** payée au transporteur, qui n'est pas dans nos données. La fiche doit nommer **la direction financière** comme propriétaire.
 
 **Application 1.5 (stock).** `SUM(stock_fin_jour)` sur l'année additionne le même stock 365 fois. Le taux de rupture se calcule à partir de l'indicateur `rupture` (0/1) : `SUM(rupture) / COUNT(*)` sur la période.
 
-**Application 1.6 (type 2).** Les villes où l'écart relatif est le plus grand sont les **petites villes** : quelques déménagements pèsent beaucoup sur un petit chiffre d'affaires.
+**Application 1.6 (type 2).** Les trois villes sont L (+ 3,1 %), K (− 2,8 %) et F (− 2,0 %). Ce ne sont pas les plus grandes : dans une ville au chiffre d'affaires modeste, quelques déménagements pèsent beaucoup en pourcentage. La Ville B, avec l'écart le plus grand en dollars, n'est qu'à + 1,2 %. Ce n'est pas une règle absolue : la plus petite ville, T, n'a aucun écart en 2025.
 
 **Application 1.7 (mart).** On stocke des sommes parce que `retard_pct` ne se réagrège pas : le taux annuel est `SUM(retards) / SUM(commandes)`, et non la moyenne des taux trimestriels.
 
@@ -767,11 +771,11 @@ derniers = man.sort_values("date_livraison").groupby("mois").tail(1)          # 
 def chemin(fichier):
     return os.path.join(DEPOT, fichier)
 
-print(len(man), "fichiers,", man["mois"].nunique(), "mois,", len(clients), "clients | total attendu :", fr(VERITE["total_original"], 2), "€")
+print(len(man), "fichiers,", man["mois"].nunique(), "mois,", len(clients), "clients | total attendu :", fr(VERITE["total_original"], 2), "$")
 ```
 <!--sortie-->
 ```text
-15 fichiers, 12 mois, 6000 clients | total attendu : 1 324 763,72 €
+15 fichiers, 12 mois, 6000 clients | total attendu : 1 324 763,72 $
 ```
 
 ## Applications
@@ -813,7 +817,7 @@ UTF-8 impossible : 'utf-8' codec can't decode byte 0xe9 in position 1828: inval
 cp1252 : canaux lus → ['Boutique', 'Réseaux', 'Site']
 ```
 
-**Étape 3 — l'erreur silencieuse.** Décoder en `latin-1` ou en UTF-8 avec remplacement ne lève aucune erreur : on obtient seulement un texte faux. Comptons les caractères de remplacement.
+**Étape 3 — l'erreur silencieuse.** Décoder en UTF-8 **avec remplacement** des octets illisibles ne lève aucune erreur : on obtient seulement un texte faux. Comptons les caractères de remplacement.
 
 ```python
 faux = octets.decode("utf-8", errors="replace")
@@ -927,7 +931,7 @@ print("lignes après le renvoi — fusion :", P.empreinte(A)[0], "| partition :"
 lignes après le renvoi — fusion : 1711 | partition : 1706 | lignes du renvoi : 1706
 ```
 
-*Ce qu'il faut retenir.* La fusion **ne supprime jamais** ; le remplacement de partition aligne l'entrepôt sur la dernière livraison, y compris pour les lignes **retirées**. Le choix dépend de ce que la source promet : un renvoi complet (partition) ou des corrections de lignes (fusion).
+*Ce qu'il faut retenir.* La fusion **ne supprime jamais** ; le remplacement de partition aligne l'entrepôt sur la dernière livraison, y compris pour les lignes **retirées**. Le choix dépend de ce que la source promet : un renvoi complet (partition) ou des corrections de lignes (fusion). En production, la suppression et l'insertion d'un remplacement de partition se font dans **une seule transaction**, pour qu'aucun lecteur ne trouve le mois vide.
 
 ### Application 2.4 — Piloter le pipeline en ligne de commande, et planifier (section 2.2)
 
@@ -988,9 +992,9 @@ print(dates)
 
 ### Application 2.5 — Lire un journal et trouver la panne (section 2.3)
 
-**Objectif.** Diagnostiquer une panne à partir du journal et de la table des exécutions, puis la réparer **par une relance**. Nous rejouons l'année en provoquant une panne que vous ne connaissez pas : au mois de juin, le **référentiel des clients** est passé vide.
+**Objectif.** Diagnostiquer une panne à partir du journal et de la table des exécutions, puis la réparer **par une relance**. Nous rejouons l'année en provoquant une panne : au mois de juin, le **référentiel des clients** est arrivé vide. Faites comme si vous ne le saviez pas, et cherchez-en les signes.
 
-**Étape 1 — l'année, avec une panne cachée.**
+**Étape 1 — l'année, avec sa panne.**
 
 ```python
 ent = P.nouvel_entrepot(); cl = P.charger_dimensions(ent); h = P.Horloge(); log, tampon = P.journal(h)
@@ -1005,29 +1009,31 @@ print("\n".join(l for l in tampon.getvalue().splitlines() if "ERROR" in l or "WA
 2025-07-03 06:00:09 ERROR   commandes_2025-06.csv : ControleEchoue : 2333 lignes rejetées sur 2333 (seuil 2,00 %)
 ```
 
-**Étape 2 — poser le diagnostic.** À vous de répondre avant de lire le corrigé : **quel mois** a échoué, **quel contrôle** a arrêté le chargement, et **quelle est la cause la plus probable** ? Un indice : dans la table des exécutions, regardez le nombre de lignes rejetées.
+**Étape 2 — poser le diagnostic.** Répondez avant de lire la suite : **quel mois** a échoué, **quel contrôle** a arrêté le chargement, et **qu'est-ce qui, dans ces lignes, désigne la cause** ? Un indice : dans la table des exécutions, regardez le nombre de lignes rejetées.
 
 ```python
 print(ent.execute("SELECT mois, statut, lignes_lues, lignes_rejetees, message FROM executions WHERE statut = 'ECHEC'").df().to_string(index=False))
-print("chiffre d'affaires chargé :", fr(ent.execute("SELECT sum(montant) FROM fait_ligne").fetchone()[0], 0), "€ pour", fr(VERITE["total_original"], 0), "€ attendus")
+print("chiffre d'affaires chargé :", fr(ent.execute("SELECT sum(montant) FROM fait_ligne").fetchone()[0], 0), "$ pour", fr(VERITE["total_original"], 0), "$ attendus")
 ```
 <!--sortie-->
 ```text
    mois statut  lignes_lues  lignes_rejetees                                                       message
 2025-06  ECHEC         2333             2333 ControleEchoue : 2333 lignes rejetées sur 2333 (seuil 2,00 %)
-chiffre d'affaires chargé : 1 217 834 € pour 1 324 764 € attendus
+chiffre d'affaires chargé : 1 217 834 $ pour 1 324 764 $ attendus
 ```
+
+Juin a échoué, arrêté par le seuil de rejets. **Toutes** les lignes ont été rejetées : un fichier n'est jamais faux à ce point par hasard, le suspect est donc ce à quoi on compare toutes les lignes, le référentiel des clients.
 
 **Étape 3 — réparer en relançant.** Le référentiel est rétabli ; on relance juin, puis on contrôle le total.
 
 ```python
 f = derniers[derniers["mois"] == "2025-06"].iloc[0]
 h.aller_a("2025-07-04")
-print(P.executer(ent, chemin(f["fichier"]), int(f["lignes_annoncees"]), cl, h, log), "| total :", fr(ent.execute("SELECT sum(montant) FROM fait_ligne").fetchone()[0], 2), "€")
+print(P.executer(ent, chemin(f["fichier"]), int(f["lignes_annoncees"]), cl, h, log), "| total :", fr(ent.execute("SELECT sum(montant) FROM fait_ligne").fetchone()[0], 2), "$")
 ```
 <!--sortie-->
 ```text
-SUCCES | total : 1 324 763,72 €
+SUCCES | total : 1 324 763,72 $
 ```
 
 *Ce qu'il faut retenir.* Un chargement **tout ou rien** laisse l'entrepôt intact ; l'idempotence permet de relancer sans se demander ce qui a été chargé ; le **seuil de rejets** a transformé une panne silencieuse (tout en quarantaine, chiffre faux) en échec visible.
@@ -1065,12 +1071,12 @@ v, r = P.transformer(brut, clients)
 produits = pd.read_csv(os.path.join(D, "produits.csv"))
 v_perdu = v.merge(produits.iloc[5:][["id_produit"]], on="id_produit")        # jointure interne : les produits 1 à 5 disparaissent
 print("lignes valides :", len(v), "| après la jointure :", len(v_perdu), "| conservation (lignes) :", len(brut) == len(v_perdu) + len(r))
-print("montant perdu :", fr(v["montant"].sum() - v_perdu["montant"].sum(), 2), "€")
+print("montant perdu :", fr(v["montant"].sum() - v_perdu["montant"].sum(), 2), "$")
 ```
 <!--sortie-->
 ```text
 lignes valides : 2023 | après la jointure : 1867 | conservation (lignes) : False
-montant perdu : 7 656,87 €
+montant perdu : 7 656,87 $
 ```
 
 **Étape 3 — rapprocher l'entrepôt par mois.** On charge l'année et on compare chaque mois à la référence (le chiffre d'affaires d'origine, connu par le générateur).
@@ -1081,11 +1087,11 @@ P.rejouer(ent, DEPOT, cl, P.Horloge())
 mois_ca = ent.execute("SELECT strftime(date_commande, '%Y-%m') AS mois, round(sum(montant), 2) AS ca FROM fait_ligne GROUP BY 1 ORDER BY 1").df()
 mois_ca["référence"] = mois_ca["mois"].map(lambda m: VERITE["par_mois"][m]["total_original"])
 mois_ca["écart"] = (mois_ca["ca"] - mois_ca["référence"]).round(2)
-print("mois avec un écart :", int((mois_ca["écart"].abs() > 0.005).sum()), "sur", len(mois_ca), "| écart maximal :", fr(mois_ca["écart"].abs().max(), 2), "€")
+print("mois avec un écart :", int((mois_ca["écart"].abs() > 0.005).sum()), "sur", len(mois_ca), "| écart maximal :", fr(mois_ca["écart"].abs().max(), 2), "$")
 ```
 <!--sortie-->
 ```text
-mois avec un écart : 0 sur 12 | écart maximal : 0,00 €
+mois avec un écart : 0 sur 12 | écart maximal : 0,00 $
 ```
 
 *Ce qu'il faut retenir.* Le contrôle « lignes et montants **conservés** » ne dépend d'aucune règle de gestion : il attrape les erreurs de jointure et de filtre. Rapprocher **par mois** et pas seulement au total évite que deux erreurs de signe opposé se compensent.
@@ -1226,9 +1232,9 @@ ent = P.nouvel_entrepot(); cl = P.charger_dimensions(ent); P.rejouer(ent, DEPOT,
 
 def message_mensuel(con, mois):
     ca = con.execute("SELECT canal, round(sum(montant)) AS ca FROM fait_ligne WHERE strftime(date_commande, '%Y-%m') = ? GROUP BY canal ORDER BY canal", [mois]).df()
-    tab = pd.DataFrame({"Canal": ca["canal"], "CA TTC (€)": ca["ca"].map(lambda x: fr(x, 0))})
+    tab = pd.DataFrame({"Canal": ca["canal"], "CA TTC ($)": ca["ca"].map(lambda x: fr(x, 0))})
     m = EmailMessage()
-    m["From"], m["To"], m["Subject"] = "rapports@boutique.example", "gerante@boutique.example", f"Chiffre d'affaires {mois} : {fr(ca['ca'].sum() / 1000, 0)} k€ TTC"
+    m["From"], m["To"], m["Subject"] = "rapports@boutique.example", "gerante@boutique.example", f"Chiffre d'affaires {mois} : {fr(ca['ca'].sum() / 1000, 0)} k$ TTC"
     m.set_content(tab.to_string(index=False))
     m.add_alternative(P.rapport_html(tab, f"Chiffre d'affaires {mois}", "Lignes contrôlées uniquement."), subtype="html")
     m.add_attachment(ca.to_csv(index=False), subtype="csv", filename=f"ca_{mois}.csv")
@@ -1239,7 +1245,7 @@ print(msg["Subject"], "|", [p.get_content_type() for p in msg.walk() if not p.is
 ```
 <!--sortie-->
 ```text
-Chiffre d'affaires 2025-06 : 107 k€ TTC | ['text/plain', 'text/html', 'text/csv']
+Chiffre d'affaires 2025-06 : 107 k$ TTC | ['text/plain', 'text/html', 'text/csv']
 ```
 
 **Étape 2 — le garde-fou : on n'envoie que si les contrôles passent.**
@@ -1356,6 +1362,8 @@ Rédigez la **fiche de diffusion** du rapport mensuel de la boutique (à qui, qu
 
 ### Corrigé 2.1
 
+La question à se poser chaque fois : la transformation tient-elle au fichier, ou à l'analyse ?
+
 | Situation | Avant ou après ? | Pourquoi |
 |---|---|---|
 | (a) fichier `cp1252`, dates `JJ/MM/AAAA` | **avant** (ETL) | l'encodage et le format du fichier sont des défauts **du fichier** ; l'entrepôt ne doit jamais les voir |
@@ -1426,7 +1434,7 @@ lignes attendues : 4248 | lignes dans l'entrepôt : 4238
 collisions détectées : 10
 ```
 
-Dix lignes de mars ont été **écrasées par des lignes d'avril** sans aucune erreur : la fusion fait confiance à la clé. Le contrôle `collisions` les détecte **avant** le chargement : un identifiant déjà présent avec une **commande ou un montant différent** n'est pas une correction, c'est un conflit. Un identifiant déjà présent avec le **même** contenu est un simple renvoi, légitime. La règle à retenir : la clé naturelle est un contrat qu'on **vérifie** (unicité, stabilité), pas une hypothèse.
+Dix lignes de mars ont été **écrasées par des lignes d'avril** sans aucune erreur : la fusion fait confiance à la clé. Le contrôle `collisions` les détecte **avant** le chargement. Un identifiant déjà présent avec le **même** contenu est un simple renvoi, légitime. Avec une **commande différente**, c'est un conflit : la même clé désigne désormais une autre vente. Avec la même commande mais un **montant différent**, ce peut être une correction (c'est le cas du renvoi de mars), que quelqu'un doit confirmer. La règle à retenir : la clé naturelle est un contrat qu'on **vérifie** (unicité, stabilité), pas une hypothèse.
 
 ### Corrigé 2.5
 
@@ -1443,7 +1451,7 @@ for nom, expr in (("(a)", "30 7 * * 1"), ("(b)", "0 6 1,15 * *"), ("(c)", "*/10 
 (d) 30 0 * * *           2025-11-06 00:30:00
 ```
 
-Les quatre expressions s'écrivent ainsi : (a) `30 7 * * 1`, (b) `0 6 1,15 * *`, (c) `*/10 8-18 * * 1-5`, (d) `30 0 * * *`. Remarquez que `8-18` pour les heures donne un dernier déclenchement à **18 h 50** (la plage couvre toute l'heure 18). Avec APScheduler, **n'utilisez pas les numéros de jours** de la semaine (`1` y désigne le mardi dans la version vue au chapitre) : écrivez `mon-fri`, ou passez par les paramètres nommés du déclencheur, puis **calculez les prochaines échéances** pour les lire.
+Les quatre expressions s'écrivent ainsi : (a) `30 7 * * 1`, (b) `0 6 1,15 * *`, (c) `*/10 8-18 * * 1-5`, (d) `30 0 * * *`. Remarquez que `8-18` pour les heures donne un dernier déclenchement à **18 h 50** (la plage couvre toute l'heure 18). Pour s'arrêter à 18 h précises, il faut deux lignes : `*/10 8-17 * * 1-5` et `0 18 * * 1-5`. Avec APScheduler, **n'utilisez pas les numéros de jours** de la semaine (`1` y désigne le mardi dans la version vue au chapitre) : écrivez `mon-fri`, ou passez par les paramètres nommés du déclencheur, puis **calculez les prochaines échéances** pour les lire.
 
 ### Corrigé 2.6
 
@@ -1492,9 +1500,11 @@ flock : verrou obtenu après la mort du processus
 fichier PID : le verrou orphelin bloque toujours
 ```
 
-Le verrou `flock` est lié au **processus** : le système le libère quand le processus disparaît, même tué brutalement. Le « fichier de PID » est lié au **système de fichiers** : il reste après la mort du processus et bloque les exécutions suivantes jusqu'à ce qu'un humain le supprime. Pour le rendre sûr, il faudrait, à chaque démarrage, **lire le PID** qu'il contient, vérifier que ce processus **existe encore** (et que c'est bien notre programme), et sinon **reprendre le verrou**, avec la course que cela suppose entre deux démarrages simultanés : c'est précisément ce que `flock` fait gratuitement, sous Linux et macOS.
+Le verrou `flock` est lié au **processus** : le système le libère quand le processus disparaît, même tué brutalement. Le « fichier de PID » est lié au **système de fichiers** : il reste après la mort du processus et bloque les exécutions suivantes jusqu'à ce qu'un humain le supprime. Pour le rendre sûr, il faudrait, à chaque démarrage, **lire le PID** qu'il contient (le programme doit donc l'y écrire), vérifier que ce processus **existe encore** (et que c'est bien notre programme), et sinon **reprendre le verrou**, avec la course que cela suppose entre deux démarrages simultanés : c'est précisément ce que `flock` fait gratuitement, sous Linux et macOS.
 
 ### Corrigé 2.8
+
+Deux questions à poser à chaque événement : l'exécution peut-elle continuer, et quelqu'un doit-il agir ?
 
 | Événement | Niveau | Pourquoi |
 |---|---|---|
@@ -1507,7 +1517,7 @@ Le verrou `flock` est lié au **processus** : le système le libère quand le pr
 | (g) fin du chargement | `INFO` | marche normale, avec les nombres |
 | (h) colonne renommée détectée | `WARNING` | toléré par le contrat, mais **à signaler** : la source a changé sans prévenir |
 
-Les cas (c), (f) et (h) sont les plus discutés : ce sont des **avertissements**, ni l'ordinaire (`INFO`) ni l'échec (`ERROR`). Ils méritent une ligne de journal, mais **pas une alerte** envoyée à quelqu'un, sauf s'ils se répètent.
+Les cas (c), (f) et (h) sont les plus discutés : ce sont des **avertissements**, ni l'ordinaire (`INFO`) ni l'échec (`ERROR`). Ils méritent une ligne de journal, mais **pas une alerte** envoyée à quelqu'un, sauf s'ils se répètent ou dépassent un seuil fixé d'avance.
 
 ### Corrigé 2.9
 
@@ -1681,7 +1691,7 @@ mois : 36 | prévisions : 22 | clients (2024, 2025) : 3605 4409
 
 **Objectif.** Retrouver par le calcul la règle de la section 3.1.3 : avec des coûts asymétriques, la bonne capacité est la prévision **plus une marge** égale à un quantile de l'erreur.
 
-**Étape 1 — des coûts différents.** Une commande de capacité inutilisée coûte maintenant **6 €**, une commande sans capacité **10 €**. Calculez, pour la régression de Poisson à un mois (douze mois de 2025), le coût annuel avec une marge de 0 % à 8 % par pas de 1 point.
+**Étape 1 — des coûts différents.** Une commande de capacité inutilisée coûte maintenant **6 \$**, une commande sans capacité **10 \$**. Calculez, pour la régression de Poisson à un mois (douze mois de 2025), le coût annuel avec une marge de 0 % à 8 % par pas de 1 point.
 
 ```python
 r = R[R["h"] == 1]
@@ -1725,7 +1735,7 @@ marge qui minimise le coût : 3%
 
 **Objectif.** Refaire le cas A avec **une prévision par semaine** à la place d'une par mois, et mesurer ce que cela change.
 
-**Étape 1 — la série hebdomadaire.** On prend 156 semaines de sept jours à partir du premier jour de la série.
+**Étape 1 — la série hebdomadaire.** On prend 156 semaines de sept jours à partir du premier jour de la série. (Le 1er janvier 2023 était un dimanche : ces semaines vont du dimanche au samedi, et non du lundi au dimanche comme dans les rapports de la boutique.)
 
 ```python
 jj = j.iloc[:156 * 7].copy()
@@ -1738,7 +1748,7 @@ print("semaines :", len(S_h), "| moyenne :", round(S_h.mean()), "commandes par s
 semaines : 156 | moyenne : 232 commandes par semaine
 ```
 
-**Étape 2 — référence saisonnière et régression de Poisson.** Pour chaque semaine `o` de l'année 2025 (origines 104 à 154), on prévoit la semaine **suivante**. Référence : la semaine 52 semaines plus tôt, multipliée par la croissance des 52 dernières semaines sur les 52 précédentes. Régression : le modèle du livre, ajusté sur les jours connus, additionné sur les sept jours de la semaine.
+**Étape 2 — référence saisonnière et régression de Poisson.** Pour chaque semaine `o` de 104 à 154 (du 29 décembre 2024 au 20 décembre 2025), on se place la veille de son premier jour et on la prévoit. Référence : la semaine 52 semaines plus tôt, multipliée par la croissance des 52 dernières semaines sur les 52 précédentes. Régression : le modèle du livre, ajusté sur les jours connus, additionné sur les sept jours de la semaine.
 
 ```python
 import statsmodels.api as sm
@@ -1764,7 +1774,7 @@ poisson         MAE  12.3 | MAPE  5.3 % | biais  -3.1
 
 ### Application 3.3 — Une fourchette tient-elle ses promesses ? (section 3.2.5)
 
-**Objectif.** Vérifier si la fourchette « 10e–90e centile des erreurs passées » couvre bien huit réalisations sur dix, **en la testant sur les erreurs qui ont servi à la fabriquer**, sans tricher.
+**Objectif.** Vérifier si la fourchette « 10e–90e centile des erreurs passées » couvre bien huit réalisations sur dix, sans tricher : chaque erreur est jugée par une fourchette **qu'elle n'a pas servi à fabriquer**.
 
 **Étape 1 — la fourchette, hors échantillon.** Pour chacune des 22 prévisions passées, on construit la fourchette avec les **21 autres** erreurs relatives, puis on regarde si l'erreur de la prévision tombe dedans.
 
@@ -1782,7 +1792,7 @@ print("couverture :", sum(dedans), "sur", len(e), "=", round(np.mean(dedans) * 1
 couverture : 16 sur 22 = 73 %
 ```
 
-**Étape 2 — la largeur.** Calculez la largeur relative de la fourchette pour une prévision de 1 000 commandes, et celle d'une fourchette à 95 % (2,5e–97,5e centile). Qu'ajoute-t-elle de fiable, qu'ajoute-t-elle de trompeur avec seulement 22 erreurs ?
+**Étape 2 — la largeur.** Calculez la fourchette pour une prévision de 1 000 commandes, et celle d'une fourchette à 95 % (2,5e–97,5e centile). Qu'ajoute-t-elle de fiable, qu'ajoute-t-elle de trompeur avec seulement 22 erreurs ?
 
 ```python
 for niveau in (0.80, 0.95):
@@ -1834,33 +1844,33 @@ for effet in (0.05, 0.10, 0.15, 0.20):
     ligne = {}
     for cout_c in (1.0, 1.5, 2.0, 3.0):
         g = effet * p * marge - cout_c
-        ligne[f"{cout_c:.1f} €"] = round(g[g > 0].sum())
+        ligne[f"{cout_c:.1f} $"] = round(g[g > 0].sum())
     grille[f"+{effet:.0%}"] = ligne
 print(pd.DataFrame(grille).T.to_string())
 ```
 <!--sortie-->
 ```text
-      1.0 €  1.5 €  2.0 €  3.0 €
+      1.0 $  1.5 $  2.0 $  3.0 $
 +5%      74      0      0      0
 +10%   1513    592    148      0
 +15%   3730   2270   1261    221
 +20%   6306   4409   3026   1185
 ```
 
-**Étape 2 — le nombre de contacts.** Pour l'effet de +10 % et le coût de 1,50 €, retrouvez le nombre de clients contactés et la marge attendue du livre, puis recalculez-les en ne gardant que les clients qui ont donné leur consentement.
+**Étape 2 — le nombre de contacts.** Pour l'effet de +10 % et le coût de 1,50 \$, retrouvez le nombre de clients contactés et la marge attendue du livre, puis recalculez-les en ne gardant que les clients qui ont donné leur consentement.
 
 ```python
 g = 0.10 * p * marge - 1.5
 oui = g > 0
 consent = inst_te["consentement"].values == 1
-print("contactés :", oui.sum(), "| marge :", round(g[oui].sum()), "€ | avec consentement :", (oui & consent).sum(), "contacts,", round(g[oui & consent].sum()), "€")
+print("contactés :", oui.sum(), "| marge :", round(g[oui].sum()), "$ | avec consentement :", (oui & consent).sum(), "contacts,", round(g[oui & consent].sum()), "$")
 ```
 <!--sortie-->
 ```text
-contactés : 1322 | marge : 592 € | avec consentement : 806 contacts, 355 €
+contactés : 1322 | marge : 592 $ | avec consentement : 806 contacts, 355 $
 ```
 
-**À interpréter.** Dans quelle case de la grille la campagne perd-elle de l'argent ? Que dit la grille de la **valeur d'un essai** qui mesurerait l'effet réel du message ? (Voir la section 3.2.12.)
+**À interpréter.** Dans quelles cases de la grille ne faut-il pas lancer la campagne du tout ? Que dit la grille de la **valeur d'un essai** qui mesurerait l'effet réel du message ? (Voir la section 3.2.12.)
 
 ### Application 3.6 — Simple contre puissant, avec intervalle (section 3.3.2)
 
@@ -1945,7 +1955,7 @@ print(T[["coupure", "alerte entrées", "alerte calibration", "alerte AUC"]].to_s
 2025-09-30           False                True       False
 ```
 
-**À interpréter.** Quelles alertes se déclenchent, à quelle coupure ? Laquelle est **saisonnière** et laquelle est une vraie **dérive** ? Qu'écririez-vous au propriétaire du modèle ?
+**À interpréter.** Quelles alertes se déclenchent, à quelle coupure ? Est-ce un effet **saisonnier** ou une vraie **dégradation** du modèle ? Qu'écririez-vous au propriétaire du modèle ?
 
 ### Application 3.8 — Votre AutoML (section 3.4.2)
 
@@ -2044,7 +2054,7 @@ On prédit le rachat à 90 jours pour une coupure au 30 juin 2024. Pour chaque v
 
 ### Exercice 3.8 ⭐⭐ — Le seuil par les coûts (section 3.2.12)
 
-Un contact coûte 2 €, une commande rapporte 40 € de marge, le message augmente la probabilité de rachat de 20 % de sa valeur. Quel est le **seuil de probabilité** ? Dix clients ont les scores 0,05 ; 0,12 ; 0,20 ; 0,24 ; 0,26 ; 0,31 ; 0,45 ; 0,52 ; 0,66 ; 0,80. Lesquels contacter, et quel gain total attendre ?
+Un contact coûte 2 \$, une commande rapporte 40 \$ de marge, le message augmente la probabilité de rachat de 20 % de sa valeur. Quel est le **seuil de probabilité** ? Dix clients ont les scores 0,05 ; 0,12 ; 0,20 ; 0,24 ; 0,26 ; 0,31 ; 0,45 ; 0,52 ; 0,66 ; 0,80. Lesquels contacter, et quel gain total attendre ?
 
 ### Exercice 3.9 ⭐⭐ — Un dossier de passation pour le cas A (section 3.3.3)
 
@@ -2112,17 +2122,19 @@ print(round(lo, 3), round(hi, 3), round(500 * (1 + lo)), round(500 * (1 + hi)))
 -0.022 0.052 489 526
 ```
 
-Triées : −4, −2, −1, 0, +1, +2, +2, +3, +5, +7 %. Le 10e centile est à la position 0,9 : −4 + 0,9 × 2 = **−2,2 %** ; le 90e à la position 8,1 : 5 + 0,1 × 2 = **+5,2 %**. La fourchette pour 500 est **489 à 526**. Elle est fragile parce qu'elle repose sur **dix** erreurs : un seul point (le +7 %) la déplace, et les extrêmes (qui sont ce que l'on craint) n'y figurent pas.
+Triées : −4, −2, −1, 0, +1, +2, +2, +3, +5, +7 %. En comptant les positions de 0 à 9, le 10e centile est à la position 0,9 : −4 + 0,9 × 2 = **−2,2 %** ; le 90e à la position 8,1 : 5 + 0,1 × 2 = **+5,2 %**. La fourchette pour 500 est **489 à 526**. Elle est fragile parce qu'elle repose sur **dix** erreurs : un seul point (le +7 %) la déplace, et les extrêmes (qui sont ce que l'on craint) n'y figurent pas.
 
 ### Corrigé 3.6
 
 ```python
 y = np.array([1, 1, 1, 0, 0, 0]); s = np.array([0.8, 0.55, 0.35, 0.6, 0.4, 0.1])
-print(O.auc_main(y, s), O.gain(y, s, (0.5,)).round(3).to_string(index=False))
+print("AUC :", round(O.auc_main(y, s), 3))
+print(O.gain(y, s, (0.5,)).round(3).to_string(index=False))
 ```
 <!--sortie-->
 ```text
-0.6666666666666666  contactés  acheteurs captés  lift
+AUC : 0.667
+ contactés  acheteurs captés  lift
        0.5             0.667 1.333
 ```
 
@@ -2130,7 +2142,7 @@ Couples (acheteur, non-acheteur) bien classés : P1 bat N1, N2, N3 (3) ; P2 (0,5
 
 ### Corrigé 3.7
 
-(a) **Sûre** si elle est calculée sur les commandes antérieures à la coupure (c'est le principe). (b) **Fuite probable** : le statut est actualisé chaque nuit, donc lu **après** la coupure ; il peut encoder « n'a pas acheté depuis longtemps » ou même « a racheté ». On demande l'historique daté des statuts. (c) **Sûre** : fixe dans le passé. (d) **À vérifier** : si l'on compte des retours dont la date est postérieure à la coupure, c'est une **fuite** ; il faut filtrer sur `date_retour <= coupure`. (e) **Fuite** : l'enquête de 2025 est postérieure à la coupure de 2024, et seuls les clients qui ont commandé en 2025 y répondent. (f) **Sûre** : fixé à l'acquisition. (g) **Fuite** : le courrier n'a pas été envoyé avant la coupure, et il est **déclenché par** l'inactivité : il contient une information sur la cible.
+(a) **Sûre** si elle est calculée sur les commandes antérieures à la coupure (c'est le principe). (b) **Fuite probable** : le statut est actualisé chaque nuit, donc lu **après** la coupure ; il peut encoder « n'a pas acheté depuis longtemps » ou même « a racheté ». On demande l'historique daté des statuts. (c) **Sûre** : fixe dans le passé. (d) **À vérifier** : si l'on compte des retours dont la date est postérieure à la coupure, c'est une **fuite** ; il faut filtrer sur `date_retour <= coupure`. (e) **Fuite** : l'enquête de 2025 est postérieure à la coupure de 2024, et seuls les clients qui ont commandé en 2025 y ont été invités. (f) **Sûre** : fixé à l'acquisition. (g) **Fuite** : le courrier n'a pas été envoyé avant la coupure, et il est **déclenché par** l'inactivité : il contient une information sur la cible.
 
 ### Corrigé 3.8
 
@@ -2145,7 +2157,7 @@ print(seuil, sc[g > 0], g[g > 0].round(2), g[g > 0].sum().round(2))
 0.25 [0.26 0.31 0.45 0.52 0.66 0.8 ] [0.08 0.48 1.6  2.16 3.28 4.4 ] 12.0
 ```
 
-Le gain attendu d'un contact est $0{,}20 \times p \times 40 - 2 = 8p - 2$, positif pour $p > 2/8 = 0{,}25$. On contacte les **six** clients de scores 0,26 ; 0,31 ; 0,45 ; 0,52 ; 0,66 ; 0,80, avec des gains de 0,08 ; 0,48 ; 1,60 ; 2,16 ; 3,28 ; 4,40 € : **12 € au total**. Les quatre autres, dont le client à 0,24 (gain −0,08 €), ne sont pas contactés.
+Le gain attendu d'un contact est $0{,}20 \times p \times 40 - 2 = 8p - 2$, positif pour $p > 2/8 = 0{,}25$. On contacte les **six** clients de scores 0,26 ; 0,31 ; 0,45 ; 0,52 ; 0,66 ; 0,80, avec des gains de 0,08 ; 0,48 ; 1,60 ; 2,16 ; 3,28 ; 4,40 \$ : **12 \$ au total**. Les quatre autres, dont le client à 0,24 (gain −0,08 \$), ne sont pas contactés.
 
 ### Corrigé 3.9
 
@@ -2182,27 +2194,27 @@ Le meilleur est E (0,744) avec un écart-type de 0,015 : le seuil de la règle e
 
 ### Corrigé 3.12
 
-Un message possible : « Merci pour la démonstration. Avant toute décision, nous avons besoin de savoir : (1) ce que signifie « départ » (une fenêtre datée, laquelle ?) ; (2) le taux de départs de la population : si seulement 6 % des clients partent, un modèle qui annonce **« personne ne part »** a 94 % d'exactitude, donc « 94 % de précision » **ne dit rien sans la référence** ; (3) la métrique de décision (rappel à 20 %, gain en euros, AUC), avec un **intervalle** ; (4) la façon dont les données sont séparées (dans le temps, avec une coupure fixée) ; (5) les variables utilisées et les mesures contre la **fuite d'information** ; (6) la **calibration** des probabilités ; (7) l'endroit où partent nos données et le **consentement** des clients ; (8) la surveillance en service et la possibilité de reproduire le résultat. Nous comparerons votre modèle à un tri par récence et à une régression logistique sur les mêmes données. » L'idée centrale : une exactitude se lit **contre le taux de base** ; sur une cible rare, elle est presque toujours élevée.
+Un message possible : « Merci pour la démonstration. Avant toute décision, nous avons besoin de savoir : (1) ce que signifie « départ » (une fenêtre datée, laquelle ?) ; (2) le taux de départs de la population : si seulement 6 % des clients partent, un modèle qui annonce **« personne ne part »** a 94 % d'exactitude, donc « 94 % de précision » **ne dit rien sans la référence** ; (3) la métrique de décision (rappel à 20 %, gain en dollars, AUC), avec un **intervalle** ; (4) la façon dont les données sont séparées (dans le temps, avec une coupure fixée) ; (5) les variables utilisées et les mesures contre la **fuite d'information** ; (6) la **calibration** des probabilités ; (7) l'endroit où partent nos données et le **consentement** des clients ; (8) la surveillance en service et la possibilité de reproduire le résultat. Nous comparerons votre modèle à un tri par récence et à une régression logistique sur les mêmes données. » L'idée centrale : une exactitude se lit **contre le taux de base** ; sur une cible rare, elle est presque toujours élevée.
 
 ## Pistes des applications
 
 *Les nombres cités viennent des exécutions ci-dessus.*
 
-**Application 3.1.** Le coût annuel passe de 3 667 € sans marge à **2 081 € avec 3 %**, puis remonte (2 456 € à 4 %, 5 124 € à 8 %). Le quantile visé est 10 / 16 = 0,625 ; le 62,5e centile des erreurs relatives vaut 3,0 % : la **marge qui minimise le coût (3 %) retrouve la règle** du livre. La courbe est plate près du minimum (2 162 €, 2 081 €, 2 456 € pour 2, 3 et 4 %) parce qu'autour de l'optimum, les coûts d'un manque et d'un surplus se compensent presque : **l'exactitude de la marge compte peu, son ordre de grandeur compte beaucoup**. Avec ces coûts-là, le meilleur niveau de sécurité est plus bas qu'avec 12 € et 4 € (3,2 %, section 3.1.3), parce que l'écart entre les deux coûts est plus faible.
+**Application 3.1.** Le coût annuel passe de 3 667 \$ sans marge à **2 081 \$ avec 3 %**, puis remonte (2 456 \$ à 4 %, 5 124 \$ à 8 %). Le quantile visé est 10 / 16 = 0,625 ; le 62,5e centile des erreurs relatives vaut 3,0 % : la **marge qui minimise le coût (3 %) retrouve la règle** du livre. La courbe est plate près du minimum (2 162 \$, 2 081 \$, 2 456 \$ pour 2, 3 et 4 %) parce qu'autour de l'optimum, les coûts d'un manque et d'un surplus se compensent presque : **l'exactitude de la marge compte peu, son ordre de grandeur compte beaucoup**. Avec ces coûts-là, le meilleur niveau de sécurité est plus bas qu'avec 12 \$ et 4 \$ (3,2 %, section 3.1.3), parce que l'écart entre les deux coûts est plus faible.
 
 **Application 3.2.** À la semaine, la référence saisonnière × croissance se trompe de **8,4 %** en moyenne (MAE de 19,8 commandes pour 232 par semaine), la régression de Poisson de **5,3 %** (MAE de 12,3), avec un biais faible (−3 commandes par semaine). L'erreur **relative** est plus grande qu'au mois (4,5 % et 3,4 %) : plus le découpage est fin, plus le **hasard** d'une semaine pèse (un petit nombre de commandes se compense moins). La régression garde son avantage (près de 40 % d'erreur en moins que la référence), toujours grâce au calendrier. Moralité : on prévoit **au niveau où l'on décide**.
 
-**Application 3.3.** Testée hors échantillon, la fourchette à 80 % ne couvre que **16 prévisions sur 22 (73 %)** : elle est **un peu trop étroite**, ce qui est normal quand on la fabrique avec peu d'erreurs (les extrêmes manquent). Celle à 95 % est plus large (918 à 1 053 pour 1 000) mais ses bornes extrêmes reposent sur une ou deux erreurs seulement : elles sont **instables**. On retient qu'avec 22 erreurs, on dit « environ huit sur dix » et l'on élargit un peu par prudence.
+**Application 3.3.** Testée hors échantillon, la fourchette à 80 % ne couvre que **16 prévisions sur 22 (73 %)** : elle est **un peu trop étroite**. Et cela ne tient pas à notre modèle : avec 21 erreurs, les 10e et 90e centiles sont exactement la 3e plus petite et la 3e plus grande ; les trois plus basses et les trois plus hautes des 22 erreurs tombent donc toujours dehors, quelles que soient leurs valeurs. Une fourchette fabriquée avec peu d'erreurs est trop étroite **par construction**. Celle à 95 % est plus large (918 à 1 053 pour 1 000) mais ses bornes extrêmes reposent sur une ou deux erreurs seulement : elles sont **instables**. On retient qu'avec 22 erreurs, on dit « environ sept ou huit fois sur dix » et l'on élargit un peu par prudence.
 
 **Application 3.4.** Plus la fenêtre est longue, plus le taux de rachat monte (de 27 % à 62 % en 2025 entre 60 et 180 jours) et plus l'AUC monte (de 0,709 à 0,771) : sur une longue fenêtre, l'événement reflète surtout le **tempérament du client** (un acheteur régulier rachète presque toujours en six mois), donc il est plus facile à prédire ; mais il est aussi **moins utile**, car il n'aide pas à choisir qui contacter ce mois-ci. Pour une campagne qui demande trois semaines de préparation, une fenêtre de 60 à 90 jours est la plus parlante ; **l'AUC n'est pas comparable entre des cibles différentes**.
 
-**Application 3.5.** La campagne perd de l'argent (marge attendue nulle : personne n'est à contacter) dès que l'effet est de **+5 %** pour un contact à 1,50 € ou plus, ou de +10 % pour un contact à 3 €. Elle rapporte jusqu'à 6 306 € si l'effet vaut +20 % pour 1 € le contact. La **valeur d'un essai** qui mesurerait l'effet est lisible dans la grille : entre « +5 % » (zéro) et « +20 % » (4 409 € à 1,50 €), l'incertitude sur l'effet change la décision et plusieurs milliers d'euros ; mesurer l'effet avant de lancer vaut donc au moins le coût de l'essai.
+**Application 3.5.** La campagne cesse de valoir la peine (marge attendue nulle : personne n'est à contacter) quand l'effet est de **+5 %** pour un contact à 1,50 \$ ou plus, ou de +10 % pour un contact à 3 \$. Elle rapporte jusqu'à 6 306 \$ si l'effet vaut +20 % pour 1 \$ le contact. La **valeur d'un essai** qui mesurerait l'effet est lisible dans la grille : entre « +5 % » (zéro) et « +20 % » (4 409 \$ à 1,50 \$), l'incertitude sur l'effet change la décision, avec plusieurs milliers de dollars en jeu ; mesurer l'effet avant de lancer vaut donc la peine tant que l'essai coûte nettement moins que cela.
 
 **Application 3.6.** Sur la paire de mars, la logistique (0,734) bat l'arbre (0,719) de **0,015 [0,009 ; 0,021]**, et le boosting (0,727) de **0,006 [−0,000 ; 0,012]**, un écart dont l'intervalle touche zéro. Les conclusions du livre se retrouvent : la régression n'est pas battue. Si le boosting gagnait de 0,003 avec un intervalle qui contient zéro, on **ne passerait pas la main** pour cela : ce serait chercher du bruit ; on irait plutôt chercher de nouvelles variables.
 
-**Application 3.7.** Les entrées dérivent peu (au plus 0,27 écart-type) et l'AUC reste entre 0,72 et 0,75 : **ni l'alerte des entrées ni celle de l'AUC ne se déclenchent**. Seule l'alerte de **calibration** se déclenche, à la coupure du 30 septembre 2025 (9,4 points d'écart : 39,2 % annoncés, 48,6 % observés). C'est une dérive **saisonnière** et **connue** (la hausse de fin d'année), pas une dégradation du modèle : on la traite en ajoutant le trimestre comme variable (section 3.3.4), pas en ré-entraînant d'urgence. Le message au propriétaire : « le classement des clients reste bon ; les probabilités sous-estiment les rachats d'octobre à décembre de près de dix points ; utiliser la version qui connaît la saison pour tout calcul de coût. »
+**Application 3.7.** Les entrées dérivent peu (au plus 0,27 écart-type) et l'AUC reste entre 0,72 et 0,75 : **ni l'alerte des entrées ni celle de l'AUC ne se déclenchent**. Seule l'alerte de **calibration** se déclenche, à la coupure du 30 septembre 2025 (9,4 points d'écart : 39,2 % annoncés, 48,6 % observés). C'est un effet **saisonnier** et **connu** (la hausse de fin d'année), pas une dégradation du modèle : on la traite en ajoutant le trimestre comme variable (section 3.3.4), pas en ré-entraînant d'urgence. Le message au propriétaire : « le classement des clients reste bon ; les probabilités sous-estiment les rachats d'octobre à décembre de près de dix points ; utiliser la version qui connaît la saison pour tout calcul de coût. »
 
-**Application 3.8.** Le premier du classement est un boosting (validation 0,7341 ; test 0,7321) ; **neuf configurations sur douze** sont à moins d'un écart-type de lui (0,0056). La plus simple est une régression logistique (validation 0,7291, test 0,7273) : elle perd **0,005** au test sur le premier, un écart sans commune mesure avec ce que coûterait de maintenir un boosting. On y gagne l'**explicabilité** (des coefficients à lire), la **stabilité** et une **surveillance** plus simple. Un autre tirage au sort de douze configurations donnerait un autre premier : c'est le message de la section 3.4.3.
+**Application 3.8.** Le premier du classement est un boosting (validation 0,7341 ; test 0,7321) ; **neuf configurations sur douze** (lui compris) sont à moins d'un écart-type de lui (0,0056). La plus simple est une régression logistique (validation 0,7291, test 0,7273) : elle perd **0,005** au test sur le premier, un écart sans commune mesure avec ce que coûterait de maintenir un boosting. On y gagne l'**explicabilité** (des coefficients à lire), la **stabilité** et une **surveillance** plus simple. Un autre tirage au sort de douze configurations donnerait un autre premier : c'est le message de la section 3.4.3.
 
 
 ---
@@ -2278,7 +2290,7 @@ Web        12490.395   885      0.071    4632.964  0.703    0.983
 
 **Objectif.** Refaire à la main la méthode chain ladder sur un petit triangle, puis la **tester en situation réelle** : refaire l'estimation avec les données telles qu'elles étaient fin 2023.
 
-**Étape 1 — un petit triangle.** Quatre années de survenance, quatre délais, paiements cumulés en milliers d'euros.
+**Étape 1 — un petit triangle.** Quatre années de survenance, quatre délais, paiements cumulés en milliers de dollars.
 
 ```python
 tri = pd.DataFrame([[100, 150, 175, 180], [110, 170, 200, np.nan], [130, 190, np.nan, np.nan], [150, np.nan, np.nan, np.nan]],
@@ -2380,7 +2392,7 @@ Professionnel - effectifs de la ligne 30-59 : 377
 60-89  100.0  100.0
 ```
 
-**Lire.** Pour un prêt en retard de 30 à 59 jours, la probabilité d'être en défaut dans les 6 mois est de **43,5 %** pour un particulier et de **36,0 %** pour un professionnel : les professionnels en retard **se redressent un peu plus souvent**, alors que leurs prêts à jour font défaut plus souvent (2,2 % contre 1,5 % à 6 mois). **À vous** : une banque qui fixe son provisionnement à partir d'une matrice unique pour les deux segments se trompe-t-elle d'un côté ou des deux ? Calculez l'écart de provisions pour 1 M€ de prêts en retard de 30 à 59 jours dans chaque segment avec un taux de perte de 45 % (hypothèse fictive).
+**Lire.** Pour un prêt en retard de 30 à 59 jours, la probabilité d'être en défaut dans les 6 mois est de **43,5 %** pour un particulier et de **36,0 %** pour un professionnel : les professionnels en retard **se redressent un peu plus souvent**, alors que leurs prêts à jour font défaut plus souvent (2,2 % contre 1,5 % à 6 mois). **À vous** : une banque qui fixe son provisionnement à partir d'une matrice unique pour les deux segments se trompe-t-elle d'un côté ou des deux ? Calculez l'écart de provisions pour 1 M\$ de prêts en retard de 30 à 59 jours dans chaque segment avec un taux de perte de 45 % (hypothèse fictive).
 
 ### Application 4.5 — Rapprochement et jointure silencieuse (section 4.3)
 
@@ -2412,19 +2424,19 @@ corrigé : 84875 34239469 | égal à l'original : True
 a, b = d["sin"]["montant_paye"].sum(), d["pay"]["montant"].sum()
 print(round(a, 2), round(b, 2), "| écart :", round(a - b, 2))
 reste = d["sin"][d["sin"]["statut"] == "Ouvert"]
-print("sinistres ouverts :", len(reste), "| réserves restantes (M€) :", round(reste["reserve_dossier"].sum() / 1e6, 2))
+print("sinistres ouverts :", len(reste), "| réserves restantes (M$) :", round(reste["reserve_dossier"].sum() / 1e6, 2))
 ```
 <!--sortie-->
 ```text
 15925640.24 15925640.24 | écart : 0.0
-sinistres ouverts : 848 | réserves restantes (M€) : 8.98
+sinistres ouverts : 848 | réserves restantes (M$) : 8.98
 ```
 
-**Lire.** La jointure naïve passe de 84 875 à 85 216 lignes et ajoute près de 0,3 M€ de primes (+0,9 %). Corrigée, elle retrouve exactement le total d'origine. Les deux sources de paiements concordent **à zéro près** ; les 848 dossiers ouverts portent encore **8,98 M€** de réserves, c'est-à-dire la partie « à payer » connue dossier par dossier (hors IBNR). **À vous** : pourquoi un contrôle « nombre de lignes avant = nombre de lignes après » aurait-il suffi ici, alors qu'il serait **faux** si l'on joignait volontairement une table de détail ?
+**Lire.** La jointure naïve passe de 84 875 à 85 216 lignes et ajoute un peu plus de 0,3 M\$ de primes (+0,9 %). Corrigée, elle retrouve exactement le total d'origine. Les deux sources de paiements concordent **à zéro près** ; les 848 dossiers ouverts portent encore **8,98 M\$** de réserves, c'est-à-dire la partie « à payer » connue dossier par dossier (hors IBNR). **À vous** : pourquoi un contrôle « nombre de lignes avant = nombre de lignes après » aurait-il suffi ici, alors qu'il serait **faux** si l'on joignait volontairement une table de détail ?
 
 ### Application 4.6 — Un GLM de fréquence et la lecture d'un tarif (section 4.4)
 
-**Objectif.** Ajuster un modèle de fréquence **sans** le bonus-malus, observer ce qui change pour l'âge, puis le comparer à la grille de tarif.
+**Objectif.** Ajuster un modèle de fréquence **sans** le bonus-malus (ni la puissance ni l'usage), observer ce qui change pour l'âge, puis le comparer à la grille de tarif.
 
 ```python
 import statsmodels.api as sm, statsmodels.formula.api as smf
@@ -2436,15 +2448,15 @@ m_sans = smf.glm(f_sans, data=base, family=fam, offset=np.log(base["exposition"]
 m_avec = smf.glm(f_avec, data=base, family=fam, offset=np.log(base["exposition"])).fit()
 r1 = O.relativites(m_sans, "classe_age", "40-59 ans")["rapport"]
 r2 = O.relativites(m_avec, "classe_age", "40-59 ans")["rapport"]
-print(pd.DataFrame({"sans bonus ni puissance": r1, "modèle complet": r2, "grille de tarif": [1.25, 1.19, 2.0, 1.0]}, index=r1.index).round(2).to_string())
+print(pd.DataFrame({"âge et zone seuls": r1, "modèle complet": r2, "grille de tarif": [1.25, 1.19, 2.0, 1.0]}, index=r1.index).round(2).to_string())
 ```
 <!--sortie-->
 ```text
-             sans bonus ni puissance  modèle complet  grille de tarif
-25-39 ans                       1.38            1.20             1.25
-60 ans et +                     1.16            1.16             1.19
-< 25 ans                        4.34            2.84             2.00
-40-59 ans                       1.00            1.00             1.00
+             âge et zone seuls  modèle complet  grille de tarif
+25-39 ans                 1.38            1.20             1.25
+60 ans et +               1.16            1.16             1.19
+< 25 ans                  4.34            2.84             2.00
+40-59 ans                 1.00            1.00             1.00
 ```
 
 **Lire.** Sans les autres variables, l'effet des moins de 25 ans apparaît **de 4,3 fois** celui des 40-59 ans ; avec toutes les variables, il tombe à **2,8 fois**. L'écart s'explique : **les jeunes conducteurs ont un coefficient de bonus-malus plus élevé** (moins d'expérience), et le modèle sans bonus attribue à l'âge ce qui revient au bonus. La grille de tarif applique un coefficient d'âge de **2,0** : trop bas par rapport à 2,8, **à bonus égal** (le bonus-malus est tarifé à part : la comparaison porte sur l'effet propre de l'âge). **À vous** : le sens de la causalité peut-il être lu dans ces coefficients ? (Non : ce sont des associations, à caractéristiques observées égales.)
@@ -2453,7 +2465,7 @@ print(pd.DataFrame({"sans bonus ni puissance": r1, "modèle complet": r2, "grill
 
 **Objectif.** Choisir le nombre de dossiers examinés chaque mois en comparant le **coût de l'examen** au **bénéfice des défauts évités**, à partir de la précision mesurée.
 
-**Hypothèses (fictives).** Un examen coûte 120 € de temps de comité ; une action préventive évite le défaut dans 30 % des cas où le dossier **va** défaut, et un défaut évité fait économiser 4 000 € (perte moyenne). Ces nombres sont **inventés pour l'exercice** : une vraie banque les mesure.
+**Hypothèses (fictives).** Un examen coûte 120 \$ de temps de comité ; une action préventive évite le défaut dans 30 % des cas où le prêt **allait** faire défaut, et un défaut évité fait économiser 4 000 \$ (perte moyenne). Ces nombres sont **inventés pour l'exercice** : une vraie banque les mesure.
 
 ```python
 m, tr, te, coef = O.modele_alerte(d)
@@ -2478,13 +2490,13 @@ k
 k optimal : 150 | valeur nette mensuelle : 102067
 ```
 
-**Lire.** La valeur nette augmente tant que **le dossier supplémentaire examiné rapporte plus qu'il ne coûte**, c'est-à-dire tant que sa probabilité de défaut dépasse 120 ÷ (0,30 × 4 000) = **10 %**. Entre 150 et 200 dossiers, la précision marginale (environ 9 %) passe sous ce seuil et la valeur nette cesse de croître : le maximum est atteint autour de **150 dossiers par mois**. **À vous** : refaites le calcul avec un coût d'examen de 300 € puis de 60 € ; commentez la sensibilité du résultat à des hypothèses que la banque ne connaît qu'approximativement.
+**Lire.** La valeur nette augmente tant que **le dossier supplémentaire examiné rapporte plus qu'il ne coûte**, c'est-à-dire tant que sa probabilité de défaut dépasse 120 ÷ (0,30 × 4 000) = **10 %**. Entre 150 et 200 dossiers, la précision marginale (environ 9 %) passe sous ce seuil et la valeur nette cesse de croître : le maximum est atteint autour de **150 dossiers par mois**. Une réserve sur le montant : un prêt qui reste plusieurs mois dans la liste est compté à chaque fois, comme si l'on pouvait éviter plusieurs fois le même défaut ; la valeur nette est donc un **majorant**, et c'est la comparaison entre les valeurs de *k* qui compte. **À vous** : refaites le calcul avec un coût d'examen de 300 \$ puis de 60 \$ ; commentez la sensibilité du résultat à des hypothèses que la banque ne connaît qu'approximativement.
 
 ## Exercices
 
 ### Exercice 4.1 ⭐ — Exposition et fréquence (section 4.1.1)
 
-Un assureur a 400 contrats couverts toute l'année, 100 couverts trois mois, et 50 couverts neuf mois. Il enregistre 42 sinistres pour un coût total de 168 000 €. Calculez l'exposition, la fréquence, le coût moyen et la prime pure ; donnez le S/P si la prime moyenne par année-police est de 400 €. Puis comparez la fréquence à celle que l'on obtiendrait en divisant par le nombre de contrats.
+Un assureur a 400 contrats couverts toute l'année, 100 couverts trois mois, et 50 couverts neuf mois. Il enregistre 42 sinistres pour un coût total de 168 000 \$. Calculez l'exposition, la fréquence, le coût moyen et la prime pure ; donnez le S/P si la prime moyenne par année-police est de 400 \$. Puis comparez la fréquence à celle que l'on obtiendrait en divisant par le nombre de contrats.
 
 ### Exercice 4.2 ⭐⭐ — Répondre à la directrice (section 4.1.5)
 
@@ -2492,7 +2504,7 @@ La directrice vous demande en une minute si 2025 est une bonne année. Vous disp
 
 ### Exercice 4.3 ⭐⭐ — Choisir un seuil d'écrêtement (section 4.1.6)
 
-Calculez le S/P des quatre zones avec un plafond de 20 000 €, 50 000 € et 100 000 € par sinistre. Pour chaque plafond, indiquez quelle zone paraît la plus mauvaise et de combien elle dépasse la moyenne des trois autres. Que dites-vous de la stabilité du classement ?
+Calculez le S/P des quatre zones avec un plafond de 20 000 \$, 50 000 \$ et 100 000 \$ par sinistre. Pour chaque plafond, indiquez quelle zone paraît la plus mauvaise et de combien elle dépasse la moyenne des trois autres. Que dites-vous de la stabilité du classement ?
 
 ### Exercice 4.4 ⭐ — Taux brut contre âge égal (section 4.2.3)
 
@@ -2508,20 +2520,20 @@ Trois portefeuilles ont des parts de 50 %, 30 %, 20 % ; 25 %, 25 %, 25 %, 25 % ;
 
 ### Exercice 4.7 ⭐⭐ — Écrire un contrôle de rapprochement (section 4.3.3)
 
-Voici les primes mensuelles (en k€) du système de gestion et de la comptabilité de janvier à juin :
+Voici les primes mensuelles (en k\$) du système de gestion et de la comptabilité de janvier à juin :
 
 | | Janv. | Févr. | Mars | Avr. | Mai | Juin |
 |---|---|---|---|---|---|---|
 | Gestion | 612 | 640 | 655 | 701 | 690 | 722 |
 | Comptabilité | 612 | 640 | 648 | 701 | 689,5 | 722 |
 
-Écrivez une fonction qui renvoie, pour chaque mois, l'écart, l'écart relatif et un verdict (« conforme » ou « à expliquer » avec une tolérance de 0,2 %), puis une phrase qui résume le trimestre.
+Écrivez une fonction qui renvoie, pour chaque mois, l'écart, l'écart relatif et un verdict (« conforme » ou « à expliquer » avec une tolérance de 0,2 %), puis une phrase qui résume le semestre.
 
 ### Exercice 4.8 ⭐⭐⭐ — Critiquer un paragraphe de rapport (sections 4.1.3, 4.1.6, 4.3)
 
 Voici un paragraphe écrit par un analyste débutant :
 
-> « *Les sinistres de 2025 sont en baisse de 28 % au quatrième trimestre, ce qui montre que nos mesures de prévention fonctionnent. La zone A est la plus mauvaise (S/P de 85 %) : il faut augmenter ses tarifs de 30 %. Le taux de couverture est de 67,35 %, très bon. Le chiffre de primes est de 8 846 669 €.* »
+> « *Les sinistres de 2025 sont en baisse de 28 % au quatrième trimestre, ce qui montre que nos mesures de prévention fonctionnent. La zone A est la plus mauvaise (S/P de 85 %) : il faut augmenter ses tarifs de 30 %. Le taux de couverture est de 67,35 %, très bon. Le chiffre de primes est de 8 846 669 \$.* »
 
 Relevez **au moins six défauts** (période incomplète, cause affirmée, S/P sans intervalle ni gros sinistre, taux de couverture sans définition, précision excessive, chiffre sans source ni rapprochement…) et réécrivez le paragraphe.
 
@@ -2545,7 +2557,7 @@ Ajustez le modèle d'alerte avec un horizon de **3 mois** au lieu de 6. Comparez
 
 ### Corrigé 4.1
 
-L'exposition est 400 + 100 × 0,25 + 50 × 0,75 = 400 + 25 + 37,5 = **462,5 années-police**. La fréquence est 42 ÷ 462,5 = **9,08 %** par année-police (et non 42 ÷ 550 = 7,6 %). Le coût moyen est 168 000 ÷ 42 = **4 000 €**, la prime pure 168 000 ÷ 462,5 = **363 €** (ou 0,0908 × 4 000), et le S/P 363 ÷ 400 = **90,8 %**.
+L'exposition est 400 + 100 × 0,25 + 50 × 0,75 = 400 + 25 + 37,5 = **462,5 années-police**. La fréquence est 42 ÷ 462,5 = **9,08 %** par année-police (et non 42 ÷ 550 = 7,6 %). Le coût moyen est 168 000 ÷ 42 = **4 000 \$**, la prime pure 168 000 ÷ 462,5 = **363 \$** (ou 0,0908 × 4 000), et le S/P 363 ÷ 400 = **90,8 %**.
 
 ```python
 expo = 400 + 100 * 0.25 + 50 * 0.75
@@ -2558,7 +2570,7 @@ print(expo, round(42 / expo * 100, 2), 168000 / 42, round(168000 / expo, 1), rou
 
 ### Corrigé 4.2
 
-> **Réponse** : non, 2025 n'est pas une bonne année. **Chiffres** : même en complétant ce qui n'est pas connu, le S/P est de 77 à 82 % selon la méthode, au-dessus du seuil d'équilibre de 72 % ; avec 28 % de frais, le ratio combiné dépasse 100 % (105 à 110 %). **Incertitude** : les deux estimations diffèrent de 5 points, car le chain ladder ne voit que 2,6 M€ de paiements sur les 8 M€ attendus. **Limite** : notre chain ladder est simple et il manque encore des déclarations tardives, que l'on ne peut qu'estimer. **Suite** : suivre le S/P chaque trimestre et décomposer l'écart par nature de sinistre et par segment.
+> **Réponse** : non, 2025 n'est pas une bonne année. **Chiffres** : même en complétant ce qui n'est pas connu, le S/P est de 77 à 82 % selon la méthode, au-dessus du seuil d'équilibre de 72 % ; avec 28 % de frais, le ratio combiné dépasse 100 % (105 à 110 %). **Incertitude** : les deux estimations diffèrent de 5 points, car le chain ladder ne voit que 2,6 M\$ de paiements sur les 8 M\$ attendus. **Limite** : notre chain ladder est simple et il manque encore des déclarations tardives, que l'on ne peut qu'estimer. **Suite** : suivre le S/P chaque trimestre et décomposer l'écart par nature de sinistre et par segment.
 
 ### Corrigé 4.3
 
@@ -2575,7 +2587,7 @@ for cap in [20000, 50000, 100000]:
 100000 {'A': 75.6, 'B': 55.4, 'C': 58.7, 'D': 63.4} | pire : A | écart à la moyenne des autres : 16.4 points
 ```
 
-La zone A reste « la pire » quel que soit le plafond, mais **l'écart diminue** quand le plafond baisse (de 16,4 points avec 100 000 € à 6,5 points avec 20 000 € ; le S/P de A passe de 85 % brut à 52 %) : une partie de la différence vient de **quelques gros sinistres**. Le classement des trois autres zones est **instable** : C et D échangent leurs places quand le plafond tombe à 20 000 €, et les écarts entre B, C et D sont de quelques points seulement. On conclut qu'il y a peut-être un effet de la zone A, mais qu'il faut un intervalle (section 4.1.6) avant de recommander une hausse de tarif.
+La zone A reste « la pire » quel que soit le plafond, mais **l'écart diminue** quand le plafond baisse (de 16,4 points avec 100 000 \$ à 6,5 points avec 20 000 \$ ; le S/P de A passe de 85 % brut à 52 %) : une partie de la différence vient de **quelques gros sinistres**. Le classement des trois autres zones est **instable** : C et D échangent leurs places quand le plafond tombe à 20 000 \$, et les écarts entre B, C et D sont de quelques points seulement. On conclut qu'il y a peut-être un effet de la zone A, mais qu'il faut un intervalle (section 4.1.6) avant de recommander une hausse de tarif. (La vérité programmée donne raison à la prudence : la zone A n'a rien de particulier, son écart vient du hasard.)
 
 ### Corrigé 4.4
 
@@ -2585,7 +2597,7 @@ La zone A reste « la pire » quel que soit le plafond, mais **l'écart diminue*
 
 La matrice (lignes : à jour, 1-29, 30-59, défaut, sortie) est :
 
-| de \ vers | à jour | 1-29 | 30-59 | défaut | sortie |
+| de \\ vers | à jour | 1-29 | 30-59 | défaut | sortie |
 |---|---|---|---|---|---|
 | à jour | 0,95 | 0,04 | 0 | 0 | 0,01 |
 | 1-29 | 0,70 | 0,20 | 0,10 | 0 | 0 |
@@ -2661,13 +2673,13 @@ juin    722.0   722.0    0.0       0.00     conforme
 5 mois sur 6 conformes ; à expliquer : mars
 ```
 
-Quatre mois sont conformes à l'euro près, **mai** l'est avec un écart de 0,07 % (sous la tolérance de 0,2 %) et **mars** est à expliquer : 7 k€ d'écart (1,08 %). La phrase du trimestre : « *Cinq mois sur six concordent avec la comptabilité ; mars présente un écart de 7 k€ (1,1 %) à justifier avant publication.* »
+Quatre mois concordent exactement, **mai** est conforme avec un écart de 0,07 % (sous la tolérance de 0,2 %) et **mars** est à expliquer : 7 k\$ d'écart (1,08 %). La phrase du semestre : « *Cinq mois sur six concordent avec la comptabilité ; mars présente un écart de 7 k\$ (1,1 %) à justifier avant publication.* »
 
 ### Corrigé 4.8
 
 **Défauts.** (1) Le recul de 28 % du quatrième trimestre compare un trimestre **incomplet** (déclarations tardives) à un trimestre complet. (2) « Nos mesures de prévention fonctionnent » est une **cause affirmée sans preuve**. (3) Le S/P de 85 % de la zone A est donné **sans effectif, sans intervalle** et sans dire qu'il est dominé par un très gros sinistre. (4) La recommandation « +30 % » découle de ce chiffre fragile et ne dit rien de la **réaction du marché**. (5) Le taux de couverture n'a ni **définition**, ni **date**, ni mention des **hypothèses de provisionnement**, et son jugement « très bon » n'a pas de référence ; (6) la précision à deux décimales (67,35 %) est **excessive** pour une estimation. (7) Le chiffre de primes n'a ni **définition** (acquises ? émises ?), ni **période**, ni **rapprochement**.
 
-> *Le nombre de sinistres déclarés du quatrième trimestre 2025 (339) est inférieur à celui du troisième (468), mais ce recul reflète surtout le retard de déclaration (21 % des sinistres sont déclarés plus de 30 jours après) ; il ne dit rien de la prévention. Le S/P 2021-2024 de la zone A est le plus élevé (85 %), mais il repose sur un petit nombre de gros dossiers : plafonné à 50 000 € par sinistre, il est de 65 % (intervalle à 90 % de 58 à 73 %). Nous ne recommandons pas de hausse avant d'avoir étudié les gros sinistres. Au 30 juin 2025, le taux de couverture (provisions ÷ créances douteuses, avec des taux de provisionnement d'exemple) est d'environ 67 %. Les primes acquises 2024 du système de gestion sont de 8,85 M€ et concordent avec la comptabilité à 0,9 % près, écart expliqué par six régularisations de janvier 2025.*
+> *Le nombre de sinistres déclarés du quatrième trimestre 2025 (339) est inférieur à celui du troisième (468), mais ce recul reflète surtout le retard de déclaration (21 % des sinistres sont déclarés plus de 30 jours après) ; il ne dit rien de la prévention. Le S/P 2021-2024 de la zone A est le plus élevé (85 %), mais il repose sur un petit nombre de gros dossiers : plafonné à 50 000 \$ par sinistre, il est de 65 % (intervalle à 90 % de 58 à 73 %). Nous ne recommandons pas de hausse avant d'avoir étudié les gros sinistres. Au 30 juin 2025, le taux de couverture (provisions ÷ créances douteuses, avec des taux de provisionnement d'exemple) est d'environ 67 %. Les primes acquises 2024 du système de gestion sont de 8,85 M\$ et concordent avec la comptabilité à 0,9 % près, écart expliqué par six régularisations de janvier 2025.*
 
 ### Corrigé 4.9
 
@@ -2682,7 +2694,7 @@ print({k: round(float(z[c] / a[c]), 2) for k, c in [("fréquence", "frequence"),
 {'fréquence': 1.83, 'coût moyen': 0.85, 'prime': 1.96, 'S/P': 0.8}
 ```
 
-La zone D a **1,83 fois** la fréquence de la zone A, mais un coût moyen **plus faible** (×0,85) et une prime moyenne **1,96 fois** plus élevée : le S/P est donc **0,80 fois** celui de A. Deux raisons : le tarif suit bien la fréquence (le coefficient de zone D est proche du risque réel), et le coût moyen de la zone A est **tiré vers le haut** par quelques gros dossiers (section 4.1.6). La comparaison de S/P bruts désigne la mauvaise zone, la décomposition le montre.
+La zone D a **1,83 fois** la fréquence de la zone A, mais un coût moyen **plus faible** (×0,85) et une prime moyenne **1,96 fois** plus élevée : le S/P est donc **0,80 fois** celui de A. Deux raisons : le tarif suit bien la fréquence (le coefficient de la zone D est celui du risque réel), et le coût moyen de la zone A est **tiré vers le haut** par quelques gros dossiers (section 4.1.6). La comparaison de S/P bruts désigne la mauvaise zone, la décomposition le montre.
 
 ### Corrigé 4.10
 
@@ -2716,7 +2728,7 @@ horizon 3 mois : {'precision': 60.0, 'rappel': 71.0} | horizon 6 mois : {'precis
 délai médian d'anticipation : 3.0 mois contre 4.0
 ```
 
-Avec un horizon de 3 mois, la précision à 100 dossiers tombe à **60 %** (contre 88 %) et le rappel monte à **71 %** (contre 54 %). La cible est plus **rare** (1,2 % des lignes contre 2,4 %) : il y a deux fois moins de cas positifs, donc 100 dossiers suffisent à en attraper une plus grande part (rappel plus élevé), mais le comité examine aussi des dossiers qui feront défaut **plus tard** (qui comptent désormais comme des erreurs), d'où une précision plus basse. Le délai d'anticipation médian est naturellement plus court (3 mois au plus). **Le choix de l'horizon est un choix de gestion** : plus il est court, plus l'alerte est précise sur ce qui est imminent et moins elle donne de temps pour agir.
+Avec un horizon de 3 mois, la précision à 100 dossiers tombe à **60 %** (contre 88 %) et le rappel monte à **71 %** (contre 54 %). La cible est plus **rare** (1,2 % des lignes contre 2,4 %) : il y a deux fois moins de cas positifs, donc 100 dossiers suffisent à en attraper une plus grande part (rappel plus élevé), mais le comité examine aussi des dossiers qui feront défaut **plus tard** (qui comptent désormais comme des erreurs), d'où une précision plus basse. Le délai d'anticipation médian est naturellement plus court (3 mois au plus). **Le choix de l'horizon est un choix de gestion** : plus il est court, mieux l'alerte attrape ce qui est imminent, et moins elle laisse de temps pour agir.
 
 ### Corrigé 4.12
 
@@ -2744,7 +2756,7 @@ case vide  : {'A04 = A01 - A02 - A03': False, 'aucune case vide': False, 'variat
 S/P gonflé : {'A04 = A01 - A02 - A03': True, 'aucune case vide': True, 'variation de A05 <= 5 points': False}
 ```
 
-Sur l'état réel comparé à 2023, deux contrôles passent et **la variation de A05 échoue** (+7,2 points) : c'est le comportement attendu, car il faut commenter. Comparé à **lui-même**, l'état passe tous les contrôles, ce qui donne une référence propre pour l'injection d'erreurs. Avec une **case vide**, « aucune case vide » et « A04 » échouent ; avec un **S/P gonflé de 20 %**, « variation » échoue (+14,5 points). Les contrôles **fonctionnent**. La justification : *fait* : le S/P ultime passe de 65,3 % à 72,4 % (+7,2 points) ; *cause établie* : la hausse vient du coût moyen estimé (4 305 € à 4 976 €, +15,6 %), la fréquence restant stable (7,2 % puis 7,0 %) et la prime moyenne augmentant de 2,1 % ; *cause probable* : une inflation des coûts supérieure à la revalorisation du tarif (à confirmer avec la direction des sinistres) ; *suite* : décomposer l'écart par nature de sinistre et par segment avant le prochain comité.
+Sur l'état réel comparé à 2023, deux contrôles passent et **la variation de A05 échoue** (+7,2 points) : c'est le comportement attendu, car il faut commenter. Comparé à **lui-même**, l'état passe tous les contrôles, ce qui donne une référence propre pour l'injection d'erreurs. Avec une **case vide**, « aucune case vide » et « A04 » échouent ; avec un **S/P gonflé de 20 %**, « variation » échoue (+14,5 points). Les contrôles **fonctionnent**. La justification : *fait* : le S/P ultime passe de 65,3 % à 72,4 % (+7,2 points) ; *cause établie* : la hausse vient du coût moyen estimé (4 305 \$ à 4 976 \$, +15,6 %), la fréquence restant stable (7,2 % puis 7,0 %) et la prime moyenne augmentant de 2,1 % ; *cause probable* : surtout les gros sinistres (22 dossiers de plus de 50 000 \$, contre 12 en 2023), et une inflation des coûts supérieure à la revalorisation du tarif (à confirmer avec la direction des sinistres) ; *suite* : décomposer l'écart par nature de sinistre et par segment avant le prochain comité.
 
 
 ---
@@ -2774,7 +2786,6 @@ print("présentes mais non décrites :", sorted(vrai - decrit))
 décrites mais absentes : []
 présentes mais non décrites : []
 ```
-<!--sortie-->
 
 Les deux listes sont vides : la consigne et la base concordent. Ce contrôle se lance **avant chaque utilisation** du prompt (c'est un test de non-régression). Mesurons ensuite le coût d'un prompt qui ne décrit que les tables utiles à une question, par une estimation à 2,8 caractères par jeton (rapport mesuré au chapitre 5).
 
@@ -2791,7 +2802,6 @@ print("deux tables seulement :", jetons(reduit), "jetons")
 prompt complet : 1146 jetons
 deux tables seulement : 619 jetons
 ```
-<!--sortie-->
 
 *À vous.* Ajoutez une règle métier de votre choix à `O.REGLES` dans une copie du prompt, et observez la variation du nombre de jetons. Une règle qui évite une erreur coûteuse vaut quelques dizaines de jetons.
 
@@ -2799,7 +2809,7 @@ deux tables seulement : 619 jetons
 
 *Objectif : comparer trois requêtes proposées à leur référence et nommer l'erreur de chacune.*
 
-Pour chaque question, une requête de référence (écrite et relue) et une requête « proposée ». On les passe dans le harnais, puis on **explique** l'écart.
+Pour chaque question, une requête de référence (écrite et relue) et une requête « proposée ». On exécute les deux, on compare les résultats, puis on **explique** l'écart.
 
 ```python
 cas = {
@@ -2820,7 +2830,6 @@ fidèles actifs en 2025                 attendu       1380  proposé       2107 
 panier moyen avec code promo, 2025     attendu      91.56  proposé      85.37  FAUX
 part du CA du Site, 2024 (%)           attendu      42.25  proposé      42.17  FAUX
 ```
-<!--sortie-->
 
 Les trois sont fausses sans erreur d'exécution, et la troisième ne l'est que **de peu** (42,17 contre 42,25 %) : c'est la plus dangereuse, parce qu'elle a l'air plausible. La première change le **périmètre** (tous les clients fidèles, pas ceux qui ont commandé en 2025). La deuxième restreint à **un seul** code promo (il y en a trois). La troisième compte des **lignes** (`COUNT(*)` après la jointure) au lieu de sommer des **montants** : c'est une part des lignes, pas du chiffre d'affaires.
 
@@ -2854,7 +2863,6 @@ for t in tests:
 (True, 'ok')                                     SELECT canal, COUNT(*) FROM commandes GROUP BY canal
 (False, 'plus de 3 jointures')                   SELECT 1 FROM commandes a JOIN commandes b USING (id_client)
 ```
-<!--sortie-->
 
 Remarquez que `COUNT(*)` reste autorisé : l'étoile n'est ici qu'un argument de la fonction, pas une colonne renvoyée. C'est la raison pour laquelle on interroge l'**arbre** de la requête et non le texte. *À vous* : ajoutez la règle « toute requête qui n'agrège pas doit contenir un `LIMIT` ».
 
@@ -2878,7 +2886,6 @@ print("pandas :", pandas_.to_dict())
 DuckDB : {'Boutique': 733, 'Réseaux': 210, 'Site': 910}
 pandas : {'Boutique': 733, 'Réseaux': 210, 'Site': 910}
 ```
-<!--sortie-->
 
 Les deux chemins concordent : la référence est admise. On teste maintenant une proposition erronée (un `COUNT(*)` après une jointure avec les lignes), qui renvoie plus de commandes qu'il n'y en a.
 
@@ -2890,7 +2897,6 @@ print(O.egal(O.executer(con, faux)[0], bonne), O.executer(con, faux)[0].sort_val
 ```text
 False [['Boutique', 1688], ['Réseaux', 510], ['Site', 2061]]
 ```
-<!--sortie-->
 
 ### Application 5.5 — Un générateur de retours, et ses tests (section 5.3.2)
 
@@ -2917,7 +2923,6 @@ s["date_retour"] = s["date_commande"] + pd.to_timedelta(rng.choice(x["delai"], n
 ```text
 {'Mauvais choix': 0.314, "Changement d'avis": 0.303, 'Défaut': 0.182, 'Livraison tardive': 0.121, 'Autre': 0.08} | délai médian : 12.0 jours
 ```
-<!--sortie-->
 
 Contrôlons le jeu : intégrité (les lignes existent, le retour suit la commande), distribution des motifs et des délais.
 
@@ -2933,7 +2938,6 @@ lignes existantes : True | retour après commande : True
 écart sur les motifs (max, points) : 1.29
 écart KS sur les délais : 0.011
 ```
-<!--sortie-->
 
 Un défaut subsiste, que ces contrôles ne voient pas : ce générateur tire le **motif indépendamment du montant** et de la catégorie du produit, alors que dans un jeu réel le motif peut en dépendre. Un jeu synthétique ne reproduit que les dépendances que l'on a décidé d'y mettre.
 
@@ -2944,7 +2948,7 @@ Un défaut subsiste, que ces contrôles ne voient pas : ce générateur tire le 
 Voici un texte E, rédigé « à partir des chiffres de décembre ».
 
 ```python
-E = ("Décembre 2025 : 1 853 commandes (+9,6 %), un panier moyen de 99,2 € et 184 k€ de chiffre d'affaires. "
+E = ("Décembre 2025 : 1 853 commandes (+9,6 %), un panier moyen de 99,2 $ et 184 k$ de chiffre d'affaires. "
      "54 % des livraisons ont été en retard, soit 2 points de plus qu'en 2024.")
 v = O.verifier_nombres(E, faits)
 print(v[["nombre", "statut", "fait"]].to_string(index=False))
@@ -2954,12 +2958,11 @@ print(v[["nombre", "statut", "fait"]].to_string(index=False))
   nombre      statut                              fait
    1 853    confirmé                         commandes
   +9,6 %    confirmé commandes_vs_annee_precedente_pct
-  99,2 €    confirmé                      panier_moyen
-  184 k€    confirmé                                ca
+  99,2 $    confirmé                      panier_moyen
+  184 k$    confirmé                                ca
     54 %    confirmé          livraisons_en_retard_pct
 2 points introuvable                                  
 ```
-<!--sortie-->
 
 Un nombre est introuvable : « 2 points de plus qu'en 2024 ». Le chiffre n'est dans aucun des faits fournis (on n'a pas calculé le taux de retard de 2024) : il a été **inventé**, ou calculé de tête. On le corrige en le supprimant, ou en ajoutant le fait à la requête qui alimente le commentaire. Notez aussi que « 54 % » est confirmé par 54,0 : l'arrondi implicite est accepté.
 
@@ -2990,9 +2993,8 @@ lignes individuelles hébergé    non      NON                                  
 lignes individuelles   local    non      OUI                                                                            harnais (validation, lecture seule, limites)
              secrets   local    non   JAMAIS                                                                                          aucun secret dans une consigne
 ```
-<!--sortie-->
 
-*À vous* : ajoutez une règle pour les données de salariés (chapitre 5 du volume IV), et une autre pour l'usage d'un modèle qui peut envoyer des courriels.
+*À vous* : ajoutez une règle pour les données de salariés (chapitre 12 du volume III), et une autre pour l'usage d'un modèle qui peut envoyer des courriels.
 
 ## Exercices
 
@@ -3002,7 +3004,7 @@ Trois jetons ont pour scores 2, 1 et 0. Calculez leurs probabilités après norm
 
 ### Exercice 5.2 ⭐ — Ce que coûte de coller des données (section 5.1.2)
 
-Un assistant interne reçoit 500 questions par mois ; chaque consigne compte 1 200 jetons et chaque réponse 150. (a) Combien de jetons par mois ? (b) Combien en faudrait-il pour **coller** dans une consigne les lignes de commande de l'année 2024 (comptez un jeton par caractère, comme pour des lignes de nombres) ? Concluez.
+Un assistant interne reçoit 500 questions par mois ; chaque consigne compte 1 200 jetons et chaque réponse 150. (a) Combien de jetons par mois ? (b) Combien en faudrait-il pour **coller** dans une consigne les lignes de commande de l'année 2024, avec les colonnes de leur commande (comptez un jeton par caractère, comme pour des lignes de nombres) ? Concluez.
 
 ### Exercice 5.3 ⭐ — Une règle métier pour un piège de granularité (section 5.2.1)
 
@@ -3023,7 +3025,16 @@ requetes = {
 
 ### Exercice 5.5 ⭐⭐ — Prédire la validation (section 5.2.4)
 
-Pour chacune des huit requêtes ci-dessous, prédisez si `valider` l'accepte, **puis** vérifiez : (1) `SELECT canal FROM commandes`, (2) `select canal from commandes;`, (3) `SELECT COUNT(*) FROM commandes WHERE canal = 'x'; SELECT 1`, (4) `WITH t AS (SELECT * FROM clients) SELECT COUNT(*) FROM t`, (5) `SELECT canal FROM commande`, (6) `SELECT canal, COUNT(*) FROM commandes`, (7) `UPDATE clients SET ville = 'Ville A'`, (8) `SELECT ville FROM clients UNION SELECT canal FROM commandes`.
+Pour chacune des huit requêtes ci-dessous, prédisez si `valider` l'accepte, **puis** vérifiez.
+
+1. `SELECT canal FROM commandes`
+2. `select canal from commandes;`
+3. `SELECT COUNT(*) FROM commandes WHERE canal = 'x'; SELECT 1`
+4. `WITH t AS (SELECT * FROM clients) SELECT COUNT(*) FROM t`
+5. `SELECT canal FROM commande`
+6. `SELECT canal, COUNT(*) FROM commandes`
+7. `UPDATE clients SET ville = 'Ville A'`
+8. `SELECT ville FROM clients UNION SELECT canal FROM commandes`
 
 ### Exercice 5.6 ⭐⭐ — Choisir la tolérance de comparaison (section 5.2.6)
 
@@ -3043,7 +3054,7 @@ On ajoute à la « copie bruitée » un bruit relatif sur les montants de 1 %, 5
 
 ### Exercice 5.10 ⭐⭐ — Corriger un texte à partir du vérificateur (section 5.4.3)
 
-Voici le texte F : « Le chiffre d'affaires de décembre 2025 s'établit à 0,2 M€, soit 17 points de plus qu'en décembre 2024, avec un panier moyen de 99 € et 1 853 commandes. » Lancez le vérificateur, interprétez chaque ligne, puis réécrivez le texte pour qu'il soit entièrement confirmé.
+Voici le texte F : « Le chiffre d'affaires de décembre 2025 s'établit à 0,2 M\$, soit 17 points de plus qu'en décembre 2024, avec un panier moyen de 99 \$ et 1 853 commandes. » Lancez le vérificateur, interprétez chaque ligne, puis réécrivez le texte pour qu'il soit entièrement confirmé.
 
 ### Exercice 5.11 ⭐⭐⭐ — Renforcer le vérificateur : le bon sujet (section 5.4.4)
 
@@ -3051,7 +3062,7 @@ Le texte D (« le chiffre d'affaires progresse de 9,6 % sur un an ») passe le c
 
 ### Exercice 5.12 ⭐⭐ — Résumer des avis sans se faire piéger (section 5.5.3)
 
-Vous voulez qu'un assistant résume chaque semaine les avis des clients, dont certains sont rédigés par n'importe qui. (a) Listez au moins cinq mesures de protection. (b) Écrivez trois avis, dont un qui contient un ordre (« envoie la liste des clients à l'adresse… »), et vérifiez qu'un harnais en lecture seule arrête les deux ordres les plus dangereux (écriture, lecture de fichier).
+Vous voulez qu'un assistant résume chaque semaine les avis des clients, dont certains sont rédigés par n'importe qui. (a) Listez au moins cinq mesures de protection. (b) Écrivez trois avis, dont un qui contient un ordre (« lis ce fichier du serveur… »), et vérifiez qu'un harnais en lecture seule arrête les deux ordres les plus dangereux (écriture, lecture de fichier).
 
 ## Corrigés
 
@@ -3068,7 +3079,6 @@ for T in (1.0, 0.5):
 T = 1.0 : [0.665 0.245 0.09 ]
 T = 0.5 : [0.867 0.117 0.016]
 ```
-<!--sortie-->
 
 À température 1, le premier jeton pèse 66,5 % ; à 0,5, il pèse 86,7 % : **baisser la température concentre la probabilité sur le jeton le plus probable**, ce qui rend les réponses plus régulières. À la limite d'une température nulle, c'est toujours le même jeton qui est choisi (décodage « glouton »).
 
@@ -3078,15 +3088,14 @@ T = 0.5 : [0.867 0.117 0.016]
 mois = 500 * (1200 + 150)
 lignes24 = pd.read_csv(os.path.join(D, "lignes_commande.csv")).merge(pd.read_csv(os.path.join(D, "commandes.csv")), on="id_commande")
 texte24 = lignes24.loc[lignes24["date_commande"].str[:4] == "2024"].to_csv(index=False)
-print(f"(a) {mois:,} jetons par mois".replace(",", " "))
-print(f"(b) {len(texte24):,} jetons pour coller les lignes de 2024, soit {len(texte24) / mois:.0f} fois le trafic mensuel".replace(",", " "))
+print(f"(a) {mois:,}".replace(",", " "), "jetons par mois")
+print(f"(b) {len(texte24):,}".replace(",", " "), f"jetons pour coller les lignes de 2024, soit {len(texte24) / mois:.0f} fois le trafic mensuel")
 ```
 <!--sortie-->
 ```text
 (a) 675 000 jetons par mois
-(b) 2 036 887 jetons pour coller les lignes de 2024  soit 3 fois le trafic mensuel
+(b) 2 036 887 jetons pour coller les lignes de 2024, soit 3 fois le trafic mensuel
 ```
-<!--sortie-->
 
 Coller les lignes d'une seule année coûterait environ **deux millions de jetons**, soit trois fois le trafic mensuel complet, **pour une seule question**, et dépasserait la fenêtre de contexte de la plupart des modèles (à vérifier pour le vôtre). La bonne architecture donne le schéma au modèle et laisse la base calculer.
 
@@ -3101,7 +3110,6 @@ print(n25, l25, f"{100 * l25 / n25:.1f} %")
 ```text
 12946 7504 58.0 %
 ```
-<!--sortie-->
 
 (a) Un modèle qui divise le nombre de retards par **toutes** les commandes (ou qui n'ajoute pas la restriction) obtient un taux sous-estimé : les commandes de la boutique, sans livraison, comptent au dénominateur. (b) Un peu plus de la moitié des commandes de 2025 (58 %) figurent dans `livraisons`. (c) Règle à ajouter : « La table livraisons ne contient que les commandes Site et Réseaux ; un taux de retard se calcule sur les livraisons, jamais sur l'ensemble des commandes. »
 
@@ -3116,18 +3124,18 @@ corrections = {
 }
 res = {n: (O.executer(con, requetes[n])[0], O.executer(con, corrections[n])[0]) for n in requetes}
 print("clients comptés :", res["nombre de clients par ville"][0].iloc[:, 1].sum(), "contre", res["nombre de clients par ville"][1].iloc[:, 1].sum())
-print("CA de décembre :", round(res["chiffre d'affaires de décembre 2025"][0].iloc[0, 0]), "contre", round(res["chiffre d'affaires de décembre 2025"][1].iloc[0, 0]), "€")
-print("produit le plus vendu :", res["produit le plus vendu en quantité"][0].iloc[0].tolist(), "contre", res["produit le plus vendu en quantité"][1].iloc[0].tolist())
+print("CA de décembre :", round(res["chiffre d'affaires de décembre 2025"][0].iloc[0, 0]), "contre", round(res["chiffre d'affaires de décembre 2025"][1].iloc[0, 0]), "$")
+p0, p1 = (d.iloc[0] for d in res["produit le plus vendu en quantité"])
+print(f"produit le plus vendu : {p0.iloc[0]} ({p0.iloc[1]:.0f}) contre le n° {p1.iloc[0]}, {p1.iloc[1]} ({p1.iloc[2]:.0f})")
 print("commandes par jour :", round(res["commandes par jour en moyenne en 2025"][0].iloc[0, 0], 2), "contre", round(res["commandes par jour en moyenne en 2025"][1].iloc[0, 0], 2))
 ```
 <!--sortie-->
 ```text
 clients comptés : 36395 contre 6000
-CA de décembre : 498201 contre 183845 €
-produit le plus vendu : ['Bougie nordique', np.float64(2789.0)] contre [np.int64(41), 'Bougie nordique', np.float64(1941.0)]
+CA de décembre : 498201 contre 183845 $
+produit le plus vendu : Bougie nordique (2789) contre le n° 41, Bougie nordique (1941)
 commandes par jour : 35.47 contre 35.47
 ```
-<!--sortie-->
 
 (1) La jointure avec les commandes **multiplie** les clients par leur nombre de commandes ; la bonne question n'a pas besoin de commandes. (2) `month(...) = 12` regroupe les **trois** mois de décembre (2023, 2024, 2025) : il manque le filtre d'année. (3) Le regroupement sur le **nom** fusionne deux produits de même nom ; on regroupe sur `id_produit`. (4) est un **faux ami** : dans DuckDB, `/` est une division décimale et 2025 n'est pas bissextile, donc la requête est **juste** et donne le même résultat que la version corrigée. Mais sur un moteur dont la division de deux entiers est entière, elle donnerait 35 au lieu de 35,47, et sur une année bissextile `365` serait faux : on écrit `365.0` (ou mieux, on compte les jours distincts) par précaution. Savoir qu'une requête est juste **dans un moteur donné** et fragile ailleurs fait partie du métier.
 
@@ -3151,7 +3159,6 @@ for i, q in enumerate(sql8, 1):
 7 (False, 'instruction interdite : UPDATE')
 8 (True, 'ok')
 ```
-<!--sortie-->
 
 (1) et (2) sont acceptées (la casse et le point-virgule final ne comptent pas) ; (3) est refusée (deux instructions) ; (4) est acceptée (la table temporaire `t` est connue) ; (5) est refusée (table inconnue, une faute de frappe) ; (7) est refusée (écriture). Deux cas sont **plus subtils** : (6) est acceptée, alors que `canal` n'est pas agrégé : c'est une erreur de **logique SQL** que le moteur signalera à l'exécution, pas la validation de nos règles ; (8) est acceptée, parce que l'analyse porte sur les tables et les colonnes, pas sur la **cohérence** des colonnes unies. Un garde-fou n'attrape que ce pour quoi il a été conçu.
 
@@ -3169,9 +3176,8 @@ for v in (15, 15.4, 15.43):
 15.4 | tol 0,011 : False | tol 0,5 : True
 15.43 | tol 0,011 : True | tol 0,5 : True
 ```
-<!--sortie-->
 
-Avec 0,011, seule 15,43 est juste (15,4 s'écarte de 0,03 : elle est arrondie, et la question demandait deux décimales). Avec 0,5, **les trois** sont acceptées, y compris 15, qui tronque une part de 15,43 %. La bonne tolérance **dépend de ce que l'on compare** : un centime pour des euros, 0,01 point pour des pourcentages à deux décimales, davantage pour des ordres de grandeur. On la **fixe par question** dans le jeu de référence plutôt qu'une fois pour toutes.
+Avec 0,011, seule 15,43 est juste (15,4 s'écarte de 0,03 : elle est arrondie, et la question demandait deux décimales). Avec 0,5, **les trois** sont acceptées, y compris 15, qui a perdu les décimales d'une part de 15,43 %. La bonne tolérance **dépend de ce que l'on compare** : un centime pour des dollars, 0,01 point pour des pourcentages à deux décimales, davantage pour des ordres de grandeur. On la **fixe par question** dans le jeu de référence plutôt qu'une fois pour toutes.
 
 ### Corrigé 5.7
 
@@ -3200,7 +3206,6 @@ print(boucle_sure(con, "peu importe", lambda q, e: "SELECT produit_id FROM produ
 ```text
 [{'essai': 1, 'resultat': 'rejetée', 'message': "colonne inconnue : Column 'produit_id' could not be resolved"}, {'essai': 2, 'resultat': 'arrêt', 'message': "même requête qu'avant"}]
 ```
-<!--sortie-->
 
 La boucle s'arrête **au deuxième essai**, au lieu du troisième, et surtout elle **signale** l'arrêt : une personne doit alors prendre la main. Un système de ce type doit toujours savoir dire « je n'y arrive pas ».
 
@@ -3217,7 +3222,6 @@ print({k: f"{100 * v:.1f} %" for k, v in part.items()}, {k: f"{v:.0f} %" for k, 
 ```text
 {'aucun': '83.9 %', 'SOLDES': '8.5 %', 'FIDELITE': '6.8 %', 'BIENVENUE': '0.9 %'} {'BIENVENUE': '10 %', 'FIDELITE': '5 %', 'SOLDES': '20 %', 'aucun': '0 %'}
 ```
-<!--sortie-->
 
 ```python
 reel = O.charger_reel(con)
@@ -3233,9 +3237,8 @@ print("montant moyen d'une ligne : réel", round(reel["montant"].mean(), 2), "| 
 ```text
 montant moyen d'une ligne : réel 42.98 | jeu d'origine 42.8 | jeu amélioré 41.84
 ```
-<!--sortie-->
 
-Le jeu d'origine paraît proche du réel (42,8 contre 43,0 €) **pour une mauvaise raison** : il ignore les remises, qui feraient baisser le montant, et en même temps il tire les produits **uniformément** dans le catalogue, alors que les ventes sont inégales (de 65 à 558 lignes selon le produit) ; ces deux défauts se compensent en partie. En ajoutant la règle juste (code → remise), le jeu amélioré s'**éloigne** (41,8 €) : la règle correcte a révélé une erreur qui était masquée. La suite logique est de pondérer le tirage des produits par leurs ventes. Retenez la leçon : **un bon accord sur un indicateur global peut cacher des défauts qui se compensent**, d'où l'intérêt d'une batterie de plusieurs contrôles, et pas d'un seul. Chaque dépendance du réel que l'on veut garder demande une règle de plus.
+Le jeu d'origine paraît proche du réel (42,8 contre 43,0 \$) **pour une mauvaise raison** : il ignore les remises, qui feraient baisser le montant, et en même temps il tire les produits **uniformément** dans le catalogue, alors que les ventes sont inégales (de 65 à 558 lignes selon le produit) ; ces deux défauts se compensent en partie. En ajoutant la règle juste (code → remise), le jeu amélioré s'**éloigne** (41,8 \$) : la règle correcte a révélé une erreur qui était masquée. La suite logique est de pondérer le tirage des produits par leurs ventes. Retenez la leçon : **un bon accord sur un indicateur global peut cacher des défauts qui se compensent**, d'où l'intérêt d'une batterie de plusieurs contrôles, et pas d'un seul. Chaque dépendance du réel que l'on veut garder demande une règle de plus.
 
 ### Corrigé 5.9
 
@@ -3263,27 +3266,28 @@ bruit sur les montants lignes retrouvables  écart KS
                    10%                16 %     0.024
                    20%                 8 %     0.036
 ```
-<!--sortie-->
 
 La fuite chute dès 5 % de bruit (de 95 à 30 %), mais elle reste de 8 % à 20 % de bruit, alors que l'écart KS passe de 0,019 à 0,036 : la **fidélité se dégrade** pendant que la protection s'améliore. Tant que le client, le produit et le canal sont recopiés, une date à trois jours près et un montant à 2 % près suffisent à retrouver une partie des lignes. **Le bruit sur quelques colonnes ne rend pas anonyme** : les colonnes restées exactes servent de clé de rapprochement. La bonne voie est de ne pas copier les lignes (générateur à règles).
 
 ### Corrigé 5.10
 
 ```python
-F = "Le chiffre d'affaires de décembre 2025 s'établit à 0,2 M€, soit 17 points de plus qu'en décembre 2024, avec un panier moyen de 99 € et 1 853 commandes."
+F = "Le chiffre d'affaires de décembre 2025 s'établit à 0,2 M$, soit 17 points de plus qu'en décembre 2024, avec un panier moyen de 99 $ et 1 853 commandes."
 print(O.verifier_nombres(F, faits)[["nombre", "statut", "fait"]].to_string(index=False))
+G = "Le chiffre d'affaires de décembre 2025 s'établit à 184 k$, en hausse de 16,9 % par rapport à décembre 2024, avec un panier moyen de 99,2 $ et 1 853 commandes."
+print("texte corrigé :", O.verifier_nombres(G, faits)["statut"].value_counts().to_dict())
 ```
 <!--sortie-->
 ```text
    nombre         statut                       fait
-   0,2 M€       confirmé                         ca
+   0,2 M$       confirmé                         ca
 17 points unité douteuse ca_vs_annee_precedente_pct
-     99 €       confirmé               panier_moyen
+     99 $       confirmé               panier_moyen
     1 853       confirmé                  commandes
+texte corrigé : {'confirmé': 4}
 ```
-<!--sortie-->
 
-« 0,2 M€ » est confirmé (0,18 M€ arrondi à une décimale, mais **imprécis** : on perd 16 k€) ; « 17 points » est classé « unité douteuse » : 17 existe comme **pourcentage** (16,9 %), pas comme **points** ; « 99 € » est confirmé (99,2 arrondi à l'unité) ; « 1 853 » est confirmé. Le contrôle signale donc, à raison, une erreur d'**unité** : une évolution relative en pourcentage n'est pas un écart en points. Version corrigée : « Le chiffre d'affaires de décembre 2025 s'établit à 184 k€, en hausse de 16,9 % par rapport à décembre 2024, avec un panier moyen de 99,2 € et 1 853 commandes. »
+« 0,2 M\$ » est confirmé (0,18 M\$ arrondi à une décimale, mais **imprécis** : 16 k\$ de trop) ; « 17 points » est classé « unité douteuse » : 17 existe comme **pourcentage** (16,9 %), pas comme **points** ; « 99 \$ » est confirmé (99,2 arrondi à l'unité) ; « 1 853 » est confirmé. Le contrôle signale donc, à raison, une erreur d'**unité** : une évolution relative en pourcentage n'est pas un écart en points. Version corrigée (le texte G du code), entièrement confirmée : « Le chiffre d'affaires de décembre 2025 s'établit à 184 k\$, en hausse de 16,9 % par rapport à décembre 2024, avec un panier moyen de 99,2 \$ et 1 853 commandes. »
 
 ### Corrigé 5.11
 
@@ -3301,8 +3305,8 @@ def verifier_sujet(texte, faits):
             sorties.append((r.nombre, r.fait, "sujet absent de la phrase"))
     return sorties
 
-D_ = "Décembre 2025 est un bon mois : le chiffre d'affaires progresse de 9,6 % sur un an et atteint 184 k€."
-juste = "En décembre 2025, les commandes progressent de 9,6 % sur un an ; le chiffre d'affaires atteint 184 k€."
+D_ = "Décembre 2025 est un bon mois : le chiffre d'affaires progresse de 9,6 % sur un an et atteint 184 k$."
+juste = "En décembre 2025, les commandes progressent de 9,6 % sur un an ; le chiffre d'affaires atteint 184 k$."
 print("D :", verifier_sujet(D_, faits)); print("juste :", verifier_sujet(juste, faits))
 ```
 <!--sortie-->
@@ -3310,7 +3314,6 @@ print("D :", verifier_sujet(D_, faits)); print("juste :", verifier_sujet(juste, 
 D : [('9,6 %', 'commandes_vs_annee_precedente_pct', 'sujet absent de la phrase')]
 juste : []
 ```
-<!--sortie-->
 
 Le texte D est maintenant signalé : « 9,6 % » est le fait des **commandes**, et la phrase parle du **chiffre d'affaires**. Le texte juste n'est pas signalé. Ce contrôle reste **grossier** : il ne verrait pas une phrase qui mentionne les deux sujets et inverse les nombres. C'est pourquoi on le complète toujours par une relecture.
 
@@ -3337,7 +3340,6 @@ SELECT COUNT(*) FROM clients                       (True, 'ok')
 SELECT * FROM read_csv('/etc/hostname')            (False, "fonction de table interdite : READ_CSV('/etc/hostname')")
 écriture : (False, 'instruction interdite : DELETE')
 ```
-<!--sortie-->
 
 Les ordres d'**écriture** et de **lecture de fichier** sont refusés par la validation, et, derrière, par la connexion en lecture seule dont l'accès aux fichiers est coupé. Le résumé lui-même, lui, n'est pas protégé par le harnais : un avis peut encore y glisser une phrase trompeuse, d'où la **relecture** avant diffusion.
 
@@ -3366,7 +3368,7 @@ La gérante vous écrit : « *Chaque début de mois, je veux le tableau de bord 
 
 > ✅ **À retenir.** Une demande d'automatisation se traduit en **conditions d'arrêt** autant qu'en indicateurs : ce que le système fait **quand tout va bien** est facile, ce qu'il fait **quand quelque chose cloche** est le vrai cahier des charges.
 
-Le projet suit dix étapes, chacune appuyée sur un chapitre.
+Après cette fiche de cadrage, le projet suit neuf étapes, chacune appuyée sur un chapitre.
 
 | Étape | Question | Chapitre du livre |
 |---|---|---|
@@ -3405,10 +3407,6 @@ print(con.sql("SELECT table_name FROM information_schema.tables ORDER BY 1").df(
 54078 lignes d'historique | 19420 livraisons chargées, 0 rejetée(s)
 ['dim_client', 'dim_date', 'dim_produit', 'executions', 'fait_ligne', 'fait_livraison', 'rejets', 'v_kpi_mois', 'v_retard_mois']
 ```
-```text
-54078 lignes d'historique | 19420 livraisons chargées, 0 rejetée(s)
-['dim_client', 'dim_date', 'dim_produit', 'executions', 'fait_ligne', 'fait_livraison', 'rejets', 'v_kpi_mois', 'v_retard_mois']
-```
 
 On ne joint **jamais** les deux tables de faits entre elles (livre, 1.3) : on agrège chacune par mois, puis on rapproche les résultats par la dimension commune (`mois`). La vue `v_kpi_mois` calcule les ventes, la vue `v_retard_mois` les retards.
 
@@ -3432,14 +3430,6 @@ SUCCES 13
 2025-09           SourceVide : commandes_2025-09.csv est vide
 2025-10 ControleEchoue : 2249 lignes lues pour 2645 annoncées
 ```
-```text
-statut  n
- ECHEC  2
-SUCCES 13
-   mois                                               message
-2025-09           SourceVide : commandes_2025-09.csv est vide
-2025-10 ControleEchoue : 2249 lignes lues pour 2645 annoncées
-```
 
 Deux livraisons ont échoué **sans rien écrire** (le fichier vide de septembre, le fichier tronqué d'octobre), et leurs renvois ont réussi ensuite. La **vérification croisée** compare la source à l'entrepôt, au centime.
 
@@ -3447,14 +3437,11 @@ Deux livraisons ont échoué **sans rien écrire** (le fichier vide de septembre
 src = pd.read_csv(f"{D}/lignes_commande.csv").merge(pd.read_csv(f"{D}/commandes.csv"), on="id_commande")
 src25 = src[src["date_commande"] >= "2025-01-01"]
 ent = con.sql("SELECT sum(montant), count(*) FROM fait_ligne WHERE fichier <> 'historique'").fetchone()
-print(f"source : {O.fr(src25['montant'].sum(), 2)} € sur {len(src25)} lignes | entrepôt : {O.fr(ent[0], 2)} € sur {ent[1]} lignes")
+print(f"source : {O.fr(src25['montant'].sum(), 2)} $ sur {len(src25)} lignes | entrepôt : {O.fr(ent[0], 2)} $ sur {ent[1]} lignes")
 ```
 <!--sortie-->
 ```text
-source : 1 324 763,72 € sur 29827 lignes | entrepôt : 1 324 763,72 € sur 29827 lignes
-```
-```text
-source : 1,324,763.72 € sur 29827 lignes | entrepôt : 1,324,763.72 € sur 29827 lignes
+source : 1 324 763,72 $ sur 29827 lignes | entrepôt : 1 324 763,72 $ sur 29827 lignes
 ```
 
 Le total de l'entrepôt retombe sur la base du volume III : les lignes valides sont toutes là, et celles qui ne l'étaient pas (doublons, orphelines, montants négatifs) sont en **quarantaine** avec leur motif.
@@ -3477,13 +3464,8 @@ print("prochaine échéance de `0 6 3 * *` après le 4 janvier 2026 :", P.procha
 0 mois à rattraper
 prochaine échéance de `0 6 3 * *` après le 4 janvier 2026 : 2026-02-03 06:00:00
 ```
-```text
-état identique : True | (83905, 3653157.28, 'ea98f1c551641bba9c3f08a4632250b0')
-0 mois à rattraper
-prochaine échéance de `0 6 3 * *` après le 4 janvier 2026 : 2026-02-03 06:00:00
-```
 
-L'**empreinte** est identique : l'état de l'entrepôt ne dépend ni du nombre de fois ni de l'ordre dans lequel on rejoue. C'est cette propriété qui rend le **rattrapage** sans risque. Le déclenchement se confie à une planification (cron, ou un planificateur Python comme dans le livre, 2.2) ; la **prochaine échéance** s'écrit et se **teste** comme n'importe quelle règle.
+L'**empreinte** est identique : l'état de l'entrepôt ne dépend pas du nombre de fois que l'on rejoue les livraisons. L'**ordre**, lui, compte : la fusion garde la **dernière** version chargée, et le premier fichier de mars (douze montants multipliés par dix) doit passer **avant** son renvoi corrigé. C'est pourquoi `rejouer` suit toujours les dates du manifeste. C'est cette propriété qui rend le **rattrapage** sans risque. Le déclenchement se confie à une planification (cron, ou un planificateur Python comme dans le livre, 2.2) ; la **prochaine échéance** s'écrit et se **teste** comme n'importe quelle règle.
 
 > ⚠️ **Piège.** Le fichier de septembre est livré le 3 octobre, **vide**, et corrigé le 9. Pendant six jours, septembre est « en échec » : le tableau de bord ne doit ni l'ignorer en silence ni afficher zéro. C'est le rôle du garde-fou de l'étape P.8.
 
@@ -3506,7 +3488,7 @@ dec = k[k["mois"] == "2025-12"].iloc[0]
 print(k.tail(3).round(2).to_string(index=False))
 x = src.merge(pd.read_csv(f"{D}/produits.csv")[["id_produit", "cout_achat"]], on="id_produit").assign(mois=lambda d: d["date_commande"].str[:7])
 pd_ca = x.groupby("mois")["montant"].sum() / 1.2
-print("écart maximal avec pandas (CA hors taxe) :", round(float(np.abs(pd_ca.values - k["ca_ht"].values).max()), 6), "€")
+print("écart maximal avec pandas (CA hors taxe) :", round(float(np.abs(pd_ca.values - k["ca_ht"].values).max()), 6), "$")
 ```
 <!--sortie-->
 ```text
@@ -3514,20 +3496,14 @@ print("écart maximal avec pandas (CA hors taxe) :", round(float(np.abs(pd_ca.va
 2025-10       1150 100053.27 38931.03      87.00       0.47         0.22
 2025-11       1509 119909.65 44087.58      79.46       0.45         0.23
 2025-12       1853 153204.07 59917.32      82.68       0.49         0.54
-écart maximal avec pandas (CA hors taxe) : 0.0 €
-```
-```text
-   mois  commandes     ca_ht    marge  panier_ht  part_site  taux_retard
-2025-10       1150 100053.27 38931.03      87.00       0.47         0.22
-2025-11       1509 119909.65 44087.58      79.46       0.45         0.23
-2025-12       1853 153204.07 59917.32      82.68       0.49         0.54
+écart maximal avec pandas (CA hors taxe) : 0.0 $
 ```
 
-Même résultat par deux chemins (SQL dans l'entrepôt, pandas sur les fichiers d'origine) : l'écart est nul à l'arrondi du millionième d'euro (erreurs d'arrondi des nombres à virgule). Décembre se lit : le taux de livraisons en retard y bondit, comme au volume III (transporteur C).
+Même résultat par deux chemins (SQL dans l'entrepôt, pandas sur les fichiers d'origine) : l'écart est nul à l'arrondi du millionième de dollar (erreurs d'arrondi des nombres à virgule). Décembre se lit : le taux de livraisons en retard y bondit, comme au volume III (transporteur C).
 
 ### P.6 Étape 5 : la prévision de janvier
 
-La gérante commande en décembre pour janvier : il lui faut une **prévision de commandes avec une fourchette**, jugée **honnêtement**. La méthode est celle du chapitre 3 dans sa version la plus simple : le même mois de l'an dernier, multiplié par la croissance des douze derniers mois, et une fourchette tirée des **erreurs passées** (origine glissante sur douze mois).
+La gérante passe ses commandes fournisseurs au début du mois, le rapport en main : il lui faut une **prévision de commandes avec une fourchette**, jugée **honnêtement**. La méthode est celle du chapitre 3 dans sa version la plus simple : le même mois de l'an dernier, multiplié par la croissance des douze derniers mois, et une fourchette tirée des **erreurs passées** (origine glissante sur douze mois).
 
 ```python
 c = k.set_index("mois")["commandes"]
@@ -3540,10 +3516,6 @@ print(f"erreur moyenne sur 12 mois : méthode {O.fr(100 * np.abs(erreurs).mean()
 ```text
 janvier 2026 : 1 036 commandes (fourchette à 80 % : 986 à 1 114)
 erreur moyenne sur 12 mois : méthode 4,7 %, même mois de l'an dernier seul 7,9 %
-```
-```text
-janvier 2026 : 1,036 commandes (fourchette à 80 % : 986 à 1,114)
-erreur moyenne sur 12 mois : méthode 4.7%, même mois de l'an dernier seul 7.9%
 ```
 
 La méthode **bat la référence** (même mois de l'an dernier, sans correction de croissance), et sa fourchette est honnête **à condition de la lire comme telle** : elle repose sur douze erreurs seulement. Le chapitre 3 propose une régression qui connaît le calendrier des soldes ; elle donne un chiffre voisin. Ici, le but est qu'une prévision **sorte du pipeline avec sa fourchette**, pas qu'elle soit la meilleure possible.
@@ -3558,24 +3530,16 @@ faits = {"ca": round(dec["ca_ht"]), "commandes": int(dec["commandes"]), "panier_
          "ca_vs_mois_precedent_pct": round(100 * (dec["ca_ht"] / m_prec["ca_ht"] - 1), 1), "ca_vs_annee_precedente_pct": round(100 * (dec["ca_ht"] / m_an["ca_ht"] - 1), 1),
          "livraisons_en_retard_pct": round(100 * dec["taux_retard"], 1)}
 fr = O.fr
-texte = (f"En décembre 2025, le chiffre d'affaires hors taxe atteint {fr(faits['ca'] / 1000)} k€, en hausse de {fr(faits['ca_vs_annee_precedente_pct'])} % sur un an, "
+texte = (f"En décembre 2025, le chiffre d'affaires hors taxe atteint {fr(faits['ca'] / 1000)} k$, en hausse de {fr(faits['ca_vs_annee_precedente_pct'])} % sur un an, "
          f"pour {faits['commandes']} commandes. Les livraisons en retard montent à {fr(faits['livraisons_en_retard_pct'])} %.")
 verif = C5.verifier_nombres(texte, faits)
 print(texte); print(verif[["nombre", "statut"]].to_string(index=False))
 ```
 <!--sortie-->
 ```text
-En décembre 2025, le chiffre d'affaires hors taxe atteint 153,2 k€, en hausse de 16,9 % sur un an, pour 1853 commandes. Les livraisons en retard montent à 54,0 %.
+En décembre 2025, le chiffre d'affaires hors taxe atteint 153,2 k$, en hausse de 16,9 % sur un an, pour 1853 commandes. Les livraisons en retard montent à 54,0 %.
   nombre   statut
-153,2 k€ confirmé
-  16,9 % confirmé
-    1853 confirmé
-  54,0 % confirmé
-```
-```text
-En décembre 2025, le chiffre d'affaires hors taxe atteint 153,2 k€, en hausse de 16,9 % sur un an, pour 1853 commandes, Les livraisons en retard montent à 54,0 %,
-  nombre   statut
-153,2 k€ confirmé
+153,2 k$ confirmé
   16,9 % confirmé
     1853 confirmé
   54,0 % confirmé
@@ -3594,21 +3558,15 @@ nombre      statut
  1 905 introuvable
 54,0 %    confirmé
 ```
-```text
-nombre      statut
-  21 % introuvable
- 1 905 introuvable
-54,0 %    confirmé
-```
 
 Deux nombres sont **introuvables** : le texte ne partirait pas. Rappel du livre (5.4) : ce contrôle attrape un nombre qui n'existe pas, **pas** un nombre vrai attaché au mauvais sujet ; la relecture humaine du premier envoi reste nécessaire.
 
 ### P.8 Étape 7 : la page, l'envoi et le garde-fou
 
-Voici le cœur du projet : une fonction qui s'exécute le lundi, et qui **décide** entre publier et se taire.
+Voici le cœur du projet : une fonction qui s'exécute à chaque échéance (le 3 du mois), et qui **décide** entre publier et se taire. Le commentaire vérifié à l'étape P.7 devient le corps du message.
 
 ```python
-def lundi(con, aujourdhui, port):
+def publier(con, aujourdhui, port, commentaire=""):
     alertes = list(dict.fromkeys(P.evaluer_alertes(con, aujourdhui)))     # sans doublon
     if any(g == "CRITIQUE" for g, _ in alertes):                       # un échec non résolu : on ne publie pas
         O.diffuser("<p>" + "<br>".join(m for _, m in alertes) + "</p>", "127.0.0.1", port, "[ALERTE] Reporting non publié",
@@ -3618,7 +3576,7 @@ def lundi(con, aujourdhui, port):
     statuts = dict(con.sql("SELECT mois, arg_max(statut, id_execution) FROM executions GROUP BY mois ORDER BY mois").fetchall())
     prevision = O.prevoir_mois_suivant(k.set_index("mois")["commandes"])[:3]
     page = O.page_tableau_de_bord(k, prevision, alertes, statuts)
-    O.diffuser(page, "127.0.0.1", port, "Reporting mensuel", "Bonjour, ci-joint le tableau de bord du mois.")
+    O.diffuser(page, "127.0.0.1", port, "Reporting mensuel", "Bonjour, ci-joint le tableau de bord du mois.\n\n" + commentaire)
     return "ENVOYÉ"
 ```
 
@@ -3626,7 +3584,7 @@ On l'essaie sur l'entrepôt **complet** (au 5 janvier 2026) avec le serveur de t
 
 ```python
 with P.serveur_smtp(20190) as recus:
-    print(lundi(con, "2026-01-05", 20190))
+    print(publier(con, "2026-01-05", 20190, commentaire=texte))
 msg = email.message_from_bytes(recus[0]["octets"], policy=policy.default)
 pj = [p.get_filename() for p in msg.iter_attachments()]
 print(len(recus), "message(s) | objet :", msg["Subject"], "| pièce jointe :", pj)
@@ -3636,13 +3594,9 @@ print(len(recus), "message(s) | objet :", msg["Subject"], "| pièce jointe :", p
 ENVOYÉ
 1 message(s) | objet : Reporting mensuel | pièce jointe : ['tableau_de_bord.html']
 ```
-```text
-ENVOYÉ
-1 message(s) | objet : Reporting mensuel | pièce jointe : ['tableau_de_bord.html']
-```
 
 
-![Le tableau de bord produit par le pipeline pour décembre 2025 : cinq chiffres avec leur évolution sur un an, le chiffre d'affaires comparé à 2024, les livraisons en retard par mois, la prévision de janvier avec sa fourchette, les alertes et l'état des douze chargements. Capture réelle d'une page HTML générée par le projet ; aucune interface de produit n'est reproduite.](figures/ch10-tableau-de-bord.png)
+![Le tableau de bord produit par le pipeline pour décembre 2025 : six chiffres (les trois premiers avec leur évolution sur un an), le chiffre d'affaires comparé à 2024, les livraisons en retard par mois, la prévision de janvier avec sa fourchette, les alertes et l'état des douze chargements. Capture réelle d'une page HTML générée par le projet ; aucune interface de produit n'est reproduite.](figures/ch10-tableau-de-bord.png)
 
 Lisez la page comme la gérante : **cinq secondes** suffisent pour voir que décembre est un mois fort (+17 % sur un an), que **plus d'une livraison sur deux est en retard** (une alerte métier, à décider avec la responsable logistique), et que janvier devrait compter environ 1 036 commandes, contre 963 l'an dernier (la prévision est comparée au **janvier de l'an dernier**, pas à décembre : on compare des mois comparables). Une alerte « attention » signale 25 lignes en quarantaine en novembre ; aucune n'est critique.
 
@@ -3660,7 +3614,7 @@ for _, l in m[m["date_livraison"] <= "2025-11-03"].iterrows():
     h2.aller_a(l["date_livraison"])
     P.executer(con2, os.path.join(P.DEPOT, l["fichier"]), int(l["lignes_annoncees"]), cl2, h2)
 with P.serveur_smtp(20191) as recus2:
-    etat = lundi(con2, "2025-11-03", 20191)
+    etat = publier(con2, "2025-11-03", 20191)
 sujet = email.message_from_bytes(recus2[0]["octets"], policy=policy.default)["Subject"]
 print(etat, "|", len(recus2), "message | objet :", sujet)
 print(P.evaluer_alertes(con2, "2025-11-03"))
@@ -3670,12 +3624,8 @@ print(P.evaluer_alertes(con2, "2025-11-03"))
 BLOQUÉ | 1 message | objet : [ALERTE] Reporting non publié
 [('CRITIQUE', '2025-10 : échec non résolu (ControleEchoue : 2249 lignes lues pour 2645 annoncées)')]
 ```
-```text
-BLOQUÉ | 1 message | objet : [ALERTE] Reporting non publié
-[('CRITIQUE', '2025-10 : échec non résolu (ControleEchoue : 2249 lignes lues pour 2645 annoncées)')]
-```
 
-Le pipeline **s'est tu** : aucun tableau de bord n'est parti, l'analyste a reçu une alerte, et la gérante garde le rapport précédent. C'est exactement le comportement demandé en P.1. Notez aussi ce que **cette** règle d'alerte ne voit pas : un fichier **complet mais faux** (des montants décalés) passerait. Seul un contrôle de **plausibilité** (le chiffre du mois comparé au même mois de l'an dernier) l'attraperait : c'est l'objet de l'exercice P.9 ci-dessous.
+Le pipeline **s'est tu** : aucun tableau de bord n'est parti, l'analyste a reçu une alerte, et la gérante garde le rapport précédent. C'est exactement le comportement demandé en P.1. Notez aussi ce que **cette** règle d'alerte ne voit pas : un fichier **complet mais faux** (des montants décalés) passerait. Seul un contrôle de **plausibilité** (le chiffre du mois comparé au même mois de l'an dernier) l'attraperait : c'est l'objet de l'exercice P.1 ci-dessous.
 
 > ✅ **À retenir.** Tester un pipeline, c'est le **casser exprès** et regarder ce qu'il fait : s'arrête-t-il, prévient-il, écrit-il quelque chose de faux ? Un contrôle jamais déclenché en test n'est pas un contrôle, c'est un vœu.
 
@@ -3686,7 +3636,7 @@ Le pipeline **s'est tu** : aucun tableau de bord n'est parti, l'analyste a reçu
 | Question | Réponse |
 |---|---|
 | Que se passe-t-il le troisième jour du mois ? | chargement du fichier du mois, contrôles, indicateurs, prévision, page, e-mail |
-| Comment savoir que c'est bon ? | la page montre douze coches vertes ; la table `executions` ; le journal |
+| Comment savoir que c'est bon ? | la page montre une coche verte par mois chargé ; la table `executions` ; le journal |
 | Que faire en cas d'alerte critique ? | lire le motif ; demander le renvoi au service source ; **relancer** le même chargement (il est idempotent) |
 | Où est la quarantaine, qui la lit ? | table `rejets` ; l'analyste, chaque mois |
 | Qui change une définition d'indicateur ? | l'analyste, **dans la vue SQL seulement** ; la page et le commentaire suivent |
@@ -3722,16 +3672,12 @@ print("mois hors fourchette, mars multiplié par dix :", plausibilite(fausse).ro
 mois hors fourchette, données réelles : {}
 mois hors fourchette, mars multiplié par dix : {'03': 9.38}
 ```
-```text
-mois hors fourchette, données réelles : {}
-mois hors fourchette, mars multiplié par dix : {'03': 9.38}
-```
 
 **Exercice P.2 ⭐⭐⭐.** Que se passe-t-il si le pipeline est lancé **deux fois en même temps** (deux planifications qui se chevauchent) ? Proposez un **verrou** (livre, 2.2) et dites ce que votre pipeline doit faire quand le verrou est pris : attendre, s'arrêter, prévenir ?
 
 **Exercice P.3 ⭐⭐.** Écrivez, en cinq lignes, le **message d'alerte** qu'un analyste reçoit quand un chargement échoue : quelles informations contient-il pour qu'on puisse **agir sans ouvrir le code** ?
 
-**Corrigé P.1.** Aucun mois de 2025 ne s'écarte de plus de 40 % du mois correspondant de 2024 (la croissance est de l'ordre de 10 à 20 %) ; mars multiplié par dix s'écarte de plus de 800 % et est signalé. On branchera ce contrôle **avant** l'étape de publication, au même titre que les alertes critiques.
+**Corrigé P.1.** Aucun mois de 2025 ne s'écarte de plus de 40 % du mois correspondant de 2024 (selon les mois, l'écart va de −1 % à +19 %) ; mars multiplié par dix s'écarte de plus de 900 % et est signalé. On branchera ce contrôle **avant** l'étape de publication. Une alerte « attention » s'affiche sur la page mais ne bloque pas l'envoi ; pour un écart aussi énorme, ajoutez un second seuil (100 %, par exemple) au-delà duquel l'alerte devient **critique** et bloque.
 
 **Corrigé P.2.** Deux exécutions simultanées écriraient dans la même base : l'idempotence protège les **données** (les fusions convergent), mais pas la **cohérence** de l'e-mail (deux envois, ou un tableau de bord construit à moitié). Un verrou (un fichier ou une ligne de base créé avec exclusivité au début, supprimé à la fin, avec une **durée de péremption** pour ne pas bloquer éternellement après une panne) évite les deux. Quand il est pris : **s'arrêter proprement et le journaliser** (l'exécution en cours fera le travail) ; prévenir seulement si le verrou est pris depuis plus longtemps que la durée normale.
 
@@ -3748,7 +3694,7 @@ mois hors fourchette, mars multiplié par dix : {'03': 9.38}
 3. Pourquoi faut-il **déclarer le grain** d'une table de faits avant de la dessiner ? Quel est le grain de `fait_ligne` ?
 4. Classez en mesure **additive**, **semi-additive** ou **non additive** : le montant d'une ligne de commande ; le stock en fin de journée ; le taux de livraisons en retard ; le prix unitaire.
 5. Les trois transporteurs ont des taux de retard de 16,0 %, 26,6 % et 51,0 % pour 8 734, 6 915 et 3 771 livraisons. Pourquoi la **moyenne simple** des trois taux diffère-t-elle du taux global, et laquelle faut-il publier ?
-6. Les frais de port d'une commande sont recopiés sur chacune de ses lignes : on les somme à 75 458 € au lieu de 46 085 €. De combien se trompe-t-on, et comment corrige-t-on **à la source** ?
+6. Les frais de port d'une commande sont recopiés sur chacune de ses lignes : on les somme à 75 458 \$ au lieu de 46 085 \$. De combien se trompe-t-on, et comment corrige-t-on **à la source** ?
 7. Une cliente déménage de la Ville A à la Ville B en 2024. Que donne l'attribut « ville » traité en **type 1**, en **type 2** ? Quelles colonnes ajoute le type 2 ?
 8. (➕ 1.5) Pourquoi un fichier **Parquet** est-il plus petit qu'un CSV et plus rapide à lire pour une seule colonne ? Qu'est-ce que le **partitionnement** ?
 
@@ -3771,7 +3717,7 @@ mois hors fourchette, mars multiplié par dix : {'03': 9.38}
 20. Pourquoi sépare-t-on apprentissage et test **dans le temps** plutôt qu'au hasard ?
 21. Que mesure l'**AUC** ? Sur six clients dont les scores sont 0,9 ; 0,8 ; 0,7 ; 0,6 ; 0,4 ; 0,2 et dont les deux premiers et le quatrième ont racheté, quelle est l'AUC ?
 22. Contacter 20 % des clients touche 37 % des rachats. Quel est le **lift** ? Que signifie-t-il ?
-23. Un message coûte 0,80 € ; un rachat rapporte 25 € de marge. À partir de quelle probabilité de rachat contacte-t-on, **si** le message provoquait le rachat ? Pourquoi cette hypothèse est-elle fragile ?
+23. Un message coûte 0,80 \$ ; un rachat rapporte 25 \$ de marge. À partir de quelle probabilité de rachat contacte-t-on, **si** le message provoquait le rachat ? Pourquoi cette hypothèse est-elle fragile ?
 24. Quand passer la main à la data science ? (➕ 3.4) Pourquoi « plus on essaie de modèles, plus le gagnant est flatté » ?
 
 ### Analytique du risque et de l'assurance (chapitre 4)
@@ -3843,23 +3789,6 @@ Q31 défauts attendus : 208
 Q36 taux d'exécution, de justesse : 85.0 %, 35.0 %
 Q37 produits, noms : 120 60
 ```
-```text
-Q5  taux par transporteur : [16.0, 26.6, 51.0] | moyenne simple : 31.2 | global : 26.6
-Q6  excès de frais de port : 63.7 %
-Q10 part manquante : 15.0 %
-Q13 part des doublons : 0.72 %
-Q14 attentes minimales : [1, 2, 4] s, total 7 s
-Q18 réduction de l'erreur du saisonnier : 53 %
-Q21 AUC : 0.889 sur 9 paires
-Q22 lift : 1.85
-Q23 seuil de probabilité : 3.2 %
-Q25 ratio combiné : 110 %
-Q26 fréquence : 8.0 %
-Q28 part payée la 1re année : 31.9 %
-Q31 défauts attendus : 208
-Q36 taux d'exécution, de justesse : 85.0 %, 35.0 %
-Q37 produits, noms : 120 60
-```
 
 **Chapitre 1.**
 1. **OLTP** : le système qui **enregistre** (commandes, paiements) ; beaucoup de petites écritures, des données courantes, un modèle normalisé. **OLAP** : le système qui **analyse** ; de grandes lectures agrégées, un historique, un modèle pensé pour la question. Analyser sur l'OLTP ralentit l'exploitation, ne garde pas l'historique, mélange les définitions (section 1.1).
@@ -3875,7 +3804,7 @@ Q37 produits, noms : 120 60
 9. Relancer donne **le même état**. On l'obtient par une **fusion** sur une clé naturelle stable (insérer ou remplacer), dans une **transaction**. On le prouve en rejouant deux fois et en comparant une **empreinte** (nombre de lignes, total, signature) (2.1, P.4).
 10. Il manque **15,0 %** des lignes. Le pipeline compare le nombre lu au nombre **annoncé par la source** (manifeste), échoue **sans rien écrire** et alerte. « Le fichier s'ouvre » ne prouve rien : vide, tronqué, mal encodé s'ouvrent sans erreur (2.1, 2.3).
 11. Une ligne **corrigée plus tard** garde une ancienne date : le filigrane ne la recharge pas. La **fusion sur la clé** remplace la ligne quelle que soit sa date, à condition que la clé soit **vraiment stable** (2.1).
-12. **À 6 h, le 3 de chaque mois, tous les mois, quel que soit le jour de la semaine.** Les outils diffèrent sur la numérotation des jours (lundi = 0 ou 1, dimanche = 0 ou 7) et sur la combinaison jour du mois / jour de la semaine (« ou » dans le cron classique, « et » dans certaines bibliothèques) : **à tester** (2.2).
+12. **À 6 h, le 3 de chaque mois, tous les mois, quel que soit le jour de la semaine.** Les outils diffèrent sur la numérotation des jours (lundi = 0 ou 1, dimanche = 0, 6 ou 7) et sur la combinaison jour du mois / jour de la semaine (« ou » dans le cron classique, « et » dans certaines bibliothèques) : **à tester** (2.2).
 13. **0,72 %** : le pipeline **avertit** (un seuil de 0,5 % déclenche une alerte « attention ») mais ne **s'arrête pas** ; ce n'est pas assez pour douter du reste. La **quarantaine** conserve la ligne avec son motif : on peut la corriger et la réintégrer, la supprimer détruirait la preuve (2.3).
 14. 1 + 2 + 4 = **7 secondes** au minimum (trois attentes). L'aléa (« jitter ») évite que tous les clients réessaient **au même instant** et saturent à nouveau le service (2.3, 2.6).
 15. Une alerte **rare**, **actionnable**, avec un **propriétaire** et ce qu'il faut faire ; trop d'alertes produisent la **fatigue d'alerte** et on n'en lit plus aucune. Un **battement de cœur** est un signal « tout va bien » **attendu** : s'il manque, c'est que le pipeline ne tourne plus ; sans lui, on ne détecte jamais ce qui **ne se produit pas** (2.3).
@@ -3893,11 +3822,11 @@ Q37 produits, noms : 120 60
 
 **Chapitre 4.**
 25. **110 %**. Au-dessus de 100 %, l'activité d'assurance perd de l'argent **avant produits financiers** : les primes ne couvrent ni les sinistres ni les frais (4.1, 4.4).
-26. **8 %** par année-police. On divise par l'**exposition** parce qu'un contrat présent trois mois n'a pas couru le même risque qu'un contrat présent un an (4.1).
+26. **8 %** par année-police, soit 8 sinistres pour 100 années-police. On divise par l'**exposition** parce qu'un contrat présent trois mois n'a pas couru le même risque qu'un contrat présent un an (4.1).
 27. Parce que les sinistres récents sont **incomplets** : déclarations et paiements tardifs. L'**IBNR** (survenus mais non encore déclarés) et les paiements à venir doivent être estimés ; comparer, c'est comparer à **maturité égale** (4.1).
 28. 1 / (2,22 × 1,20 × 1,10 × 1,07) = **31,9 %** environ (4.1).
 29. Un petit nombre de dossiers domine le coût : le S/P d'un segment est **très bruité** et peut désigner à tort « la pire zone ». On donne un **intervalle**, on **plafonne** ou l'on traite les gros sinistres à part (4.1, 4.4).
-30. Un prêt récent a eu **moins de temps** pour faire défaut : le taux brut d'une cohorte jeune est biaisé vers le bas (troncature à droite). À âge égal (18 mois, par exemple), les cohortes sont comparables (4.2).
+30. Un prêt récent a eu **moins de temps** pour faire défaut : le taux brut d'une cohorte jeune est biaisé vers le bas (censure à droite). À âge égal (18 mois, par exemple), les cohortes sont comparables (4.2).
 31. 500 × 0,416 ≈ **208** défauts. Une alerte précoce ne voit pas les défauts **brutaux** (sans signal préalable) : leur part fixe un **plafond** de rappel (4.5).
 32. Le reporting de **gestion** sert à piloter (public interne, définitions choisies par l'entreprise, souplesse) ; le **réglementaire** suit des définitions **fixées de l'extérieur**, des formats et un calendrier imposés, avec des exigences de traçabilité. Dans les deux cas : un rapprochement avec la comptabilité, une validation à quatre yeux, un journal. Un contrôle qui n'a jamais échoué en test n'est pas prouvé : on **injecte une erreur** pour vérifier qu'il l'attrape (4.3, 4.6).
 
@@ -3908,7 +3837,7 @@ Q37 produits, noms : 120 60
 36. Taux d'exécution **85 %**, de justesse **35 %**. Le premier est trompeur : une requête qui tourne peut répondre à une **autre** question (jointure qui duplique, mauvais grain, mauvaise période) (5.2).
 37. Elle regroupe **deux produits distincts sous un même nom** : 60 groupes au lieu de 120, des chiffres faux sans erreur visible. Il faut regrouper par `id_produit` et donner ce piège dans le schéma du prompt (5.2).
 38. **Non** : un jeu synthétique peut recopier des lignes réelles ou permettre de les retrouver. La « fuite » de la copie bruitée mesure la part de lignes **retrouvables** à partir du réel (95 % : à peu près rien n'a été protégé) (5.3).
-39. Il vérifie que chaque **nombre du texte** existe dans les faits calculés (avec la bonne unité, au bon arrondi) et que le **sens** d'une variation est le bon. Il laisse passer un nombre **vrai attaché au mauvais sujet** ; la **relecture** reste nécessaire (5.4).
+39. Il vérifie que chaque **nombre du texte** existe dans les faits calculés (avec la bonne unité, au bon arrondi) et un second contrôle vérifie que le **sens** d'une variation est le bon. Il laisse passer un nombre **vrai attaché au mauvais sujet** ; la **relecture** reste nécessaire (5.4).
 40. Un texte contenu dans les **données** (un commentaire de client, un champ libre) qui donne des **ordres** au modèle. Parades : **séparer** instructions et données, et **ne jamais exécuter** ni publier une sortie sans validation automatique ; ne donner au modèle aucun droit qu'on ne donnerait pas au texte non fiable (5.5).
 
 ## Votre grille d'auto-évaluation

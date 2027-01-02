@@ -13,7 +13,7 @@ Usage : python build/outils_ch02.py generer   -> réécrit donnees/ch02-depot/ (
 
 VÉRITÉ PROGRAMMÉE DU DÉPÔT (donnees/ch02-depot/, graine 20250)
 ===============================================================
-Source : les lignes de commande 2025 de la boutique (29 827 lignes, 12 946 commandes, 1 324 763,72 € TTC, ce sont exactement les chiffres du volume III).
+Source : les lignes de commande 2025 de la boutique (29 827 lignes, 12 946 commandes, 1 324 763,72 $ TTC, ce sont exactement les chiffres du volume III).
 Un fichier par mois, `commandes_2025-MM.csv` (colonnes id_ligne, id_commande, date_commande, id_client, canal, id_produit, quantite, montant ; séparateur « , », UTF-8) et un
 manifeste `manifeste.csv` (fichier, date de livraison, nombre de lignes ANNONCÉ par l'exportateur). Défauts injectés :
   - mars    : première livraison avec 12 montants multipliés par 10 (erreur de saisie) ; `commandes_2025-03_v2.csv` renvoyé le 14 avril avec les bons montants ;
@@ -21,10 +21,10 @@ manifeste `manifeste.csv` (fichier, date de livraison, nombre de lignes ANNONCÉ
   - juillet : dates au format jj/mm/aaaa ;
   - août    : fichier encodé en cp1252 (latin-1) et non en UTF-8 ;
   - septembre : fichier VIDE (0 octet) ; `_v2` complet livré le 9 octobre ;
-  - octobre : fichier TRONQUÉ (85 % des lignes, dernière ligne coupée) ; `_v2` complet livré le 6 novembre ;
+  - octobre : fichier TRONQUÉ (les 2 249 premières lignes sur 2 645, soit 85 %, coupé net en fin de ligne) ; `_v2` complet livré le 6 novembre ;
   - novembre : 25 lignes en double exact ;
   - 18 lignes « orphelines » (client 90001-90018 absent du référentiel) et 9 montants négatifs (avoirs), répartis sur l'année, ajoutés AUX lignes d'origine.
-  Les lignes injectées portent des id_ligne ≥ 900001 : le total des lignes valides est exactement 1 324 763,72 €.
+  Les lignes injectées portent des id_ligne ≥ 900001 : le total des lignes valides est exactement 1 324 763,72 $.
 """
 import atexit
 import contextlib
@@ -319,7 +319,7 @@ def executer(con, chemin, annonce, clients, horloge, log=None, seuil_rejets=0.02
                 raise ControleEchoue(f"{hors} lignes hors du mois {mois}")
             ecart = con.execute("SELECT sum(montant) FROM fait_ligne WHERE fichier = ?", [nom]).fetchone()[0] - float(v["montant"].sum())
             if abs(ecart) > 0.005:
-                raise ControleEchoue(f"écart de {ecart:.2f} € entre la source et l'entrepôt")
+                raise ControleEchoue(f"écart de {ecart:.2f} $ entre la source et l'entrepôt")
             con.execute("DELETE FROM rejets WHERE fichier = ?", [nom])          # relancer le même fichier ne double pas la quarantaine
             if len(r):
                 rr = r.assign(fichier=nom)[["fichier", "ligne", "motif"]].assign(contenu=r[COLS].astype(str).agg(",".join, axis=1))
@@ -634,7 +634,7 @@ def fig_idempotence(etapes, naif, idem, vrai, png="ch02-idempotence.png"):
     ax.text(-0.45, vrai + 10000, "vrai total du trimestre", ha="left", fontsize=8.5, color="#0b0b0b")
     ax.set_xticks(x)
     ax.set_xticklabels(etapes, fontsize=9)
-    ax.set_ylabel("chiffre d'affaires TTC chargé (k€)")
+    ax.set_ylabel("chiffre d'affaires TTC chargé (k$)")
     ax.set_yticks([0, 200000, 400000])
     ax.set_yticklabels(["0", "200", "400"])
     ax.set_ylim(0, 520000)
@@ -801,7 +801,7 @@ def main(argv=None):
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "generer":
         v = generer_depot()
-        print("dépôt écrit :", v["lignes_originales"], "lignes d'origine,", v["total_original"], "€")
+        print("dépôt écrit :", v["lignes_originales"], "lignes d'origine,", v["total_original"], "$")
     elif len(sys.argv) > 1 and sys.argv[1] == "pipeline":
         sys.exit(main(sys.argv[2:]))
     else:

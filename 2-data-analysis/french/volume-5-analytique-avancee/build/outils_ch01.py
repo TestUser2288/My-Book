@@ -4,7 +4,7 @@
 - `Con` : mince enveloppe autour d'une connexion DuckDB, pour que les blocs ```sql du livre (exécutés par fill.py avec `pd.read_sql_query(…, con)`) fonctionnent
   sur DuckDB comme sur sqlite3 (`executescript`, `commit`, `cursor`).
 - `ouvrir(D)` : une base DuckDB EN MÉMOIRE avec le schéma `src` (la « base opérationnelle » de la boutique ; les frais de port facturés, absents des volumes
-  précédents, y sont calculés par une règle simple et déterministe : gratuits en retrait en magasin ou dès 80 € de commande, 5,90 € à domicile, 3,90 € en point relais).
+  précédents, y sont calculés par une règle simple et déterministe : gratuits en retrait en magasin ou dès 80 $ de commande, 5,90 $ à domicile, 3,90 $ en point relais).
 - `construire_etoile(con)` : le script complet du schéma en étoile (schéma `dwh`) — c'est la version « de référence » du SQL montré dans le livre.
 - `ecrire_historiques(D)` : écrit `donnees/ch01-historique-clients.csv` et `donnees/ch01-historique-produits.csv` (changements de ville de clients, reclassements de
   produits ; graine 8101). Usage : `python build/outils_ch01.py` (régénère ces deux fichiers).
@@ -318,9 +318,9 @@ def fig_trois_chiffres(vals, nom="ch01-trois-chiffres.png"):
     cols = [st.ORANGE if k.startswith("Requête") else st.BLEU for k in noms]
     ax.barh(noms, [x / 1000 for x in v], color=cols, height=0.6)
     for i, x in enumerate(v):
-        ax.text(x / 1000 + 8, i, f"{x / 1000:,.0f} k€".replace(",", " "), va="center", fontsize=9.5, color=st.ENCRE)
+        ax.text(x / 1000 + 8, i, f"{x / 1000:,.0f} k$".replace(",", " "), va="center", fontsize=9.5, color=st.ENCRE)
     ax.set_xlim(0, max(v) / 1000 * 1.18)
-    ax.set_xlabel("Chiffre d'affaires 2025 (k€)")
+    ax.set_xlabel("Chiffre d'affaires 2025 (k$)")
     ax.grid(axis="y", visible=False)
     ax.set_title("Quatre « chiffres d'affaires 2025 » pour la même boutique, trois définitions et une erreur", loc="left", fontsize=10.5)
     st.save(fig, nom)
@@ -341,7 +341,7 @@ def fig_ca_categorie(df, nom="ch01-ca-categorie.png"):
     ax.set_xticks(range(0, len(df), 3))
     ax.set_xticklabels([df.index[i] for i in range(0, len(df), 3)], rotation=0, fontsize=8.4)
     ax.set_xlim(-0.5, len(df) + 3.2)
-    ax.set_ylabel("CA HT mensuel (k€)")
+    ax.set_ylabel("CA HT mensuel (k$)")
     ax.set_title("Chiffre d'affaires hors taxe par catégorie et par mois, lu dans l'étoile", loc="left", fontsize=10.5)
     st.save(fig, nom)
 
@@ -444,7 +444,7 @@ def fig_scd_effet(df, nom="ch01-scd-effet.png"):
     ax.bar(x + 0.2, df["type2"] / 1000, 0.4, color=st.BLEU, label="type 2 : ville au moment de l'achat")
     ax.set_xticks(x)
     ax.set_xticklabels(df.index)
-    ax.set_ylabel("CA TTC 2024 (k€)")
+    ax.set_ylabel("CA TTC 2024 (k$)")
     ax.legend(loc="upper right")
     ax.grid(axis="x", visible=False)
     ax.set_title("Le même chiffre d'affaires 2024 par ville, selon le traitement de l'historique", loc="left", fontsize=10.5)
